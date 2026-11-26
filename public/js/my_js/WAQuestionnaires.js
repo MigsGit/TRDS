@@ -96,7 +96,7 @@ const WAGetSystemOneHrisSection = (element) => {
 
 const WAGetExamTitle = (element) => {
     const ajaxGetExamTitle = {
-        url: 'get_exam_title',
+        url: 'wa_get_exam_title',
         method: 'GET',
 
         successCallback: (response) => {
