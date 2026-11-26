@@ -386,7 +386,7 @@ function WARenderTable() {
     $('#gridChoicesHidden').val(JSON.stringify(getOptions));
 }
 
-const GetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetailRevision) => {
+const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetailRevision) => {
     const ajaxGetQuestionnaireDetailsById = {
         url: "get_questionnaire_details_by_id",
         method: "GET",

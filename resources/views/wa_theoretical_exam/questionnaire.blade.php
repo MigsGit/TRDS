@@ -1524,7 +1524,7 @@
                 $('#txtCreateUpdateQuestionnaireDetailsPkid').val(questionnaireDetailsId);
                 $('#txtCreateUpdateQuestionnaireDetailsRevision').val(questionnaireDetailRevision);
 
-                GetQuestionnaireDetailsById(questionnaireDetailsId,questionnaireDetailRevision)
+               WAGetQuestionnaireDetailsById(questionnaireDetailsId,questionnaireDetailRevision)
             });
 
             $('#btnReUploadFile').click(function (e) {
