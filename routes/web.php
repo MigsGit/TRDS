@@ -479,17 +479,17 @@ Route::middleware('checkSession')->group(function(){
         Route::post('/change_status_dropdown_item', 'change_status_dropdown_item')->name('change_status_dropdown_item');
     });
 
-    Route::controller(WAExaminationController::class)->group(function () {
-        Route::get('exam', 'examDashboard')->name('examDashboard');
-        Route::get('exam/startExam/{id}/{revision}', 'startExam')->name('startExam');
+    // Route::controller(WAExaminationController::class)->group(function () {
+    //     Route::get('exam', 'examDashboard')->name('examDashboard');
+    //     Route::get('exam/startExam/{id}/{revision}', 'startExam')->name('startExam');
 
-        Route::get('get_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_exam_training_request_control_no');
-        Route::get('get_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_exam_training_request_employee_no');
-        Route::get('count_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_exam_training_request_examination_take');
+    //     Route::get('get_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_exam_training_request_control_no');
+    //     Route::get('get_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_exam_training_request_employee_no');
+    //     Route::get('count_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_exam_training_request_examination_take');
 
-        Route::post('exam_submission', 'examSubmission');
-        Route::get('get_exam_training_request_details_by_revision_id', 'getExamTrainingRequestDetailsByRevisionId');
-    });
+    //     Route::post('exam_submission', 'examSubmission');
+    //     Route::get('get_exam_training_request_details_by_revision_id', 'getExamTrainingRequestDetailsByRevisionId');
+    // });
 
     Route::controller(WAExaminationResultController::class)->group(function () {
         Route::get('wa_view_exam_result', 'viewExamResult');
@@ -509,7 +509,7 @@ Route::middleware('checkSession')->group(function(){
         Route::get('get_exam_title_by_id', 'getExamTitleById');
         Route::post('change_exam_title_status', 'changeExamTitleStatus');
     });
-    
+
     Route::controller(WAQuestionnairesController::class)->group(function () {
         // Questionnaires main routes
         Route::get('wa_view_questionnaire', 'viewQuestionnaire');
@@ -531,5 +531,5 @@ Route::middleware('checkSession')->group(function(){
         Route::post('change_questionnaire_details_status', 'changeQuestionnaireDetailsStatus');
         Route::post('reorder','reorder')->name('reorder');
     });
-    
+
 });

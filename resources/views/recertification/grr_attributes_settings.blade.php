@@ -63,7 +63,7 @@
                             <div class="tab-content mt-3">
 
                                 <!-- GRR Sample Settings -->
-                                <div class="tab-pane fade show active" id="grrSample" role="tabpanel" aria-labelledby="grrSample-tab">
+                                <div class="tab-pane fade" id="grrSample" role="tabpanel" aria-labelledby="grrSample-tab">
 
                                     <div class="mr-2" style="float: right;">
                                         <button type="button" class="btn btn-dark" id="btnShowAddGRRSamplesModal">
@@ -118,7 +118,7 @@
                                 </div>
 
                                 <!-- Series Name Settings -->
-                                <div class="tab-pane fade" id="grrSeries" role="tabpanel" aria-labelledby="grrSeries-tab">
+                                <div class="tab-pane fade show active" id="grrSeries" role="tabpanel" aria-labelledby="grrSeries-tab">
 
                                     <div class="mr-2" style="float: right;">
                                         <button type="button" class="btn btn-dark" id="btnShowAddGRRSeriesModal">
