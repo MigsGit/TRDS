@@ -105,18 +105,21 @@
             <div class="modal-content">
 
                 <div class="modal-header">
-                    <h4 class="modal-title"><i class="fa fa-plus"></i> Add/Edit Disqualification Info</h4>
+                    <h4 class="modal-title"><i class="fa fa-plus"></i> Add/Edit Disqualification Info <span id="modalStatusBadge" class="badge rounded-pill ml-2 d-none"></span></h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
 
                 <div class="modal-body">
+                    <!-- Shown for a Cancelled record: who cancelled it, when and why -->
+                    <div class="alert alert-danger d-none" id="cancelInfo"></div>
+
                     <!-- ===================================================== -->
                     <!-- PART 1:PERSONNEL DISQUALIFICATION -->
                     <!-- ===================================================== -->
 
-                    <div class="card mb-3">
+                    <div class="card mb-3" id="cardPart1">
                         <div class="card-header p-2">
                             <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart1" aria-expanded="true">
                             <!-- <button type="button" class="btn btn-link btn-block text-left collapsed" data-toggle="collapse" data-target="#collapsePart1" aria-expanded="false"> -->
@@ -127,7 +130,7 @@
                         </div>
 
                         <!-- <div id="collapsePart1" class="collapse show"> -->
-                        <div id="collapsePart1" class="collapse">
+                        <div id="collapsePart1" class="collapse show">
                             <div class="card-body">
                                 <form method="post" id="formDisqualiPart1" enctype="multipart/form-data" autocomplete="off">
                                     @csrf
@@ -257,6 +260,9 @@
 
                                     <!-- SAVE BUTTON -->
                                     <div class="text-right" id="formDisqualificationPart1Footer">
+                                        <button type="button" id="btnResetPart1" class="btn btn-secondary">
+                                            <i class="fa fa-undo"></i> Reset
+                                        </button>
                                         <button type="submit" id="btnSubmitDisqualificationPart1" class="btn btn-primary">
                                             <i class="fa fa-check"></i> Save
                                         </button>
@@ -267,14 +273,14 @@
                     </div>
 
                     <!-- ===================================================== -->
-                    <!-- PART 2: Counselling & Reorientation -->
+                    <!-- PART 2: Counselling -->
                     <!-- ===================================================== -->
 
-                    <div class="card mb-3">
+                    <div class="card mb-3 d-none" id="cardPart2">
                         <div class="card-header p-2">
                             <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart2" aria-expanded="false">
                                 <i class="fas fa-book-reader mr-2"></i>
-                                <strong>Part 2: Counselling & Reorientation</strong>
+                                <strong>Part 2: Counselling</strong>
                                 <i class="fa fa-chevron-down float-right"></i>
                             </button>
                         </div>
@@ -311,64 +317,83 @@
 
                                     <!-- SAVE BUTTON -->
                                     <div class="text-right mb-2" id="formDisqualificationPart2Footer">
+                                        <button type="button" id="btnResetPart2" class="btn btn-secondary mt-2">
+                                            <i class="fa fa-undo"></i> Reset
+                                        </button>
                                         <button type="submit" id="btnSubmitDisqualificationPart2" class="btn btn-primary mt-2">
                                             <i class="fa fa-check"></i> Save
                                         </button>
                                     </div>
 
-                                    <div class="col">
-                                        <div class="d-flex justify-content-end">
-                                            <button type="button" id="btnAddTraining" class="btn btn-primary" data-id="" data-status="" data-part1_id><i class="fa fa-plus"></i> Add Training</button>
-                                        </div>
-                                        <br>
-                                        <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
-                                            <table class="table table-sm table-bordered" id="tblTrainings" style="width: 100%;">
-                                                <thead>
-                                                    <tr>
-                                                        <th style="width: 10%;">Action</th>
-                                                        <th style="width: 20%;">Category</th>
-                                                        <th style="width: 30%;">Scope</th>
-                                                        <th style="width: 30%;">Trained By</th>
-                                                        <th style="width: 10%;">Date</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
                                 </form>
                             </div>
                         </div>
                     </div>
 
                     <!-- ===================================================== -->
-                    <!-- PART 3: Results Monitoring -->
+                    <!-- PART 3: Training & Orientation (three trainings, one after the other) -->
                     <!-- ===================================================== -->
 
-                    <div class="card mb-3">
+                    <div class="card mb-3 d-none" id="cardPart3">
                         <div class="card-header p-2">
                             <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart3" aria-expanded="false">
-                                <i class="fas fa-book-reader mr-2"></i>
-                                <strong>Part 3: Examination Result</strong>
+                                <i class="fas fa-chalkboard-teacher mr-2"></i>
+                                <strong>Part 3: Training &amp; Orientation</strong>
                                 <i class="fa fa-chevron-down float-right"></i>
                             </button>
                         </div>
 
                         <div id="collapsePart3" class="collapse show">
+                            <div class="card-body">
+                                <small class="d-block text-right text-muted mb-1" id="nextTrainingHint"></small>
+                                <div class="d-flex justify-content-end">
+                                    <button type="button" id="btnAddTraining" class="btn btn-primary" data-id="" data-status="" data-part1_id><i class="fa fa-plus"></i> Add Training</button>
+                                </div>
+                                <br>
+                                <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
+                                    <table class="table table-sm table-bordered" id="tblTrainings" style="width: 100%;">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 10%;">Action</th>
+                                                <th style="width: 20%;">Category</th>
+                                                <th style="width: 30%;">Scope</th>
+                                                <th style="width: 30%;">Trained By</th>
+                                                <th style="width: 10%;">Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- PART 4: Examination Result (recording only, loaded from the exam module) -->
+                    <!-- ===================================================== -->
+
+                    <div class="card mb-3 d-none" id="cardPart4">
+                        <div class="card-header p-2">
+                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart4" aria-expanded="false">
+                                <i class="fas fa-book-reader mr-2"></i>
+                                <strong>Part 4: Examination Result</strong>
+                                <i class="fa fa-chevron-down float-right"></i>
+                            </button>
+                        </div>
+
+                        <div id="collapsePart4" class="collapse show">
                             <div class="card-body mx-5">
-                                <form method="post" id="formDisqualiPart3" enctype="multipart/form-data" autocomplete="off">
+                                <form method="post" id="formDisqualiPart4" enctype="multipart/form-data" autocomplete="off">
                                     @csrf
-                                    <input type="hidden" name="part1_id" id="part1Id">
-                                    <input type="hidden" name="part2_id" id="part2Id">
-                                    <input type="hidden" name="part3_id" id="part3Id">
+                                    <input type="hidden" name="part1_id" class="js-part1-id">
 
                                     <div class="row mx-5 justify-content-between">
                                         <!-- Disqualification Exam -->
                                         <div class="col-sm-6">
                                             <div class="form-group">
                                                 <label>Disqualification Exam</label>
-                                                <select class="form-control select2bs5 selectDisqualiExam" name="disquali_exam" id="disqualiExam" required></select>
+                                                <select class="form-control select2bs5" name="exam_result_id" id="disqualiExam" required></select>
                                             </div>
                                         </div>
                                     </div>
@@ -401,14 +426,14 @@
                                         <div class="col-sm-6">
                                             <div class="form-group">
                                                 <label>In-Charge (LQC Supv'r)</label>
-                                                <select class="form-control select2bs5 selectIncharged" name="first_take_incharged" id="firstTakeIncharged" disabled></select>
+                                                <select class="form-control select2bs5 js-people" name="first_incharged" id="firstTakeIncharged" disabled></select>
                                             </div>
                                         </div>
 
                                         <div class="col-sm-6">
                                             <div class="form-group">
                                                 <label>In-Charge (LQC Supv'r)</label>
-                                                <select class="form-control select2bs5 selectIncharged" name="second_take_incharged" id="secondTakeIncharged" disabled></select>
+                                                <select class="form-control select2bs5 js-people" name="second_incharged" id="secondTakeIncharged" disabled></select>
                                             </div>
                                         </div>
                                     </div>
@@ -429,27 +454,31 @@
                                         </div>
                                     </div>
 
+                                    <div class="text-right">
+                                        <button type="button" class="btn btn-secondary btnResetPart" id="btnResetPart4"><i class="fa fa-undo"></i> Reset</button>
+                                        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
+                                    </div>
                                 </form>
                             </div>
                         </div>
                     </div>
 
                     <!-- ===================================================== -->
-                    <!-- PART 4: QC Sample Check Result (Operator & QC Inspector only) -->
+                    <!-- PART 5: QC Sample Check Result (Operator & QC Inspector only) -->
                     <!-- ===================================================== -->
 
-                    <div class="card mb-3 d-none" id="cardPart4">
+                    <div class="card mb-3 d-none" id="cardPart5">
                         <div class="card-header p-2">
-                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart4" aria-expanded="true">
+                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart5" aria-expanded="true">
                                 <i class="fas fa-clipboard-check mr-2"></i>
-                                <strong>Part 4: QC Sample Check Result (n = 10pcs)</strong>
+                                <strong>Part 5: QC Sample Check Result (n = 10pcs)</strong>
                                 <i class="fa fa-chevron-down float-right"></i>
                             </button>
                         </div>
 
-                        <div id="collapsePart4" class="collapse show">
+                        <div id="collapsePart5" class="collapse show">
                             <div class="card-body">
-                                <form method="post" id="formDisqualiPart4" enctype="multipart/form-data" autocomplete="off">
+                                <form method="post" id="formDisqualiPart5" enctype="multipart/form-data" autocomplete="off">
                                     @csrf
                                     <input type="hidden" name="part1_id" class="js-part1-id">
 
@@ -460,23 +489,23 @@
                                                 <div class="col-sm-6">
                                                     <div class="form-group">
                                                         <label>OK (pcs)</label>
-                                                        <input type="number" class="form-control" name="qc_first_ok" min="0" max="10">
+                                                        <input type="number" class="form-control" name="qc_first_ok" min="0" max="10" required>
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-6">
                                                     <div class="form-group">
                                                         <label>NG (pcs)</label>
-                                                        <input type="number" class="form-control" name="qc_first_ng" min="0" max="10">
+                                                        <input type="number" class="form-control" name="qc_first_ng" min="0" max="10" required>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="form-group">
                                                 <label>Certified by (QC)</label>
-                                                <select class="form-control select2bs5 js-people" name="qc_first_certified_by"></select>
+                                                <select class="form-control select2bs5 js-people" name="qc_first_certified_by" required></select>
                                             </div>
                                             <div class="form-group">
                                                 <label>Date/Time</label>
-                                                <input type="datetime-local" class="form-control" name="qc_first_date">
+                                                <input type="datetime-local" class="form-control" name="qc_first_date" required>
                                             </div>
                                         </div>
 
@@ -521,6 +550,7 @@
                                     </div>
 
                                     <div class="text-right">
+                                        <button type="button" class="btn btn-secondary btnResetPart" id="btnResetPart5"><i class="fa fa-undo"></i> Reset</button>
                                         <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
                                     </div>
                                 </form>
@@ -529,25 +559,35 @@
                     </div>
 
                     <!-- ===================================================== -->
-                    <!-- PART 5: Monitoring Result (6 days, depends on designation) -->
+                    <!-- PART 6: Monitoring Result & Inspection Result. One form, one Save for the current day. -->
                     <!-- ===================================================== -->
 
-                    <div class="card mb-3 d-none" id="cardPart5">
+                    <form method="post" id="formDisqualiPart6" enctype="multipart/form-data" autocomplete="off">
+                    @csrf
+                    <input type="hidden" name="part1_id" class="js-part1-id">
+                    <input type="hidden" name="day" id="part6Day">
+
+                    <div class="mb-2">
+                        <span class="badge bg-warning d-none mr-2" id="part6BypassBadge"><i class="fas fa-exclamation-triangle"></i> Day limit bypass is ON</span>
+                        <div class="custom-control custom-switch d-none" id="part6BypassWrap">
+                            <input type="checkbox" class="custom-control-input" id="part6Bypass">
+                            <label class="custom-control-label" for="part6Bypass">Bypass day limit (admin only)</label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info d-none" id="part6DayInfo"></div>
+
+                    <div class="card mb-3 d-none" id="cardPart6Monitoring">
                         <div class="card-header p-2">
-                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart5" aria-expanded="true">
+                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart6a" aria-expanded="true">
                                 <i class="fas fa-calendar-check mr-2"></i>
-                                <strong>Part 5: Monitoring Result (6 days, n = min 1pc, max 10pcs)</strong>
+                                <strong>Part 6: Monitoring Result &amp; Inspection Result - Monitoring Result (6 days, n = min 1pc, max 10pcs)</strong>
                                 <i class="fa fa-chevron-down float-right"></i>
                             </button>
                         </div>
 
-                        <div id="collapsePart5" class="collapse show">
+                        <div id="collapsePart6a" class="collapse show">
                             <div class="card-body">
-                                <form method="post" id="formDisqualiPart5" enctype="multipart/form-data" autocomplete="off">
-                                    @csrf
-                                    <input type="hidden" name="part1_id" class="js-part1-id">
-                                    <input type="hidden" name="designation" id="monitoringDesignation">
-
                                     {{-- Operator: 6-day table. Day rows are added by JS. --}}
                                     <div id="monitoringOperator" class="d-none">
                                         <div class="table-responsive">
@@ -570,6 +610,7 @@
                                                         <tr class="table-secondary">
                                                             <td colspan="9">
                                                                 <strong>Day {{ $day }}</strong>
+                                                                <span class="badge ml-2 day-state"></span>
                                                                 <span class="badge bg-danger ml-2 day-count">0 / 10 samples</span>
                                                                 <button type="button" class="btn btn-primary btn-sm float-right btnAddRow">
                                                                     <i class="fa fa-plus"></i> Add Row
@@ -585,7 +626,7 @@
                                     {{-- Material Handler & Technician: upload only --}}
                                     <div id="monitoringMhTech" class="d-none">
                                         <div class="form-group">
-                                            <label>Employee Quality Card <small class="text-muted">(updated by the immediate superior)</small></label>
+                                            <label>Employee Quality Card <small class="text-muted">(updated by the immediate superior, saved once)</small></label>
                                             <input type="file" class="form-control" name="employee_quality_card">
                                             <small class="text-muted js-current-file" id="employeeQualityCardCurrent"></small>
                                         </div>
@@ -594,83 +635,76 @@
                                     {{-- QC Inspector: upload only --}}
                                     <div id="monitoringInspector" class="d-none">
                                         <div class="form-group">
-                                            <label>Line QC Supervisor Spot Audit Report <small class="text-muted">(updated by the QC supervisor)</small></label>
+                                            <label>Line QC Supervisor Spot Audit Report <small class="text-muted">(updated by the QC supervisor, required on Day 1)</small></label>
                                             <input type="file" class="form-control" name="spot_audit_report">
                                             <small class="text-muted js-current-file" id="spotAuditReportCurrent"></small>
                                         </div>
                                     </div>
-
-                                    <div class="text-right">
-                                        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
-                                    </div>
-                                </form>
                             </div>
                         </div>
                     </div>
 
                     <!-- ===================================================== -->
-                    <!-- PART 6: Inspection Result (Operator & QC Inspector only) -->
+                    <!-- PART 6 (continued): Inspection Result (Operator & QC Inspector only) -->
                     <!-- ===================================================== -->
 
-                    <div class="card mb-3 d-none" id="cardPart6">
+                    <div class="card mb-3 d-none" id="cardPart6Inspection">
                         <div class="card-header p-2">
-                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart6" aria-expanded="true">
+                            <button type="button" class="btn btn-link btn-block text-left" data-toggle="collapse" data-target="#collapsePart6b" aria-expanded="true">
                                 <i class="fas fa-search mr-2"></i>
-                                <strong>Part 6: Inspection Result (5 lots / 5 frequency, severity-tightened inspection)</strong>
+                                <strong>Part 6: Monitoring Result &amp; Inspection Result - Inspection Result (5 lots / 5 frequency, severity-tightened inspection)</strong>
                                 <i class="fa fa-chevron-down float-right"></i>
                             </button>
                         </div>
 
-                        <div id="collapsePart6" class="collapse show">
+                        <div id="collapsePart6b" class="collapse show">
                             <div class="card-body">
-                                <form method="post" id="formDisqualiPart6" enctype="multipart/form-data" autocomplete="off">
-                                    @csrf
-                                    <input type="hidden" name="part1_id" class="js-part1-id">
-
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-bordered" id="tblInspection" style="min-width: 1200px;">
-                                            <thead>
-                                                <tr>
-                                                    <th>Part/Product name</th>
-                                                    <th>Lot No.</th>
-                                                    <th>Lot Qty/Sample (for IPQC)</th>
-                                                    <th>Sample (for IQC/OQC)</th>
-                                                    <th>Accept (no. of OK)</th>
-                                                    <th>Reject (no. of NG)</th>
-                                                    <th>Mode of defect/qty</th>
-                                                    <th>QC Inspector/Supervisor/Date</th>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered" id="tblInspection" style="min-width: 1300px;">
+                                        <thead>
+                                            <tr>
+                                                <th>Part/Product name</th>
+                                                <th>Lot No.</th>
+                                                <th>Lot Qty/Sample (for IPQC)</th>
+                                                <th>Sample (for IQC/OQC)</th>
+                                                <th>Accept (no. of OK)</th>
+                                                <th>Reject (no. of NG)</th>
+                                                <th>Mode of defect/qty</th>
+                                                <th>QC Inspector/Supervisor/Date</th>
+                                                <th style="width: 50px;"></th>
+                                            </tr>
+                                        </thead>
+                                        {{-- Day 1 to 6, up to 5 lots per day. Rows are added by JS. --}}
+                                        @for ($day = 1; $day <= 6; $day++)
+                                            <tbody class="inspection-day" data-day="{{ $day }}">
+                                                <tr class="table-secondary">
+                                                    <td colspan="9">
+                                                        <strong>Day {{ $day }}</strong>
+                                                        <span class="badge ml-2 day-state"></span>
+                                                        <span class="badge bg-danger ml-2 day-count">0 / 5 lots</span>
+                                                        <button type="button" class="btn btn-primary btn-sm float-right btnAddRow">
+                                                            <i class="fa fa-plus"></i> Add Row
+                                                        </button>
+                                                    </td>
                                                 </tr>
-                                            </thead>
-                                            <tbody>
-                                                @for ($i = 0; $i < 5; $i++)
-                                                    <tr>
-                                                        <td><input type="text" class="form-control form-control-sm" name="inspection[{{ $i }}][part_name]" data-field="part_name"></td>
-                                                        <td><input type="text" class="form-control form-control-sm" name="inspection[{{ $i }}][lot_no]" data-field="lot_no"></td>
-                                                        <td><input type="number" min="0" class="form-control form-control-sm" name="inspection[{{ $i }}][lot_qty_ipqc]" data-field="lot_qty_ipqc"></td>
-                                                        <td><input type="number" min="0" class="form-control form-control-sm" name="inspection[{{ $i }}][sample_iqc_oqc]" data-field="sample_iqc_oqc"></td>
-                                                        <td><input type="number" min="0" class="form-control form-control-sm" name="inspection[{{ $i }}][accept]" data-field="accept"></td>
-                                                        <td><input type="number" min="0" class="form-control form-control-sm" name="inspection[{{ $i }}][reject]" data-field="reject"></td>
-                                                        <td><input type="text" class="form-control form-control-sm" name="inspection[{{ $i }}][mode_of_defect]" data-field="mode_of_defect"></td>
-                                                        <td>
-                                                            <select class="form-control form-control-sm js-people mb-1" name="inspection[{{ $i }}][qc_inspector]" data-field="qc_inspector"></select>
-                                                            <input type="date" class="form-control form-control-sm" name="inspection[{{ $i }}][qc_date]" data-field="qc_date">
-                                                        </td>
-                                                    </tr>
-                                                @endfor
                                             </tbody>
-                                        </table>
-                                    </div>
-
-                                    <div class="text-right">
-                                        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
-                                    </div>
-                                </form>
+                                        @endfor
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
 
+                    <!-- PART 6: one Save for the current day (Monitoring Result and Inspection Result together).
+                         The final submission is the Submit Part 6 button in the Action column of the list. -->
+                    <div class="text-right mb-3 d-none" id="part6Buttons">
+                        <button type="button" class="btn btn-secondary" id="btnResetPart6"><i class="fa fa-undo"></i> Reset</button>
+                        <button type="submit" class="btn btn-primary" id="btnSavePart6"><i class="fa fa-check"></i> Save</button>
+                    </div>
+                    </form>
+
                     <!-- ===================================================== -->
-                    <!-- PART 7: Overall Disposition & Sign-off -->
+                    <!-- PART 7: Overall Disposition & Approval -->
                     <!-- ===================================================== -->
 
                     <div class="card mb-3" id="cardPart7">
@@ -716,41 +750,59 @@
                                         </div>
                                     </div>
 
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label>LQC Supervisor</label>
+                                                <input type="text" class="form-control" id="lqcSupervisorName" placeholder="Auto Generated" readonly>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label>Date/Time Saved</label>
+                                                <input type="text" class="form-control" id="lqcSupervisorAt" placeholder="Auto Generated" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="alert alert-warning d-none" id="rejectionNotice"></div>
+
+                                    <h6 class="mt-3"><strong>Approvers</strong> <small class="text-muted">(approval order: Immediate Superior, Section Head, LQC Head)</small></h6>
+
                                     @php
-                                        $signOffs = [
-                                            'lqc_supervisor' => 'LQC Supervisor',
-                                            'conformed_by'   => 'Conformed by (Immediate Superior of Disqualified Personnel)',
-                                            'section_head'   => 'Approved by (Section Head)',
-                                            'lqc_head'       => 'Approved by (LQC Head)',
+                                        $approverFields = [
+                                            1 => ['Immediate Superior', 'immediate_superior'],
+                                            2 => ['Section Head', 'section_head'],
+                                            3 => ['LQC Head', 'lqc_head'],
                                         ];
                                     @endphp
 
-                                    @foreach ($signOffs as $key => $label)
-                                        <h6 class="mt-3"><strong>{{ $label }}</strong></h6>
-                                        <div class="row">
-                                            <div class="col-sm-5">
+                                    @foreach ($approverFields as $seq => $approverField)
+                                        <div class="row align-items-end">
+                                            <div class="col-sm-4">
                                                 <div class="form-group">
-                                                    <label>Name</label>
-                                                    <select class="form-control select2bs5 js-people" name="{{ $key }}_name"></select>
+                                                    <label>{{ $approverField[0] }}</label>
+                                                    <select class="form-control select2bs5 js-people js-approver" name="{{ $approverField[1] }}" data-seq="{{ $seq }}"></select>
                                                 </div>
                                             </div>
                                             <div class="col-sm-4">
                                                 <div class="form-group">
-                                                    <label>Sign</label>
-                                                    <input type="text" class="form-control" name="{{ $key }}_sign" placeholder="Type full name as signature">
+                                                    <label>Approval Status</label>
+                                                    <div class="form-control-plaintext approver-status" data-seq="{{ $seq }}">-</div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-3">
+                                            <div class="col-sm-4">
                                                 <div class="form-group">
-                                                    <label>Date</label>
-                                                    <input type="date" class="form-control" name="{{ $key }}_date">
+                                                    <button type="button" class="btn btn-success btn-sm btnApprove d-none" data-seq="{{ $seq }}"><i class="fa fa-thumbs-up"></i> Approve</button>
+                                                    <button type="button" class="btn btn-danger btn-sm btnReject d-none" data-seq="{{ $seq }}"><i class="fa fa-thumbs-down"></i> Reject</button>
                                                 </div>
                                             </div>
                                         </div>
                                     @endforeach
 
-                                    <div class="text-right">
-                                        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
+                                    <div class="text-right" id="part7Buttons">
+                                        <button type="button" class="btn btn-secondary" id="btnResetPart7"><i class="fa fa-undo"></i> Reset</button>
+                                        <button type="submit" class="btn btn-primary" id="btnSaveDisposition"><i class="fa fa-paper-plane"></i> Save and Send for Approval</button>
                                     </div>
                                 </form>
                             </div>
@@ -787,7 +839,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div class="modal-content modal-lg">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-object-group text-info"></i>Add Training</h5>
+                    <h5 class="modal-title"><i class="fas fa-object-group text-info"></i>Add Training <span id="trainingModalCategory" class="text-muted"></span></h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -806,6 +858,16 @@
                         </div>
 
                         <!-- <div id="part2Div"> -->
+                            <div class="row">
+                                <!-- Category of the training being added (read-only, the trainings are done in order) -->
+                                <div class="col-sm-12">
+                                    <div class="form-group">
+                                        <label>Category</label>
+                                        <input type="text" class="form-control" id="trainingCategory" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="row" id="part2ScopeDiv">
                                 <!-- Training & Orientation Scope -->
                                 <div class="col-sm-12">
@@ -839,6 +901,7 @@
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-warning" id="btnResetTraining"><i class="fa fa-undo"></i> Reset</button>
                             <button type="submit" class="btn btn-success" id="btnSaveTraining">Save Training</button>
                         </div>
                     </form>

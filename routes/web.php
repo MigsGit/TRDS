@@ -356,6 +356,19 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/get_dropdown_from_systemone', 'getDropdownFromSystemone')->name('get_dropdown_from_systemone');
         Route::post('/update_disqualification_status', 'updateDisqualificationStatus')->name('update_disqualification_status');
         Route::post('/get_examination', 'getExamination')->name('get_examination');
+
+        // Parts 4 to 7
+        Route::get('/get_disquali_parts', 'getDisqualiParts')->name('get_disquali_parts');
+        Route::get('/get_disquali_exams', 'getDisqualiExams')->name('get_disquali_exams');
+        Route::get('/get_disquali_exam_data', 'getDisqualiExamData')->name('get_disquali_exam_data');
+        Route::post('/save_disquali_part4', 'saveDisqualiPart4')->name('save_disquali_part4');
+        Route::post('/save_disquali_part5', 'saveDisqualiPart5')->name('save_disquali_part5');
+        Route::post('/save_disquali_part6', 'saveDisqualiPart6')->name('save_disquali_part6');
+        Route::post('/set_disquali_part6_bypass', 'setDisqualiPart6Bypass')->name('set_disquali_part6_bypass');
+        Route::post('/submit_disquali_part6', 'submitDisqualiPart6')->name('submit_disquali_part6');
+        Route::post('/save_disquali_part7', 'saveDisqualiPart7')->name('save_disquali_part7');
+        Route::post('/approve_disquali', 'approveDisquali')->name('approve_disquali');
+        Route::post('/reject_disquali', 'rejectDisquali')->name('reject_disquali');
     });
 
     // =======================================================================================================
