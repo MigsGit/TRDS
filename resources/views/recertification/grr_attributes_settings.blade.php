@@ -92,13 +92,23 @@
                                 <!-- GRR Questionnaire Settings -->
                          <div class="tab-pane fade" id="grrQuestionnaire" role="tabpanel" aria-labelledby="grrQuestionnaire-tab">
 
-                                    <div class="mr-2" style="float: right;">
+                                    <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                                        <div class="d-flex align-items-center">
+                                            <label for="exportCtrlNumber" class="mb-0 mr-3 font-weight-bold text-nowrap">Export Result:</label>
+                                            <div style="width: 320px;">
+                                                <select id="exportCtrlNumber" class="form-control select2bs5" style="width: 100%;">
+                                                    <option value="">-- Select Control Number --</option>
+                                                </select>
+                                            </div>
+                                            <button type="button" class="btn btn-success ml-3" id="btnExportGrrExamResult">
+                                                <i class="fa fa-file-download"></i> Export Excel
+                                            </button>
+                                        </div>
+
                                         <button type="button" class="btn btn-dark" id="btnShowAddGRRExamGroupingsModal">
                                             <i class="fa fa-plus"></i> Add GRR Exam Grouping
                                         </button>
                                     </div>
-
-                                    <br><br>
 
                                     <div class="table-responsive">
                                         <table id="tblGRRExamGroupings" class="table table-bordered table-striped table-hover" style="width:100%;">

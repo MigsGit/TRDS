@@ -25,6 +25,36 @@ $(document).ready(function () {
 
     const dtExamTable = initGrrExamGroupings($GrrExamTable);
 
+    // --------------------------------------
+    // Excel export (choose control number first)
+    // --------------------------------------
+    const $exportCtrl = $('#exportCtrlNumber');
+
+    function loadExportCtrlNumbers() {
+        if (!$exportCtrl.length) return;
+
+        $.get('fetch_grr_exam_ctrl_numbers').done(function (response) {
+            const selected = $exportCtrl.val();
+            $exportCtrl.empty().append('<option value="">-- Select Control Number --</option>');
+            (response.data || []).forEach(function (exam) {
+                $exportCtrl.append($('<option>').val(exam.id).text(exam.text));
+            });
+            $exportCtrl.val(selected).trigger('change.select2');
+        });
+    }
+
+    loadExportCtrlNumbers();
+    $('#grrQuestionnaire-tab').on('shown.bs.tab', loadExportCtrlNumbers);
+
+    $('#btnExportGrrExamResult').on('click', function () {
+        const examId = $exportCtrl.val();
+        if (!examId) {
+            showError('Please select a control number first.');
+            return;
+        }
+        window.location.href = 'export_grr_exam_result?exam_grouping_id=' + encodeURIComponent(examId);
+    });
+
     /**
      * Initialize DataTable
      */
