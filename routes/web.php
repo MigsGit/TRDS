@@ -4,6 +4,10 @@ use App\Http\Controllers\ETRController;
 use App\Http\Controllers\ExaminationController;
 use App\Http\Controllers\ExaminationResultController;
 use App\Http\Controllers\ExamTitleController;
+use App\Http\Controllers\DisqualificationExaminationController;
+use App\Http\Controllers\DisqualificationExaminationResultController;
+use App\Http\Controllers\DisqualificationExamTitleController;
+use App\Http\Controllers\DisqualificationQuestionnairesController;
 use App\Http\Controllers\GrrQuestionnaireSettingsController;
 use App\Http\Controllers\GrrSettingsController;
 use App\Http\Controllers\HrMemo\HrMemoController;
@@ -94,6 +98,14 @@ Route::middleware('checkSession')->group(function(){
     Route::get('/examination_result', function () {
         return view('theoretical_exam/examination_result');
     })->name('examination_result');
+
+    Route::get('/disqualification_questionnaire', function () {
+        return view('disqualification_exam/questionnaire');
+    })->name('disqualification_questionnaire');
+
+    Route::get('/disqualification_examination_result', function () {
+        return view('disqualification_exam/examination_result');
+    })->name('disqualification_examination_result');
 
     Route::get('/training_endorsement', function () {
         return view('training_endorsement');
@@ -218,6 +230,59 @@ Route::middleware('checkSession')->group(function(){
         Route::post('create_update_exam_title', 'createUpdateExamTitle');
         Route::get('get_exam_title_by_id', 'getExamTitleById');
         Route::post('change_exam_title_status', 'changeExamTitleStatus');
+    });
+
+    // DISQUALIFICATION EXAM (copy of the Theoretical Exam module, own tables and endpoints)
+    Route::controller(DisqualificationQuestionnairesController::class)->group(function () {
+        // Questionnaires main routes
+        Route::get('view_disqualification_questionnaire', 'viewQuestionnaire');
+        Route::get('get_disqualification_systemone_hris_department', 'getSystemoneHrisDepartment');
+        Route::get('get_disqualification_systemone_hris_position', 'getSystemoneHrisPosition');
+        Route::get('get_disqualification_systemone_hris_section', 'getSystemoneHrisSection');
+        Route::get('get_disqualification_exam_title', 'getExamTitle');
+        Route::post('create_update_disqualification_questionnaire', 'createUpdateQuestionnaire');
+        Route::get('get_disqualification_questionnaire_by_id', 'getQuestionnaireById');
+        Route::post('change_disqualification_questionnaire_status', 'changeQuestionnaireStatus');
+        Route::get('/view_pdf_disqualification_questionnaire/{id}', 'viewPdfQuestionnaire');
+        Route::get('copy_disqualification_preview', 'copyPreview');
+        Route::post('copy_disqualification_questionnaire', 'copyQuestionnaire');
+
+        // Questionnaires details routes
+        Route::get('view_disqualification_questionnaire_details', 'viewQuestionnaireDetails');
+        Route::post('create_update_disqualification_questionnaire_details', 'createUpdateQuestionnaireDetails');
+        Route::get('get_disqualification_questionnaire_details_by_id', 'getQuestionnaireDetailsById');
+        Route::post('change_disqualification_questionnaire_details_status', 'changeQuestionnaireDetailsStatus');
+        Route::post('disqualification_reorder','reorder')->name('disqualification_reorder');
+    });
+
+    Route::controller(DisqualificationExaminationController::class)->group(function () {
+        Route::get('disqualification_exam', 'examDashboard')->name('disqualificationExamDashboard');
+        Route::get('disqualification_exam/startExam/{id}/{revision}', 'startExam')->name('disqualificationStartExam');
+
+        Route::get('get_disqualification_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_disqualification_exam_training_request_control_no');
+        Route::get('get_disqualification_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_disqualification_exam_training_request_employee_no');
+        Route::get('count_disqualification_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_disqualification_exam_training_request_examination_take');
+
+        Route::post('disqualification_exam_submission', 'examSubmission');
+        Route::get('get_disqualification_exam_training_request_details_by_revision_id', 'getExamTrainingRequestDetailsByRevisionId');
+    });
+
+    Route::controller(DisqualificationExaminationResultController::class)->group(function () {
+        Route::get('view_disqualification_exam_result', 'viewExamResult');
+        Route::get('view_disqualification_exam_result_details', 'viewExamResultDetails');
+        Route::get('get_employee_disqualification_exam_result_by_id', 'getEmployeeExamResultById');
+        Route::post('update_disqualification_exam_score_for_employee', 'updateExamScoreForEmployee');
+
+        Route::get('/view_pdf_disqualification_examination_result/{id}', 'viewPdfExaminationResult');
+        Route::post('update_disqualification_examination_date', 'updateExaminationDate');
+        Route::post('change_disqualification_exam_result_status', 'changeExamResultStatus');
+    });
+
+    Route::controller(DisqualificationExamTitleController::class)->group(function () {
+        Route::get('view_disqualification_exam_title', 'viewExamTitle');
+        Route::post('create_update_disqualification_exam_title', 'createUpdateExamTitle');
+        Route::get('get_disqualification_exam_title_by_id', 'getExamTitleById');
+        Route::post('change_disqualification_exam_title_status', 'changeExamTitleStatus');
     });
 
     // =======================================================================================================
