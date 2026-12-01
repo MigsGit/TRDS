@@ -125,8 +125,8 @@ class DisqualificationController extends Controller
                 // }
             }else if($isOverallDisposition){
                 // if($canReviewCSR){
-                    $result .= $this->actionButton('btn-primary btnView', 'fas fa-file-alt', $id, 'mr-1');
-                    $result .= $this->actionButton('btn-secondary btnEdit', 'fas fa-edit', $id, 'mr-1');
+                    $result .= $this->actionButton('btn-info btnView', 'fas fa-eye', $id, 'mr-1');
+                    $result .= $this->actionButton('btn-primary btnEdit', 'fas fa-file-alt', $id, 'mr-1');
 
                     if($disquali_info->review_info != null){
                         $result .= $this->actionButton('btn-success btnFinalSubmitReview', 'fas fa-check-square', $id, 'mr-1');
@@ -1112,6 +1112,7 @@ class DisqualificationController extends Controller
                 'status' => $approver->status,
                 'acted_at' => $approver->acted_at ? Carbon::parse($approver->acted_at)->format('M j, Y g:i A') : null,
                 'acted_by_name' => $user_names->get($approver->acted_by),
+                'remarks' => $approver->remarks,
                 // only the selected approver, and only on their turn
                 'can_act' => $p7->approval_status == 2
                     && $approver->status == 1

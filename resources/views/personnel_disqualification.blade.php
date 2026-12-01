@@ -767,7 +767,7 @@
 
                                     <div class="alert alert-warning d-none" id="rejectionNotice"></div>
 
-                                    <h6 class="mt-3"><strong>Approvers</strong> <small class="text-muted">(approval order: Immediate Superior, Section Head, LQC Head)</small></h6>
+                                    <h6 class="mt-3"><strong>Approvals</strong> <small class="text-muted">(approval order: Immediate Superior, Section Head, LQC Head)</small></h6>
 
                                     @php
                                         $approverFields = [
@@ -777,28 +777,42 @@
                                         ];
                                     @endphp
 
-                                    @foreach ($approverFields as $seq => $approverField)
-                                        <div class="row align-items-end">
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>{{ $approverField[0] }}</label>
-                                                    <select class="form-control select2bs5 js-people js-approver" name="{{ $approverField[1] }}" data-seq="{{ $seq }}"></select>
+                                    {{-- One block per approver, joined by arrows (they stack on small screens). Filled by JS. --}}
+                                    <div class="row mb-3" id="approvalFlow">
+                                        @foreach ($approverFields as $seq => $approverField)
+                                            <div class="col-md">
+                                                <div class="card h-100 mb-0 approver-block" data-seq="{{ $seq }}">
+                                                    <div class="card-body p-2">
+                                                        <div class="mb-2">
+                                                            <strong>{{ $approverField[0] }}</strong>
+                                                            <span class="badge bg-secondary ml-1 approver-badge">Pending</span>
+                                                        </div>
+
+                                                        <div class="form-group mb-1 approver-select">
+                                                            <select class="form-control select2bs5 js-people js-approver" name="{{ $approverField[1] }}" data-seq="{{ $seq }}" data-label="{{ $approverField[0] }}" style="width: 100%;"></select>
+                                                        </div>
+                                                        <div class="approver-name d-none mb-1">-</div>
+                                                        <small class="text-danger d-block approver-remarks"></small>
+
+                                                        <div class="small"><span class="text-muted">Approval date:</span> <span class="approver-date">-</span></div>
+                                                        <small class="text-muted d-block approver-note"></small>
+
+                                                        <div class="mt-2">
+                                                            <button type="button" class="btn btn-success btn-sm btnApprove d-none" data-seq="{{ $seq }}"><i class="fa fa-thumbs-up"></i> Approve</button>
+                                                            <button type="button" class="btn btn-danger btn-sm btnReject d-none" data-seq="{{ $seq }}"><i class="fa fa-thumbs-down"></i> Reject</button>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <label>Approval Status</label>
-                                                    <div class="form-control-plaintext approver-status" data-seq="{{ $seq }}">-</div>
+
+                                            @if ($seq < 3)
+                                                <div class="col-md-auto d-flex align-items-center justify-content-center py-2 text-muted approver-arrow" data-seq="{{ $seq }}">
+                                                    <i class="fas fa-arrow-right d-none d-md-inline"></i>
+                                                    <i class="fas fa-arrow-down d-md-none"></i>
                                                 </div>
-                                            </div>
-                                            <div class="col-sm-4">
-                                                <div class="form-group">
-                                                    <button type="button" class="btn btn-success btn-sm btnApprove d-none" data-seq="{{ $seq }}"><i class="fa fa-thumbs-up"></i> Approve</button>
-                                                    <button type="button" class="btn btn-danger btn-sm btnReject d-none" data-seq="{{ $seq }}"><i class="fa fa-thumbs-down"></i> Reject</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
+                                            @endif
+                                        @endforeach
+                                    </div>
 
                                     <div class="text-right" id="part7Buttons">
                                         <button type="button" class="btn btn-secondary" id="btnResetPart7"><i class="fa fa-undo"></i> Reset</button>

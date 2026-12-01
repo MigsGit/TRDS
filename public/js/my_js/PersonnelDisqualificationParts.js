@@ -370,7 +370,6 @@ $(document).ready(function () {
         $('.js-current-file').empty();
         $('#lqcSupervisorName, #lqcSupervisorAt').val('');
         $('#rejectionNotice').addClass('d-none').text('');
-        $('.approver-status').text('-');
 
         resetDayRows();
         showDispositionDates();
@@ -960,18 +959,20 @@ $(document).ready(function () {
         $('#lqcSupervisorName').val(p7 && p7.lqc_supervisor_name ? p7.lqc_supervisor_name : '');
         $('#lqcSupervisorAt').val(p7 && p7.lqc_supervisor_at ? p7.lqc_supervisor_at : '');
 
-        renderApprovers(p7);
+        renderApprovers(p7, canEdit);
         renderRejectionNotice(p7);
     }
 
-    function renderApprovers(p7) {
+    // One block per approver: dropdown while Part 7 is editable, read-only name afterwards
+    function renderApprovers(p7, canEdit) {
         const approvers = p7 ? p7.approvers : [];
         const showStatus = p7 && (p7.approval_status === 2 || p7.approval_status === 3);
 
         $.each([1, 2, 3], function (index, seq) {
             const approver = approvers.filter(function (a) { return a.seq === seq; })[0];
             const previous = approvers.filter(function (a) { return a.seq === seq - 1; })[0];
-            const $status = $('.approver-status[data-seq="' + seq + '"]');
+            const status = approver ? approver.status : 0; // 0 waiting, 1 pending (their turn), 2 done, 3 rejected
+            const $block = $('.approver-block[data-seq="' + seq + '"]');
             const $approve = $('.btnApprove[data-seq="' + seq + '"]');
             const $reject = $('.btnReject[data-seq="' + seq + '"]');
 
@@ -979,19 +980,27 @@ $(document).ready(function () {
                 $('.js-approver[data-seq="' + seq + '"]').val(approver.approver_emp_no).trigger('change.select2');
             }
 
-            let text = '-';
-            if (showStatus && approver) {
-                if (approver.status === 2) {
-                    text = 'Approved ' + approver.acted_at + (approver.acted_by_name ? ' by ' + approver.acted_by_name : '');
-                } else if (approver.status === 1) {
-                    text = 'Pending approval';
-                } else if (approver.status === 3) {
-                    text = 'Rejected ' + approver.acted_at;
-                } else {
-                    text = 'Waiting for ' + (previous && previous.approver_name ? previous.approver_name : 'the previous approver');
-                }
-            }
-            $status.text(text);
+            $block.find('.approver-select').toggleClass('d-none', !canEdit);
+            $block.find('.approver-name').toggleClass('d-none', !!canEdit)
+                .text(approver ? (approver.approver_name || approver.approver_emp_no) : '-');
+
+            // Pending, Done or Rejected
+            const badge = status === 2 ? { text: 'Done', css: 'bg-success' }
+                : status === 3 ? { text: 'Rejected', css: 'bg-danger' }
+                : { text: 'Pending', css: showStatus && status === 1 ? 'bg-warning' : 'bg-secondary' };
+            $block.find('.approver-badge').removeClass('bg-success bg-danger bg-warning bg-secondary').addClass(badge.css).text(badge.text);
+            $block.find('.approver-remarks').text(status === 3 && approver.remarks ? 'Remarks: ' + approver.remarks : '');
+            $block.find('.approver-date').text(status === 2 && approver.acted_at ? approver.acted_at : '-');
+            $block.find('.approver-note').text(showStatus && approver && status === 0
+                ? 'Waiting for ' + (previous && previous.approver_name ? previous.approver_name : 'the previous approver')
+                : '');
+
+            // the block border follows the state; a waiting block stays plain
+            $block.removeClass('border-success border-danger border-primary')
+                .addClass(status === 2 ? 'border-success' : status === 3 ? 'border-danger' : (showStatus && status === 1 ? 'border-primary' : ''));
+
+            // the arrow after this block turns green once this approver is Done, otherwise it stays muted
+            $('.approver-arrow[data-seq="' + seq + '"]').toggleClass('text-success', status === 2).toggleClass('text-muted', status !== 2);
 
             // only the selected approver, on their turn, can approve or reject
             const isTurn = !!(showStatus && approver && approver.status === 1);
@@ -1024,7 +1033,7 @@ $(document).ready(function () {
 
         $part7.find('.js-approver').each(function () {
             if (!$.trim($(this).val() || '')) {
-                missing.push($.trim($(this).closest('.form-group').find('label').text()));
+                missing.push($(this).data('label'));
             }
         });
 
