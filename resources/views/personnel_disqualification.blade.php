@@ -410,7 +410,7 @@
                                             </div>
                                         </div>
                                         
-                                        <div class="col-sm-6">
+                                        <div class="col-sm-6 js-second-take">
                                             <div class="form-group">
                                                 <label>Second Take</label>
                                                 <select class="form-control select2bs5" name="second_take_result" id="secondTakeResult" disabled>
@@ -418,6 +418,7 @@
                                                     <option value="1">Passed</option>
                                                     <option value="0">Failed</option>
                                                 </select>
+                                                <small class="form-text text-muted d-none" id="secondTakeNote"><i class="fas fa-info-circle"></i> This exam has no second take</small>
                                             </div>
                                         </div>
                                     </div>
@@ -430,7 +431,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-sm-6">
+                                        <div class="col-sm-6 js-second-take">
                                             <div class="form-group">
                                                 <label>In-Charge (LQC Supv'r)</label>
                                                 <select class="form-control select2bs5 js-people" name="second_incharged" id="secondTakeIncharged" disabled></select>
@@ -446,7 +447,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-sm-6">
+                                        <div class="col-sm-6 js-second-take">
                                             <div class="form-group">
                                                 <label>Date/Time</label>
                                                 <input type="datetime-local" class="form-control" name="second_take_date" id="secondTakeDate" disabled>

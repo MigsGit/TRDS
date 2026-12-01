@@ -64,9 +64,12 @@ class DisqualificationController extends Controller
                                                     'created_by_info'])
                                                     ->whereNull('deleted_at')->orderBy('id', 'DESC')->get();
 
+        // Part 7 approval state of every Overall Disposition record, loaded once for the whole list (no query per row)
+        $approval_by_id = $this->getListApprovalInfo($disquali_info);
+
                                                     // return $disquali_info[0]->operator_station_name;
         return DataTables::of($disquali_info)
-        ->addColumn('action', function($disquali_info) use ($user_access, $globalUser){
+        ->addColumn('action', function($disquali_info) use ($user_access, $globalUser, $approval_by_id){
             $result = "";
             $result .= "<center>";
 
@@ -131,6 +134,11 @@ class DisqualificationController extends Controller
                     if($disquali_info->review_info != null){
                         $result .= $this->actionButton('btn-success btnFinalSubmitReview', 'fas fa-check-square', $id, 'mr-1');
                     }
+
+                    // Part 7 approval label: the selected approver gets an Approve button (opens the record at Part 7), everyone else the badge only
+                    if(isset($approval_by_id[$id])){
+                        $result .= $this->approvalLabel($approval_by_id[$id], $id);
+                    }
                 // }else{
                 //     $result .= $this->actionButton('btn-info btnView', 'fas fa-eye', $id, 'mr-1');
                 // }
@@ -181,12 +189,71 @@ class DisqualificationController extends Controller
                 ? '<center>' . date('M j, Y', strtotime($disquali_info->recertification_date)) . '</center>'
                 : '<center>N/A</center>';
         })
+        ->addColumn('approval_info', function($disquali_info) use ($approval_by_id){
+            // null unless the record is in Part 7: state (ongoing / waiting_lqc / rejected), role, name, is_my_turn
+            return $approval_by_id[$disquali_info->id] ?? null;
+        })
         ->addColumn('part6_ready', function($disquali_info){
             // flag for the list: the final submission button is shown
             return $disquali_info->status == self::STATUS_MONITORING && $this->getPart6SubmitState($disquali_info)['ready'];
         })
         ->rawColumns(['action', 'status_label', 'station_label', 'disqualified_personnel_name', 'disqualified_date_label', 'recertification_date_label'])
         ->make(true);
+    }
+
+    // seq of p7_approvers => role name
+    private const APPROVER_ROLES = [1 => 'Immediate Superior', 2 => 'Section Head', 3 => 'LQC Head'];
+
+    // Approval state of the list records that are in Overall Disposition (status 7), keyed by record id.
+    // ongoing = saved and waiting for the approver whose turn it is; waiting_lqc = not saved yet, or rejected and returned.
+    // Done (9) and Cancelled (8) are not in the result.
+    private function getListApprovalInfo($records){
+        $ids = $records->where('status', self::STATUS_DISPOSITION)->pluck('id')->all();
+        if(count($ids) == 0){
+            return [];
+        }
+
+        $p7_by_id = P7OverallDisposition::whereIn('p1_id', $ids)->get()->keyBy('p1_id');
+        $turn_by_id = P7Approver::whereIn('p1_id', $ids)->where('status', 1)->get()->keyBy('p1_id'); // 1 = their turn
+        $names = SystemOneHrisSubcon::whereIn('EmpNo', $turn_by_id->pluck('approver_emp_no')->all())->pluck('empname', 'EmpNo');
+        $current_emp_no = $this->getCurrentEmpNo();
+
+        $result = [];
+        foreach($ids as $id){
+            $p7 = $p7_by_id->get($id);
+            $turn = $turn_by_id->get($id);
+            $info = ['state' => 'waiting_lqc', 'rejected' => $p7 != null && $p7->approval_status == 4, 'role' => null, 'name' => null, 'is_my_turn' => false];
+
+            if($p7 != null && $p7->approval_status == 2 && $turn != null){
+                $info['state'] = 'ongoing';
+                $info['role'] = self::APPROVER_ROLES[$turn->seq] ?? null;
+                $info['name'] = $names->get($turn->approver_emp_no);
+                $info['is_my_turn'] = strcasecmp(trim($turn->approver_emp_no), $current_emp_no) == 0;
+            }
+
+            $result[$id] = $info;
+        }
+
+        return $result;
+    }
+
+    // Badge (and for the selected approver, the Approve button) shown in the Action column
+    private function approvalLabel($approval, $id){
+        if($approval['state'] != 'ongoing'){
+            $text = $approval['rejected'] ? 'Rejected: back to LQC Supervisor' : 'Waiting for LQC Supervisor';
+            return "<div class='mt-1'><span class='badge bg-secondary'>" . e($text) . "</span></div>";
+        }
+
+        $text = 'For Approval: ' . $approval['role'];
+        $title = $approval['name'] ? 'Waiting for ' . $approval['name'] : '';
+        $result = "<div class='mt-1'><span class='badge bg-warning text-dark' title=\"" . e($title) . "\"><i class='fas fa-hourglass-half'></i> " . e($text) . "</span></div>";
+
+        if($approval['is_my_turn']){
+            // btnEdit opens the record, which is at Part 7
+            $result .= "<div class='mt-1'><button type='button' class='btn btn-warning btn-sm font-weight-bold btnEdit' data-id='{$id}' title='Open Part 7 to approve or reject'><i class='fas fa-user-check'></i> Approve</button></div>";
+        }
+
+        return $result;
     }
 
     // Category of each sequential training (training_type 1, 2, 3) = the trainer role
@@ -1237,7 +1304,8 @@ class DisqualificationController extends Controller
             return $this->errorResponse('Examination not found for this employee.');
         }
 
-        // the exam values are read from the exam module, not from the browser
+        // the exam values are read from the exam module, not from the browser.
+        // Single-take exam (no reviewed attempt 2): $second is null, so any Second Take value sent is ignored and stored empty below.
         $takes = $this->getExamTakes($exam->id);
         $first = $takes['first_take'];
         $second = $takes['second_take'];

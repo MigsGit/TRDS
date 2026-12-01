@@ -97,10 +97,10 @@ $(document).ready(function () {
 
         // Part 4
         $('#disqualiExam').on('change', function () {
+            // the fields of the previous exam are cleared first, so they never stay filled
+            showTakes(null, null);
             if ($(this).val()) {
                 loadExamData($(this).val());
-            } else {
-                showTakes(null, null);
             }
         });
         $part4.on('submit', function (e) {
@@ -400,6 +400,7 @@ $(document).ready(function () {
         if (!isEditable(4)) return;
         clearFormValidation($part4);
         $('#firstTakeIncharged, #secondTakeIncharged').val('').trigger('change');
+        applyPart4(); // the Second Take stays enabled or disabled as the exam requires
     }
 
     function resetPart5() {
@@ -517,6 +518,12 @@ $(document).ready(function () {
         $('#disqualiExam').prop('disabled', !editable);
         $('#firstTakeIncharged').prop('disabled', !(editable && examTakes.first));
         $('#secondTakeIncharged').prop('disabled', !(editable && examTakes.second));
+
+        // an exam with only one take: the Second Take block is muted and shows a note (its fields are empty and disabled)
+        const oneTakeExam = examTakes.first && !examTakes.second;
+        $('.js-second-take').css('opacity', oneTakeExam ? 0.5 : '');
+        $('#secondTakeNote').toggleClass('d-none', !oneTakeExam);
+
         $part4.find('button[type="submit"], .btnResetPart').toggleClass('d-none', !editable);
     }
 
@@ -596,6 +603,8 @@ $(document).ready(function () {
             data: { exam_result_id: examResultId },
             dataType: 'json',
             success: function (data) {
+                // a slower answer for a previous exam is ignored
+                if (String($('#disqualiExam').val()) !== String(examResultId)) return;
                 showTakes(data.first_take, data.second_take);
             },
             error: function (xhr) {
