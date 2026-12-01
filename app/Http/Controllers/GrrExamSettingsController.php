@@ -8,7 +8,9 @@ use App\Model\GrrSettings;
 use App\Model\GrrExamEmployees;
 use App\Model\SystemOneHrisEmpInfo;
 use App\Model\SystemOneHrisSubcon;
+use App\Exports\GrrAttributeExport;
 use DataTables;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -19,7 +21,7 @@ class GrrExamSettingsController extends Controller
     public function viewGrrExamGroupings()
     {
         // Logic to view GRR exam groupings
-        $grrExamSettings = GrrExamSettings::with(['grrSetting', 'examEmployees', 'examEmployees.getEmployeeAttribute'])->get();
+        $grrExamSettings = GrrExamSettings::with(['grrSetting', 'allExamEmployees', 'allExamEmployees.getEmployeeAttribute'])->get();
 
         // return $grrExamSettings;
 
@@ -44,7 +46,7 @@ class GrrExamSettingsController extends Controller
         })
         ->addColumn('exam_employees', function ($grrExamSettings) {
 
-            $names = $grrExamSettings->examEmployees->map(function ($employee) {
+            $names = $grrExamSettings->allExamEmployees->map(function ($employee) {
                 $empName = $employee->getEmployeeAttribute->empname ?? '';
                 return str_replace('Ã±', 'ñ', $empName);
             })->implode('<br>');
@@ -255,6 +257,59 @@ class GrrExamSettingsController extends Controller
         $exam->save();
 
         return response()->json(['success' => true, 'message' => 'Status updated successfully.']);
+    }
+
+    public function fetchExamCtrlNumbers()
+    {
+        $completedExamIds = GrrExamEmployees::where('exam_status', 2)
+            ->where('status', 0)
+            ->pluck('exam_grouping_id')
+            ->unique();
+
+        $exams = GrrExamSettings::with('grrSetting:id,grr_no,grr_sample')
+            ->whereIn('id', $completedExamIds)
+            ->orderBy('ctrl_number')
+            ->get()
+            ->map(function ($exam) {
+                $grr = $exam->grrSetting
+                    ? ' (' . $exam->grrSetting->grr_no . ' - ' . $exam->grrSetting->grr_sample . ')'
+                    : '';
+
+                return ['id' => $exam->id, 'text' => $exam->ctrl_number . $grr];
+            })
+            ->values();
+
+        return response()->json(['data' => $exams]);
+    }
+
+    public function exportGrrExamResult(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'exam_grouping_id' => ['required', 'integer', Rule::exists('grr_exam_settings', 'id')],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+
+        $exam = GrrExamSettings::with('grrSetting')->findOrFail($request->exam_grouping_id);
+
+        $hasCompleted = GrrExamEmployees::where('exam_grouping_id', $exam->id)
+            ->where('exam_status', 2)
+            ->exists();
+
+        if (!$hasCompleted) {
+            return response()->json(['message' => 'No employee has completed this examination yet.'], 422);
+        }
+
+        $export = new GrrAttributeExport($exam);
+        $spreadsheet = $export->build();
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        }, $export->filename(), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     public function getGrrExamGroupingsById(Request $request){

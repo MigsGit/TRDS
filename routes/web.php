@@ -468,6 +468,8 @@ Route::middleware('checkSession')->group(function(){
         Route::post('/add_exam_groupings', 'saveExamGroupings')->name('add_exam_groupings');
         Route::get('/get_grr_exam_groupings_by_id', 'getGrrExamGroupingsById')->name('get_grr_exam_groupings_by_id');
         Route::post('/update_grr_exam_groupings_status', 'updateGrrExamGroupingsStatus')->name('update_grr_exam_groupings_status');
+        Route::get('/fetch_grr_exam_ctrl_numbers', 'fetchExamCtrlNumbers')->name('fetch_grr_exam_ctrl_numbers');
+        Route::get('/export_grr_exam_result', 'exportGrrExamResult')->name('export_grr_exam_result');
 
     });
 

@@ -27,4 +27,8 @@ class GrrExamSettings extends Model
     public function examEmployees(){
         return $this->hasMany(GrrExamEmployees::class, 'exam_grouping_id')->where('exam_status', '!=', 2);
     }
+
+    public function allExamEmployees(){
+        return $this->hasMany(GrrExamEmployees::class, 'exam_grouping_id');
+    }
 }
