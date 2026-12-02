@@ -8,8 +8,6 @@ use App\Http\Controllers\DisqualificationExaminationController;
 use App\Http\Controllers\DisqualificationExaminationResultController;
 use App\Http\Controllers\DisqualificationExamTitleController;
 use App\Http\Controllers\DisqualificationQuestionnairesController;
-use App\Http\Controllers\GrrQuestionnaireSettingsController;
-use App\Http\Controllers\GrrSettingsController;
 use App\Http\Controllers\HrMemo\HrMemoController;
 use App\Http\Controllers\HrMemo\HrMemoExaminationController;
 use App\Http\Controllers\InspCertMatrixController;
