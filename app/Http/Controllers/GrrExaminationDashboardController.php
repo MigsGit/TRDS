@@ -7,6 +7,7 @@ use App\Model\GrrExamAnswers;
 use App\Model\GrrExamSettings;
 use App\Model\GrrQuestionnaireSettings;
 use App\Model\GrrSettings;
+use App\Model\SystemOneHrisEmpInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -135,8 +136,17 @@ class GrrExaminationDashboardController extends Controller
                 ->where('status', 0)
                 ->withCount('examEmployees')
                 ->orderBy('ctrl_number')
-                ->get()
-                ->map(function ($exam) {
+                ->get();
+
+            // One lookup for all conducted/checked by names (first name, then surname)
+            $personnelNames = SystemOneHrisEmpInfo::whereIn('EmpNo', $examSettings->pluck('conducted_by')->merge($examSettings->flatMap(function ($exam) { return $exam->checkedByList(); }))->filter()->unique())
+                ->get(['EmpNo', 'FirstName', 'LastName'])
+                ->mapWithKeys(function ($employee) {
+                    return [$employee->EmpNo => str_replace('Ã±', 'ñ', trim($employee->FirstName . ' ' . $employee->LastName))];
+                });
+
+            $examSettings = $examSettings
+                ->map(function ($exam) use ($personnelNames) {
                     return [
                         'id'              => $exam->id,
                         'ctrl_number'     => $exam->ctrl_number,
@@ -145,6 +155,8 @@ class GrrExaminationDashboardController extends Controller
                         'purpose'         => $exam->purpose,
                         'instructions'    => $exam->instructions,
                         'employees_count' => $exam->exam_employees_count,
+                        'conducted_by'    => $personnelNames[$exam->conducted_by] ?? '',
+                        'checked_by'      => collect($exam->checkedByList())->map(function ($empNo) use ($personnelNames) { return $personnelNames[$empNo] ?? ''; })->filter()->implode(', '),
                     ];
                 })
                 ->values();
@@ -231,7 +243,7 @@ class GrrExaminationDashboardController extends Controller
                 ->where('id', $request->exam_employee_id)
                 ->where('exam_grouping_id', $request->exam_grouping_id)
                 ->where('status', 0)
-                ->where('exam_status', '!=', 2)
+                ->where('exam_status', '!=', 3)
                 ->first();
 
             if (!$employee) {
@@ -327,7 +339,7 @@ class GrrExaminationDashboardController extends Controller
                 ], 422);
             }
 
-            if ((int) $employee->exam_status !== 2) {
+            if ((int) $employee->exam_status !== 3) {
                 return response()->json([
                     'result'  => 0,
                     'message' => 'The results are available once all 3 trials are completed.',
@@ -441,7 +453,7 @@ class GrrExaminationDashboardController extends Controller
                     return 'This employee is not assigned to the selected examination.';
                 }
 
-                if ((int) $employee->exam_status === 2) {
+                if ((int) $employee->exam_status === 3) {
                     return 'This examination has already been submitted.';
                 }
 
@@ -485,7 +497,7 @@ class GrrExaminationDashboardController extends Controller
                     );
                 }
 
-                $employee->exam_status = $trial >= self::MAX_TRIAL ? 2 : 1;
+                $employee->exam_status = $trial >= self::MAX_TRIAL ? 3 : $trial;
                 $employee->save();
 
                 return true;
