@@ -118,7 +118,10 @@
                                                     <th class="text-center">Control Number</th>
                                                     <th class="text-center">GRR No. - GRR Sample</th>
                                                     <th class="text-center">Employees</th>
+                                                    <th class="text-center">Exam Status</th>
                                                     <th class="text-center">Description</th>
+                                                    <th class="text-center">Conducted By</th>
+                                                    <th class="text-center">Checked By</th>
                                                     <th class="text-center">Status</th>
                                                 </tr>
                                             </thead>
@@ -320,6 +323,24 @@
                                 <label>Select Employee</label>
                                 <div class="form-group">
                                     <select class="form-control select2bs5" name="employee[]" id="employee" multiple="multiple" required>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Conducted By</label>
+                                    <select class="form-control select2bs5" name="conducted_by" id="conductedBy" required>
+                                        <option value="" disabled selected>Select One</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Checked By <small class="text-muted">(max 2)</small></label>
+                                    <select class="form-control select2bs5" name="checked_by[]" id="checkedBy" multiple="multiple" required>
                                     </select>
                                 </div>
                             </div>

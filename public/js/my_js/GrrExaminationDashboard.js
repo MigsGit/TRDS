@@ -136,9 +136,17 @@ $(document).ready(function () {
                 .append($('<div>', { class: 'exam-subtitle', text: item.description || '' }))
                 .append($('<div>', { class: 'exam-purpose', text: item.purpose || '' }))
                 .append(
-                    $('<div>', { class: 'exam-meta' }).append(
-                        $('<div>').append($('<strong>', { text: 'Examinees: ' })).append(document.createTextNode(item.employees_count))
-                    )
+                    $('<div>', { class: 'exam-meta' })
+                        // No examinees left means everyone is done
+                        .append(
+                            $('<div>').append($('<strong>', { text: 'Examinees: ' })).append(
+                                Number(item.employees_count) === 0
+                                    ? $('<span>', { class: 'badge badge-success', text: 'Done' })
+                                    : document.createTextNode(item.employees_count)
+                            )
+                        )
+                        .append($('<div>').append($('<strong>', { text: 'Conducted By: ' })).append(document.createTextNode(item.conducted_by || '-')))
+                        .append($('<div>').append($('<strong>', { text: 'Checked By: ' })).append(document.createTextNode(item.checked_by || '-')))
                 );
             $cards.append(cardColumn($card));
         });
@@ -152,10 +160,10 @@ $(document).ready(function () {
 
         $cards.empty();
         employeeItems.forEach(function (employee) {
-            const isDone = employee.exam_status === 2;
+            const isDone = employee.exam_status === 3;
             const trial = employee.trial || 1;
             const badgeCss = isDone ? 'badge-success' : (TRIAL_BADGE[trial] || 'badge-secondary');
-            const statusText = isDone ? 'Done' : 'Trial ' + trial + (employee.exam_status === 1 ? ' - In Progress' : ' - Not Started');
+            const statusText = isDone ? 'Done' : 'Trial ' + trial + (employee.exam_status > 0 ? ' - In Progress' : ' - Not Started');
             const isSelected = selectedEmployee && selectedEmployee.id === employee.id;
 
             const $card = $('<div>', { class: 'exam-card is-clickable' + (isSelected ? ' is-selected' : ''), 'data-id': employee.id })
@@ -452,7 +460,7 @@ $(document).ready(function () {
 
             const params = { exam_grouping_id: selectedExam.id, exam_employee_id: employee.id };
 
-            if (employee.exam_status === 2) {
+            if (employee.exam_status === 3) {
                 load('fetch_grr_exam_result', params, function (data) { renderResult(Array.isArray(data) ? {} : data); });
             } else {
                 load('fetch_grr_examination_for_employee', params, renderExamination);

@@ -6,6 +6,7 @@ use App\Model\GrrExamAnswers;
 use App\Model\GrrExamEmployees;
 use App\Model\GrrExamSettings;
 use App\Model\GrrQuestionnaireSettings;
+use App\Model\SystemOneHrisEmpInfo;
 use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -45,11 +46,26 @@ class GrrAttributeExport
         return 'GRR Attribute - ' . preg_replace('/[^A-Za-z0-9._-]+/', '_', $this->exam->ctrl_number) . '.xlsx';
     }
 
+    // "First Last" of an HRIS employee number, blank when not set
+    private function personnelName($empNo): string
+    {
+        if (!$empNo) {
+            return '';
+        }
+
+        $employee = SystemOneHrisEmpInfo::where('EmpNo', $empNo)->first(['FirstName', 'LastName']);
+
+        return $employee
+            ? str_replace('Ã±', 'ñ', trim($employee->FirstName . ' ' . $employee->LastName))
+            : '';
+    }
+
     private function loadData(): void
     {
         $employees = GrrExamEmployees::with('getEmployeeAttribute')
             ->where('exam_grouping_id', $this->exam->id)
             ->where('status', 0)
+            ->where('exam_status', '>=', 1) // finished at least trial 1; unanswered trials stay blank
             ->orderBy('id')
             ->limit(self::MAX_APPRAISERS)
             ->get();
@@ -248,14 +264,24 @@ class GrrAttributeExport
         $ws->mergeCells('S8:V8')->setCellValue('S8', 'No. of Samples:');
         $ws->mergeCells('W8:Z8')->setCellValue('W8', $this->samples->count())->getStyle('W8')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
         $ws->mergeCells('S9:V9')->setCellValue('S9', 'No. of Trials:');
-        $ws->mergeCells('S15:V15')->setCellValue('S15', 'M. Allied')->getStyle('S15')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+        $ws->mergeCells('S15:V15')->setCellValue('S15', $this->personnelName($this->exam->conducted_by))->getStyle('S15')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
         $ws->mergeCells('W9:Z9')->setCellValue('W9', self::TRIALS)->getStyle('W9')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-        $ws->mergeCells('W15:Z15')->setCellValue('W15', 'KC. Alcantara')->getStyle('W15')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
         $ws->mergeCells('S11:V11')->setCellValue('S11', 'Conducted By:');
         $ws->mergeCells('W11:Z11')->setCellValue('W11', 'Checked By:');
         $ws->mergeCells('S12:V14');
-        $ws->mergeCells('W12:Z14');
+
+        // Checked By: one checker uses the full W:Z block, two checkers split it in half (W:X and Y:Z)
+        $checkers = array_slice($this->exam->checkedByList(), 0, 2);
+        $checkerBlocks = count($checkers) > 1 ? [['W', 'X'], ['Y', 'Z']] : [['W', 'Z']];
+        foreach ($checkerBlocks as $i => [$from, $to]) {
+            $ws->mergeCells("{$from}12:{$to}14");
+            $ws->mergeCells("{$from}15:{$to}15")
+                ->setCellValue("{$from}15", $this->personnelName($checkers[$i] ?? null))
+                ->getStyle("{$from}15")->getAlignment()
+                ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER)
+                ->setWrapText(true);
+        }
 
 
 
