@@ -14,10 +14,50 @@ const DROPDOWNSFROMSYSTEMONE = {
     trainedBy:      { type: 'trained_by',     label: 'Trained By' },
 };
 
+// Status ids. The status is stored as a number (1 to 9) in p1_personnel_disqualifications.status.
+// 1 to 7 are the parts of the process, 8 and 9 are final states.
+const STATUS = {
+    PENDING: 1,
+    FOR_COUNSELLING: 2,
+    TRAINING: 3,
+    EXAMINATION: 4,
+    QC_SAMPLE: 5,
+    MONITORING: 6,
+    DISPOSITION: 7,
+    CANCELLED: 8,
+    DONE: 9,
+};
+
+// id => name, same list as DisqualificationController::STATUS_NAMES
+const STATUS_NAMES = {
+    1: 'Pending',
+    2: 'For Counselling',
+    3: 'Training & Orientation',
+    4: 'Examination Result',
+    5: 'QC Sample Check Result',
+    6: 'Monitoring Result, Inspection Result',
+    7: 'Overall Disposition',
+    8: 'Cancelled',
+    9: 'Done',
+};
+
+// Badge color: Cancelled and Done are distinct, statuses 2 to 7 are in progress
+const STATUS_BADGE_CLASS = { 1: 'bg-info', 8: 'bg-danger', 9: 'bg-success' };
+
+// Part that is shown and editable for each status. Same mapping as DisqualificationController::STATUS_TO_PART.
+// Part 5 (QC Sample Check) does not apply to MH and Technician: their status goes from 4 to 6.
+// Cancelled and Done show every part (1 to 7), read-only.
+const STATUS_TO_PART = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 7, 9: 7 };
+
 //declare variable outside .ready function to be able to use in function outside .ready
 let currentSubClass = null;
 let currentStation = null;
 let currentSeries = null;
+
+// Set by PersonnelDisqualificationParts.js. False once the record is past Pending: Part 1 fields must stay disabled.
+let part1Editable = true;
+// Category (trainer role) of the next training, sent by get_disqualification_by_id. Empty when all three are recorded.
+let nextTrainingCategory = '';
 
 $(document).ready(function () {
     // --------------------------------------
@@ -102,6 +142,58 @@ function resetPart1Form(formSelector, dtDisqualification) {
 }
 
 /**
+ * Remove validation messages and error highlights from a form
+ */
+function clearFormValidation($form) {
+    $form.find('.is-invalid').removeClass('is-invalid');
+    $form.find('.invalid-feedback').remove();
+    $form.find('input, select, textarea').each(function () {
+        this.setCustomValidity('');
+    });
+}
+
+/**
+ * Reset a form to blank. Inputs matched by keepSelector (read-only / system values) keep their value.
+ */
+function resetFormKeep($form, keepSelector = null) {
+    const kept = [];
+    if (keepSelector) {
+        $form.find(keepSelector).each(function () {
+            kept.push({ el: $(this), value: $(this).val() });
+        });
+    }
+
+    $form[0].reset();
+
+    kept.forEach(function (item) {
+        item.el.val(item.value);
+    });
+    $form.find('select').trigger('change');
+    clearFormValidation($form);
+}
+
+/**
+ * Part 1 back to a new (blank) record, including the dependent and auto-generated fields
+ */
+function blankPart1Form($formPart1) {
+    $formPart1[0].reset();
+    $formPart1.find('#part1Id').val('');
+    $formPart1.find('#controlNo, #personnelDesignation, #section, #reasonForDisqualification').val('');
+
+    $formPart1.find('.selectStation, .selectSeriesModelName').each(function () {
+        $(this).empty().append($('<option>', { value: '', text: 'Select Employee first', disabled: true, selected: true }));
+    });
+    $formPart1.find('#subClassification').empty().prop('disabled', true);
+
+    currentSubClass = null;
+    currentStation = null;
+    currentSeries = null;
+
+    $formPart1.find('select').trigger('change.select2');
+    clearFormValidation($formPart1);
+}
+
+/**
  * Initialize DataTable
  */
 function initDataTable($table, url = 'view_disqualification') {
@@ -155,6 +247,7 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
     $addDisqualiButton.on('click', function () {
         console.log('Add Disqualification button clicked');
         // resetPart1Form($form, dtDisqualification);
+        blankPart1Form($formPart1);
 
         selectEmailRecipients($('.selectAttentionToRecipients'));
         $modal.modal('show');
@@ -176,6 +269,9 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
         $formPart2Trainings.find('#part1Id').val(part1_id);
         $formPart2Trainings.find('#part2Id').val(part2_id);
         $formPart2Trainings.find('#part2TrainingStatus').val(part2_trainig_status);
+        // read-only: Supervisor, then Engineer, then LQC Supervisor, decided by the server
+        $formPart2Trainings.find('#trainingCategory').val(nextTrainingCategory);
+        $('#trainingModalCategory').text(nextTrainingCategory ? '- ' + nextTrainingCategory : '');
         loadDropdownFrMaster($('.selectTrainingScope'), 'trainingScope');
         loadDropdownFrSystemOne($('.selectTrainedBy'), 'trainedBy');
         $modalTrainings.modal('show');
@@ -255,6 +351,9 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
 
     // Handle Reason for Disqualification auto generate data
     $('#modeOfDefect, #seriesModelName, #classification, #subClassification').on('change', function () {
+        // once the record is past Pending the saved reason must not be rewritten
+        if (!part1Editable) return;
+
         let modeOfDefectText = $formPart1.find('#modeOfDefect option:selected').text();
         let seriesModelNameText = $formPart1.find('#seriesModelName option:selected').text();
         let classificationText = $formPart1.find('#classification option:selected').text();
@@ -292,7 +391,7 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
         });
     });
 
-    // Part 2: stays open so the user can continue to Part 3, no reset
+    // Part 2 (Counselling): stays open so the user can continue to Part 3, no reset
     $formPart2.on('submit', function (e) {
         e.preventDefault();
         saveDisqualiPart($formPart2, 'add_disquali_part2', {
@@ -306,7 +405,7 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
         });
     });
 
-    // Part 2 (Training): stays open so the user can continue to Part 3, no reset
+    // Part 3 (Training): stays open so the user can add the next training, no reset
     $formPart2Trainings.on('submit', function (e) {
         e.preventDefault();
         saveDisqualiPart($formPart2Trainings, 'add_part2_training', {
@@ -315,7 +414,7 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
             addModal: $modal,
             addTable: dtDisqualification,
             addForm: $formPart2,
-            addButton: $formPart2.find('#btnAddTraining'),
+            addButton: $('#btnAddTraining'),
             successMessage: 'Training saved.',
             onSuccess: (response, addForm, addButton) => {
                 // addForm.find('#btnAddTraining').data('status', response.new_status);
@@ -328,6 +427,25 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
                 // $('#collapsePart3').collapse('show');
             },
         });
+    });
+
+    // Part 1 Reset: back to the saved values (Pending record) or to blank (new record)
+    $('#btnResetPart1').on('click', function () {
+        if (!part1Editable) return;
+
+        const savedId = $formPart1.find('#part1Id').val();
+        if (savedId) {
+            clearFormValidation($formPart1);
+            $formPart1[0].reset();
+            fetchDisqualificationById(savedId, $modal, dtTrainings, $formPart1, $formPart2, 'edit');
+        } else {
+            blankPart1Form($formPart1);
+        }
+    });
+
+    // Add Training Reset: the category stays, it belongs to the training being added
+    $('#btnResetTraining').on('click', function () {
+        resetFormKeep($formPart2Trainings, '#trainingCategory');
     });
 
     // Edit button
@@ -383,23 +501,13 @@ function bindEvents($table, $tableTrainings, $form, $formPart1, $formPart2, $for
 
     // one entry per action; add new statuses here
     const STATUS_ACTIONS = [
-        { $root: $table, selector: '.btnEnable',      status: 1, message: 'Are you sure you want to enable this?', getId: idFromRow },
-        { $root: $table, selector: '.btnDisable',     status: 5, message: 'Are you sure you want to disable this?', getId: idFromRow },
-        { $root: $table, selector: '.btnFinalSubmit', status: 2, message: 'Are you sure you want to submit this?', getId: idFromRow },
+        { $root: $table, selector: '.btnDisable',     status: STATUS.CANCELLED, message: 'Cancel this record? A cancelled record cannot be reopened.', getId: idFromRow, requireRemarks: true },
+        { $root: $table, selector: '.btnFinalSubmit', status: STATUS.FOR_COUNSELLING, message: 'Are you sure you want to submit this?', getId: idFromRow },
         // { $root: $form,  selector: '#btnHRDisapprove', status: 4, message: 'Disapprove HR Memo', getId: idFromForm, modal: $modal, requireRemarks: true },
         // { $root: $form,  selector: '#btnHRApprove',    status: 5, message: 'Approve HR Memo Document?', getId: idFromForm, modal: $modal },
     ];
 
     STATUS_ACTIONS.forEach(bindStatusAction);
-
-    // // Enable button
-    // $table.on('click', '.btnEnable', function () {
-    //     const id = $(this).data('id');
-    //     let updateStatusTo = 1; //pending
-    //     confirmAction('Are you sure you want to enable this?', function () {
-    //         updateHrMemoApprovalStatus(id, dtDisqualification, updateStatusTo);
-    //     });
-    // });
 
     // // Disable button
     // $table.on('click', '.btnDisable', function () {
@@ -562,6 +670,7 @@ function selectEmpDetailsFromCertification(cboElement, empId = null, mode = null
                 result = '<option value="0" selected disabled> -- No record found -- </option>';
             }
             cboElement.html(result);
+
             if(empId != null){
                 cboElement.val(empId).trigger('change');
             }
@@ -597,7 +706,7 @@ function loadDropdownFrMaster($el, key, { selected = null, params = {} } = {}) {
             return setHtml('-- No record found --', 0);
         }
 
-        if (cfg.disableIfEmpty) $el.prop('disabled', false);
+        if (cfg.disableIfEmpty) $el.prop('disabled', !part1Editable); // stays disabled once Part 1 is past Pending
 
         $el.empty().append($('<option>', { value: '', text: 'Select ' + cfg.label, disabled: true, selected: true }));
 
@@ -728,45 +837,6 @@ function selectClassification(cboElement, rapidxId = null){
     });
 }
 
-function selectDisqualiExam(cboElement, employeeNo, currentSubClass = null){
-    let result = '<option value="" disabled selected> Select Disqualification Exam </option>';
-    $.ajax({
-        data: {employee_no: employeeNo },
-        method: "get",
-        url: "get_examination",
-        dataType: "json",
-        beforeSend: function(){
-            result = '<option value="" disabled selected> -- Loading -- </option>';
-        },
-        success: function (response) {
-            if(response.length > 0){
-                    // Enable the sub-classification dropdown since records are available
-                    cboElement.prop('disabled', false);
-
-                    result = '<option value="" disabled selected> Select Disqualification Exam </option>';
-                for (let i = 0; i < response.length; i++) {
-                    result += '<option value="' + response[i]['exam_result_details_info'][0]['id'] + '">' + response[i]['training_request_ctrl_no'] + '</option>';
-                }
-            }else{
-                // Disable the sub-classification dropdown since no records are available
-                cboElement.prop('disabled', true);
-                result = '<option value="0" selected disabled> -- No record found -- </option>';
-            }
-
-            cboElement.html(result);
-
-            if(currentSubClass != null){
-                cboElement.val(currentSubClass).trigger('change');
-            }
-        },
-        error: function(data, xhr, status) {
-            result = '<option value="0" selected disabled> -- Reload Again -- </option>';
-            cboElement.html(result);
-            console.log('Data: ' + data + "\n" + "XHR: " + xhr + "\n" + "Status: " + status);
-        }
-    });
-}
-
 //Reusable Save Function
 function saveDisqualiPart($form, url, { modal = null, table = null, resetForm = true, successMessage = 'Successfully saved!', onSuccess = null, addModal = null, addTable = null, addForm = null, addButton = null } = {}) {
     const formData = new FormData($form[0]);
@@ -870,6 +940,9 @@ function fetchDisqualificationById(id, $modal, dtTrainings, $formPart1, $formPar
         data: { id },
         dataType: 'json',
         success: function (response){
+            nextTrainingCategory = response.next_training_category || '';
+            showNextTrainingHint(response);
+
             if($mode == 'view'){
                 disableForm($formPart1, response.status);
             }
@@ -948,8 +1021,8 @@ function fetchDisqualificationById(id, $modal, dtTrainings, $formPart1, $formPar
             loadDropdownFrMaster($('.selectModeofDefect'), 'modeOfDefect', { selected: response.mode_of_defect });
             loadDropdownFrMaster($('.selectClassification'), 'classification', { selected: response.classification });
 
-            //form Part 2
-            if(response.status >= 2){
+            // Part 2 (Counselling) and Part 3 (Training) data. A Cancelled record has none.
+            if(response.status >= STATUS.FOR_COUNSELLING && response.status != STATUS.CANCELLED){
                 $formPart2.find('#part1Id').val(response.id);
                 loadDropdownFrSystemOne($('.selectConductedBy'), 'conductedBy');
                 
@@ -967,16 +1040,17 @@ function fetchDisqualificationById(id, $modal, dtTrainings, $formPart1, $formPar
                     // $('#btnSubmitDisqualificationPart2').prop('disabled', false);
                     // $('#btnSubmitDisqualificationPart2').prop('hidden', false);
 
-                    if(p2_status > 1){ //p2 status is 1 - 4, enable add training, disable save button
-                        $formPart2.find('#btnAddTraining').data('part1_id', response.id);
-                        $formPart2.find('#btnAddTraining').data('id', p2_id);
-                        $formPart2.find('#btnAddTraining').data('status', p2_status);
+                    if(p2_status >= 1){ //p2 status is 1 - 4: counselling saved (1), then trainings 1 to 3, enable add training, disable save button
+                        $('#btnAddTraining').data('part1_id', response.id);
+                        $('#btnAddTraining').data('id', p2_id);
+                        $('#btnAddTraining').data('status', p2_status);
                         $('#btnAddTraining').prop('disabled', false);
                         $('#btnAddTraining').prop('hidden', false);
                         $('#btnSubmitDisqualificationPart2').prop('disabled', true);
                         $('#btnSubmitDisqualificationPart2').prop('hidden', true);
 
-                        if(p2_status == 4){
+                        // all three trainings are recorded: no more Add Training
+                        if(!nextTrainingCategory){
                             $('#btnAddTraining').prop('disabled', true);
                             $('#btnAddTraining').prop('hidden', true);
                         }
@@ -997,6 +1071,9 @@ function fetchDisqualificationById(id, $modal, dtTrainings, $formPart1, $formPar
                 dtTrainings.draw();
             }
 
+            // Parts 4 to 7 and the status-based part display are handled in PersonnelDisqualificationParts.js
+            $(document).trigger('disquali:loaded', [response, $mode]);
+
             $modal.modal('show');
         },
         error: function (xhr) {
@@ -1004,6 +1081,19 @@ function fetchDisqualificationById(id, $modal, dtTrainings, $formPart1, $formPar
             showError('Failed to fetch data.');
         }
     });
+}
+
+// Small hint above Add Training: which training comes next
+function showNextTrainingHint(response) {
+    let hint = '';
+
+    if (response.part2_info != null) {
+        hint = response.next_training_category
+            ? 'Next training: ' + response.next_training_category + ' (' + (response.training_count + 1) + ' of 3)'
+            : 'All 3 trainings are recorded';
+    }
+
+    $('#nextTrainingHint').text(hint);
 }
 
 function disableForm($form, status = null){
@@ -1039,7 +1129,7 @@ function updateHrMemoApprovalStatus(id, dtDisqualification, updateToStatus, moda
         },
         error: function (xhr) {
             console.error('Status update failed:', xhr.responseText);
-            showError('Failed to update status.');
+            showError(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to update status.');
         }
     });
 }
