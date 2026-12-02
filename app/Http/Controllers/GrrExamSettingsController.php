@@ -25,7 +25,22 @@ class GrrExamSettingsController extends Controller
 
         // return $grrExamSettings;
 
+        // One lookup for all conducted/checked by names
+        $personnelNames = SystemOneHrisEmpInfo::whereIn('EmpNo', $grrExamSettings->pluck('conducted_by')->merge($grrExamSettings->flatMap(function ($exam) { return $exam->checkedByList(); }))->filter()->unique())
+            ->get(['EmpNo', 'FirstName', 'LastName'])
+            ->mapWithKeys(function ($employee) {
+                return [$employee->EmpNo => trim($employee->FirstName . ' ' . $employee->LastName)];
+            });
+
          return DataTables::of($grrExamSettings)
+        ->addColumn('conducted_by_name', function ($grrExamSettings) use ($personnelNames) {
+            return str_replace('Ã±', 'ñ', $personnelNames[$grrExamSettings->conducted_by] ?? '');
+        })
+        ->addColumn('checked_by_name', function ($grrExamSettings) use ($personnelNames) {
+            return collect($grrExamSettings->checkedByList())->map(function ($empNo) use ($personnelNames) {
+                return str_replace('Ã±', 'ñ', $personnelNames[$empNo] ?? '');
+            })->filter()->implode(', ');
+        })
         ->addColumn('action', function($grrExamSettings){
             $result = "";
             $result .= "<center>";
@@ -53,6 +68,33 @@ class GrrExamSettingsController extends Controller
 
             return "<center>{$names}</center>";
         })
+        ->addColumn('exam_employee_status', function ($grrExamSettings) {
+
+            $employees = $grrExamSettings->allExamEmployees;
+
+            if ($employees->isEmpty()) {
+                return '';
+            }
+
+            // Everyone finished -> a single "Done" badge
+            if ($employees->every(function ($employee) { return (int) $employee->exam_status === 3; })) {
+                return "<center><span class='badge rounded-pill bg-success'>Done</span></center>";
+            }
+
+            // Otherwise one status per employee, same order as the Employees column
+            $labels = [
+                0 => "<span class='badge rounded-pill bg-secondary'>Trial 1</span>",
+                1 => "<span class='badge rounded-pill bg-info text-dark'>Trial 2</span>",
+                2 => "<span class='badge rounded-pill bg-warning text-dark'>Trial 3</span>",
+                3 => "<span class='badge rounded-pill bg-success'>Done</span>",
+            ];
+
+            $statuses = $employees->map(function ($employee) use ($labels) {
+                return $labels[(int) $employee->exam_status] ?? '';
+            })->implode('<br>');
+
+            return "<center>{$statuses}</center>";
+        })
         ->addColumn('status_label', function($grrExamSettings){
             $result = "";
             $result .= "<center>";
@@ -66,7 +108,7 @@ class GrrExamSettingsController extends Controller
 
             return $result;
         })
-        ->rawColumns(['action', 'grr_no_grr_sample', 'exam_employees', 'status_label'])
+        ->rawColumns(['action', 'grr_no_grr_sample', 'exam_employees', 'exam_employee_status', 'status_label'])
         ->make(true);
     }
 
@@ -96,7 +138,7 @@ class GrrExamSettingsController extends Controller
             ->pluck('id');
 
         $existingEmployeeIds = GrrExamEmployees::whereIn('exam_grouping_id', $examIds)
-            ->where('exam_status', '!=', 2)
+            ->where('exam_status', '!=', 3)
             ->pluck('emp_id')
             ->filter()
             ->unique();
@@ -115,6 +157,24 @@ class GrrExamSettingsController extends Controller
             ->get();
 
         return response()->json($subconUsers);
+    }
+
+    // Active HRIS employees for the Conducted By / Checked By dropdowns
+    public function fetchExamPersonnel()
+    {
+        $personnel = SystemOneHrisEmpInfo::where('EmpStatus', 'Active')
+            ->where('Section', '!=', 'BOD')
+            ->orderBy('FirstName')
+            ->get(['EmpNo', 'FirstName', 'LastName'])
+            ->map(function ($employee) {
+                return [
+                    'emp_no' => $employee->EmpNo,
+                    'name'   => str_replace('Ã±', 'ñ', trim($employee->FirstName . ' ' . $employee->LastName)),
+                ];
+            })
+            ->values();
+
+        return response()->json($personnel);
     }
 
     private function nextControlNumber($section)
@@ -144,9 +204,13 @@ class GrrExamSettingsController extends Controller
             'exam_description' => ['nullable', 'string'],
             'exam_purpose'     => ['nullable', 'string'],
             'exam_instruction' => ['nullable', 'string'],
+            'conducted_by'     => ['required', 'string'],
+            'checked_by'       => ['required', 'array', 'min:1', 'max:2'],
+            'checked_by.*'     => ['required', 'string', 'distinct'],
         ], [
             'employee.required' => 'Please select at least 1 employee.',
             'employee.max'      => 'You can only select a maximum of 3 employees.',
+            'checked_by.max'    => 'You can only select a maximum of 2 checkers.',
         ]);
 
         if ($validator->fails()) {
@@ -184,6 +248,8 @@ class GrrExamSettingsController extends Controller
                 $exam->description = $data['exam_description'] ?? null;
                 $exam->purpose = $data['exam_purpose'] ?? null;
                 $exam->instructions = $data['exam_instruction'] ?? null;
+                $exam->conducted_by = $data['conducted_by'];
+                $exam->checked_by = implode(',', $data['checked_by']);
                 $exam->save();
 
                 // Remove examinees who were unselected (only not-started ones can reach here)
@@ -222,6 +288,8 @@ class GrrExamSettingsController extends Controller
             $grrExamSettings->description = $data['exam_description'] ?? null;
             $grrExamSettings->purpose = $data['exam_purpose'] ?? null;
             $grrExamSettings->instructions = $data['exam_instruction'] ?? null;
+            $grrExamSettings->conducted_by = $data['conducted_by'];
+            $grrExamSettings->checked_by = implode(',', $data['checked_by']);
             $grrExamSettings->status = 0;
             $grrExamSettings->save();
 
@@ -261,7 +329,8 @@ class GrrExamSettingsController extends Controller
 
     public function fetchExamCtrlNumbers()
     {
-        $completedExamIds = GrrExamEmployees::where('exam_status', 2)
+        // Only exams where at least one employee finished a trial (status >= 1) can be exported
+        $completedExamIds = GrrExamEmployees::where('exam_status', '>=', 1)
             ->where('status', 0)
             ->pluck('exam_grouping_id')
             ->unique();
@@ -269,6 +338,7 @@ class GrrExamSettingsController extends Controller
         $exams = GrrExamSettings::with('grrSetting:id,grr_no,grr_sample')
             ->whereIn('id', $completedExamIds)
             ->orderBy('ctrl_number')
+            ->where('status', 0)
             ->get()
             ->map(function ($exam) {
                 $grr = $exam->grrSetting
@@ -295,11 +365,11 @@ class GrrExamSettingsController extends Controller
         $exam = GrrExamSettings::with('grrSetting')->findOrFail($request->exam_grouping_id);
 
         $hasCompleted = GrrExamEmployees::where('exam_grouping_id', $exam->id)
-            ->where('exam_status', 2)
+            ->where('exam_status', '>=', 1)
             ->exists();
 
         if (!$hasCompleted) {
-            return response()->json(['message' => 'No employee has completed this examination yet.'], 422);
+            return response()->json(['message' => 'No employee has completed a trial of this examination yet.'], 422);
         }
 
         $export = new GrrAttributeExport($exam);
@@ -344,6 +414,8 @@ class GrrExamSettingsController extends Controller
             'description'    => $examGrouping->description,
             'purpose'        => $examGrouping->purpose,
             'instructions'   => $examGrouping->instructions,
+            'conducted_by'   => $examGrouping->conducted_by,
+            'checked_by'     => $examGrouping->checkedByList(),
             'employees'      => $employees,
         ]);
     }

@@ -468,6 +468,7 @@ Route::middleware('checkSession')->group(function(){
         Route::post('/add_exam_groupings', 'saveExamGroupings')->name('add_exam_groupings');
         Route::get('/get_grr_exam_groupings_by_id', 'getGrrExamGroupingsById')->name('get_grr_exam_groupings_by_id');
         Route::post('/update_grr_exam_groupings_status', 'updateGrrExamGroupingsStatus')->name('update_grr_exam_groupings_status');
+        Route::get('/fetch_grr_exam_personnel', 'fetchExamPersonnel')->name('fetch_grr_exam_personnel');
         Route::get('/fetch_grr_exam_ctrl_numbers', 'fetchExamCtrlNumbers')->name('fetch_grr_exam_ctrl_numbers');
         Route::get('/export_grr_exam_result', 'exportGrrExamResult')->name('export_grr_exam_result');
 
@@ -512,7 +513,7 @@ Route::middleware('checkSession')->group(function(){
         Route::get('get_exam_title_by_id', 'getExamTitleById');
         Route::post('change_exam_title_status', 'changeExamTitleStatus');
     });
-    
+
     Route::controller(WAQuestionnairesController::class)->group(function () {
         // Questionnaires main routes
         Route::get('wa_view_questionnaire', 'viewQuestionnaire');
@@ -534,5 +535,5 @@ Route::middleware('checkSession')->group(function(){
         Route::post('change_questionnaire_details_status', 'changeQuestionnaireDetailsStatus');
         Route::post('reorder','reorder')->name('reorder');
     });
-    
+
 });

@@ -11,6 +11,7 @@ $(document).ready(function () {
     });
 
     initEmployeeSelect();
+    loadExamPersonnel();
 
 
     // --------------------------------------
@@ -77,7 +78,10 @@ $(document).ready(function () {
                 { data: 'ctrl_number' },
                 { data: 'grr_no_grr_sample'},
                 { data: 'exam_employees' },
+                { data: 'exam_employee_status' },
                 { data: 'description' },
+                { data: 'conducted_by_name', orderable: false, searchable: false },
+                { data: 'checked_by_name', orderable: false, searchable: false },
                 { data: 'status_label' }
             ]
         });
@@ -113,7 +117,7 @@ function bindGrrExamGroupingsEvents($GrrExamTable, $form, $modal, dtExamTable){
     $form.on('submit', function (e) {
         e.preventDefault();
 
-        if($form.find('#examGrrNo').val() && $form.find('#section').val()){
+        if($form.find('#examGrrNo').val() && $form.find('#section').val() && $form.find('#conductedBy').val() && ($form.find('#checkedBy').val() || []).length){
             const selectedEmployees = $form.find('#employee').val() || [];
 
             if (selectedEmployees.length === 0) {
@@ -166,6 +170,37 @@ function bindGrrExamGroupingsEvents($GrrExamTable, $form, $modal, dtExamTable){
 
     });
 
+}
+
+let examPersonnelLoaded = null;
+
+/**
+ * Fill the Conducted By / Checked By dropdowns (loaded once, resolves when ready)
+ */
+function loadExamPersonnel() {
+    if (examPersonnelLoaded) return examPersonnelLoaded;
+
+    examPersonnelLoaded = $.get('fetch_grr_exam_personnel').done(function (response) {
+        ['#conductedBy', '#checkedBy'].forEach(function (selector) {
+            const $select = $(selector);
+            response.forEach(function (item) {
+                $select.append($('<option>', { value: item.emp_no, text: item.name }));
+            });
+            $select.val(selector === '#checkedBy' ? [] : '').trigger('change.select2');
+        });
+    }).fail(function () {
+        examPersonnelLoaded = null;
+        showError('Failed to fetch personnel list.');
+    });
+
+    return examPersonnelLoaded;
+}
+
+function setExamPersonnel(conductedBy, checkedBy) {
+    $.when(loadExamPersonnel()).always(function () {
+        $('#conductedBy').val(conductedBy || '').trigger('change.select2');
+        $('#checkedBy').val(checkedBy || []).trigger('change.select2');
+    });
 }
 
 function fetchGrrNoList(section, selectedId) {
@@ -249,6 +284,7 @@ function fetchGrrExamGroupingsById(id, $modal) {
             $form.find('#examPurpose').val(response.purpose);
             $form.find('#examInstruction').val(response.instructions);
             $form.find('#section').val(response.section).trigger('change.select2');
+            setExamPersonnel(response.conducted_by, response.checked_by);
 
             fetchGrrNoList(response.section, response.grr_setting_id).always(function () {
                 fetchEmployeesByGrrNo(response.grr_setting_id, response.id, response.employees).always(function () {
@@ -283,6 +319,14 @@ function updateGrrExamGroupingStatus(id, dtExamTable) {
         }
     });
 }
+
+// Maximum of 2 checkers
+$(document).on('select2:selecting', '#checkedBy', function (e) {
+    if (($(this).val() || []).length >= 2) {
+        e.preventDefault();
+        Swal.fire({ icon: 'warning', text: 'You can only select a maximum of 2 checkers.', timer: 2000, showConfirmButton: false });
+    }
+});
 
 function initEmployeeSelect() {
 
@@ -352,6 +396,7 @@ function resetGRRExamGroupingsForm(formSelector) {
 
     // select2 does not follow form.reset(), so clear the selects explicitly
     $form.find('#section').val('').trigger('change.select2');
+    setExamPersonnel('', []);
     fetchGrrNoList('');
     fetchEmployeesByGrrNo('');
 }
