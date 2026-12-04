@@ -255,8 +255,65 @@
                         <p>Training Record Update</p>
                     </a>
                 </li>
-
-                <li class="nav-item has-treeview">
+<li class="nav-item has-treeview">
+    <a href="#" class="nav-link">
+        <i class="fas fa-book-open"></i>
+        <p>
+            Recertification
+            <i class="fas fa-angle-left right"></i>
+        </p>
+    </a>
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="{{ route('grr_attributes_settings') }}" class="nav-link">
+                <i class="fas fa-cogs nav-icon"></i>
+                <p>GRR Attributes Settings</p>
+            </a>
+        </li>
+        <li class="nav-item has-treeview">
+            <a href="#" class="nav-link">
+                <i class="fas fa-cogs nav-icon"></i>
+                <p>
+                    Work Assignment
+                    <i class="fas fa-angle-left right"></i>
+                </p>
+            </a>
+            <ul class="nav nav-treeview">
+                <li class="nav-item">
+                    <a href="{{ route('wa_questionnaire') }}" class="nav-link">
+                        <i class="far fa-circle nav-icon"></i>
+                        <p>Questionnaire</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('examDashboard') }}" class="nav-link">
+                        <i class="far fa-circle nav-icon"></i>
+                        <p>Examination</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('wa_examination_result') }}" class="nav-link">
+                        <i class="far fa-circle nav-icon"></i>
+                        <p>Exam Result</p>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        <li class="nav-item">
+            <a href="{{ route('grr_examination_dashboard') }}" class="nav-link">
+                <i class="far fa-circle nav-icon"></i>
+                <p>GRR Attributes Examination</p>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ route('blank') }}" class="nav-link">
+                <i class="far fa-circle nav-icon"></i>
+                <p>GRR Variables</p>
+            </a>
+        </li>
+    </ul>
+</li>
+                {{-- <li class="nav-item has-treeview">
                     <a href="#" class="nav-link">
                         <i class="fas fa-cogs"></i>
                         <p>
@@ -320,7 +377,22 @@
                             </a>
                         </li>
                     </ul>
-                </li>
+                </li> --}}
+                {{-- @if($globalUser->rapidx_emp_id == 216) --}}
+                    {{-- <li class="nav-header font-weight-bold">Export</li>
+                    <li class="nav-item has-treeview">
+                        <a id="btnListCertPersonnel" class="nav-link">
+                            <i class="fas fa-file-excel"></i>
+                            <p>List of Certified Personnel</p>
+                        </a>
+                    </li>
+                    <li class="nav-item has-treeview">
+                        <a id="btnInsCertMatrix" class="nav-link">
+                            <i class="fas fa-file-excel"></i>
+                            <p>Inspectors Certification Matrix</p>
+                        </a>
+                    </li> --}}
+                {{-- @endif --}}
             </ul>
         </nav>
     </div><!-- Sidebar -->

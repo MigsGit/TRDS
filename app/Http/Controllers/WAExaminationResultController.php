@@ -161,7 +161,7 @@ class WAExaminationResultController extends Controller
         ->make(true);
     }
 
-    public function getEmployeeExamResultById(Request $request){
+    public function wa_getEmployeeExamResultById(Request $request){
         date_default_timezone_set('Asia/Manila');
         $exam_result_details = WAExamResultDetails::with(['exam_result_info'])
             ->where('id', $request->examResultDetailsId)
@@ -170,7 +170,7 @@ class WAExaminationResultController extends Controller
         return response()->json($exam_result_details);
     }
 
-    public function updateExamScoreForEmployee(Request $request){
+    public function wa_updateExamScoreForEmployee(Request $request){
         date_default_timezone_set('Asia/Manila');
         // return $request;
         // $total_score = floatval($request->score) + floatval($request->manual_score);
@@ -186,7 +186,7 @@ class WAExaminationResultController extends Controller
         return response()->json($exam_result_details);
     }
 
-    public function viewPdfExaminationResult($id){
+    public function wa_viewPdfExaminationResult($id){
         $exam_result_detail =
             WAExamResultDetails::with(['exam_result_info'])
                 ->where('id', $id)
@@ -211,7 +211,7 @@ class WAExaminationResultController extends Controller
         return $pdf->stream('exam_result_' . $exam_result_detail[0]->id . '.pdf');
     }
 
-    public function updateExaminationDate(Request $request){
+    public function wa_updateExaminationDate(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();
@@ -229,7 +229,7 @@ class WAExaminationResultController extends Controller
         }
     }
 
-    public function changeExamResultStatus(Request $request){
+    public function wa_changeExamResultStatus(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();

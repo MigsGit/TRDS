@@ -18,7 +18,7 @@ use App\Model\WAExamResultDetails;
 
 class WAExaminationController extends Controller
 {
-     public function examDashboard(Request $request){
+     public function wa_examDashboard(Request $request){
         $allCategories = WAQuestionnaires::where('status', 0)
             ->where('logdel', 0)
             ->get();
@@ -37,7 +37,7 @@ class WAExaminationController extends Controller
         return view('wa_theoretical_exam.examination_dashboard', compact('examCategories', 'allCategories'));
     }
 
-    public function startExam($id, $revision){
+    public function wa_startExam($id, $revision){
         $exam = WAQuestionnaires::where('id', $id)
             ->where('revision', $revision)
             ->firstOrFail();
@@ -52,7 +52,7 @@ class WAExaminationController extends Controller
         return view('wa_theoretical_exam.examination', compact('exam', 'questions'));
     }
 
-    public function getExamTrainingRequestControlNo(Request $request){
+    public function wa_getExamTrainingRequestControlNo(Request $request){
         date_default_timezone_set('Asia/Manila');
         $get_tr_control_no = TrainingRequest::where('status', '3')
             ->select('ctrl_number','status')
@@ -63,7 +63,7 @@ class WAExaminationController extends Controller
         return response()->json($get_tr_control_no);
     }
 
-    public function getExamTrainingRequestEmployeeNo(Request $request){
+    public function wa_getExamTrainingRequestEmployeeNo(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $get_tr_employee_no = TrainingRequest::with(['training_request_details'])->where('ctrl_number', $request->controlNo)->where('status', '3')->get();
@@ -71,7 +71,7 @@ class WAExaminationController extends Controller
         return response()->json($get_tr_employee_no);
     }
 
-    public function countExamTrainingRequestExaminationTake(Request $request){
+    public function wa_countExamTrainingRequestExaminationTake(Request $request){
         $detailFilter = function ($q) use ($request) {
             $q->where('questionnaire_id', $request->examTitleId)
             ->where('status', 0)
@@ -108,7 +108,7 @@ class WAExaminationController extends Controller
         ]);
     }
 
-    public function getExamTrainingRequestDetailsByRevisionId(Request $request){
+    public function wa_getExamTrainingRequestDetailsByRevisionId(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $getQuestionnaireDetails = WAQuestionnaires::with(['questionnaire_details'])->where('id', $request->idRevision[0])
@@ -121,7 +121,7 @@ class WAExaminationController extends Controller
     }
 
 
-    public function examSubmission(Request $request){
+    public function wa_examSubmission(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $data = $request->all();
