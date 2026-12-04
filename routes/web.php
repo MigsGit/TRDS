@@ -562,56 +562,55 @@ Route::middleware('checkSession')->group(function(){
     });
 
     Route::controller(WAExaminationController::class)->group(function () {
-        Route::get('exam', 'wa_examDashboard')->name('examDashboard');
-        Route::get('exam/startExam/{id}/{revision}', 'wa_startExam')->name('startExam');
+        Route::get('wa_exam', 'wa_examDashboard')->name('wa_examDashboard');
+        Route::get('wa_exam/startExam/{id}/{revision}', 'wa_startExam')->name('wa_startExam');
 
-        Route::get('get_exam_training_request_control_no', 'wa_getExamTrainingRequestControlNo')->name('get_exam_training_request_control_no');
-        Route::get('get_exam_training_request_employee_no', 'wa_getExamTrainingRequestEmployeeNo')->name('get_exam_training_request_employee_no');
-        Route::get('count_exam_training_request_examination_take', 'wa_countExamTrainingRequestExaminationTake')->name('count_exam_training_request_examination_take');
+        Route::get('wa_get_exam_training_request_control_no', 'wa_getExamTrainingRequestControlNo')->name('wa_get_exam_training_request_control_no');
+        Route::get('wa_get_exam_training_request_employee_no', 'wa_getExamTrainingRequestEmployeeNo')->name('wa_get_exam_training_request_employee_no');
+        Route::get('wa_count_exam_training_request_examination_take', 'wa_countExamTrainingRequestExaminationTake')->name('wa_count_exam_training_request_examination_take');
 
-        Route::post('exam_submission', 'wa_examSubmission');
-        Route::get('get_exam_training_request_details_by_revision_id', 'wa_getExamTrainingRequestDetailsByRevisionId');
+        Route::post('wa_exam_submission', 'wa_examSubmission');
+        Route::get('wa_get_exam_training_request_details_by_revision_id', 'wa_getExamTrainingRequestDetailsByRevisionId');
     });
 
     Route::controller(WAExaminationResultController::class)->group(function () {
-        Route::get('wa_view_exam_result', 'viewExamResult');
-        Route::get('wa_view_exam_result_details', 'viewExamResultDetails');
-        Route::get('get_employee_exam_result_by_id', 'wa_getEmployeeExamResultById');
-        Route::post('update_exam_score_for_employee', 'wa_updateExamScoreForEmployee');
+        Route::get('wa_view_exam_result', 'wa_viewExamResult');
+        Route::get('wa_view_exam_result_details', 'wa_viewExamResultDetails');
+        Route::get('wa_get_employee_exam_result_by_id', 'wa_getEmployeeExamResultById');
+        Route::post('wa_update_wa_exam_score_for_employee', 'wa_updateExamScoreForEmployee');
 
-        Route::get('/view_pdf_examination_result/{id}', 'wa_viewPdfExaminationResult');
-        Route::post('update_examination_date', 'wa_updateExaminationDate');
-        Route::post('update_examination_date', 'wa_updateExaminationDate');
-        Route::post('change_exam_result_status', 'wa_changeExamResultStatus');
+        Route::get('/wa_view_pdf_examination_result/{id}', 'wa_viewPdfExaminationResult');
+        Route::post('wa_update_wa_examination_date', 'wa_updateExaminationDate');
+        Route::post('wa_change_exam_result_status', 'wa_changeExamResultStatus');
     });
 
     Route::controller(WAExamTitleController::class)->group(function () {
-        Route::get('wa_view_exam_title', 'viewExamTitle');
-        Route::post('create_update_exam_title', 'wa_createUpdateExamTitle');
-        Route::get('get_exam_title_by_id', 'wa_getExamTitleById');
-        Route::post('change_exam_title_status', 'wa_changeExamTitleStatus');
+        Route::get('wa_view_exam_title', 'wa_viewExamTitle');
+        Route::post('wa_create_update_exam_title', 'wa_createUpdateExamTitle');
+        Route::get('wa_get_exam_title_by_id', 'wa_getExamTitleById');
+        Route::post('wa_change_exam_title_status', 'wa_changeExamTitleStatus');
     });
 
     Route::controller(WAQuestionnairesController::class)->group(function () {
         // Questionnaires main routes
         Route::get('wa_view_questionnaire', 'wa_viewQuestionnaire');
-        Route::get('get_systemone_hris_department', 'wa_getSystemoneHrisDepartment');
-        Route::get('get_systemone_hris_position', 'wa_getSystemoneHrisPosition');
-        Route::get('get_systemone_hris_section', 'wa_getSystemoneHrisSection');
+        Route::get('wa_get_systemone_hris_department', 'wa_getSystemoneHrisDepartment');
+        Route::get('wa_get_systemone_hris_position', 'wa_getSystemoneHrisPosition');
+        Route::get('wa_get_systemone_hris_section', 'wa_getSystemoneHrisSection');
         Route::get('wa_get_exam_title', 'wa_getExamTitle');
-        Route::post('create_update_questionnaire', 'wa_createUpdateQuestionnaire');
-        Route::get('get_questionnaire_by_id', 'wa_getQuestionnaireById');
-        Route::post('change_questionnaire_status', 'wa_changeQuestionnaireStatus');
-        Route::get('/view_pdf_questionnaire/{id}', 'wa_viewPdfQuestionnaire');
-        Route::get('copy_preview', 'wa_copyPreview');
-        Route::post('copy_questionnaire', 'wa_copyQuestionnaire');
-
-        // Questionnaires details routes
+        Route::post('wa_create_update_questionnaire', 'wa_createUpdateQuestionnaire');
+        Route::get('wa_get_questionnaire_by_id', 'wa_getQuestionnaireById');
+        Route::post('wa_change_questionnaire_status', 'wa_changeQuestionnaireStatus');
+        Route::get('/wa_view_pdf_questionnaire/{id}', 'wa_viewPdfQuestionnaire');
+        Route::get('wa_copy_preview', 'wa_copyPreview');
+        Route::post('wa_copy_questionnaire', 'wa_copyQuestionnaire');
+    
+        // // Questionnaires details routes
         Route::get('wa_view_questionnaire_details', 'wa_viewQuestionnaireDetails');
-        Route::post('create_update_questionnaire_details', 'wa_createUpdateQuestionnaireDetails');
-        Route::get('get_questionnaire_details_by_id', 'wa_getQuestionnaireDetailsById');
-        Route::post('change_questionnaire_details_status', 'wa_changeQuestionnaireDetailsStatus');
-        Route::post('reorder','reorder')->name('wa_reorder');
+        Route::post('wa_create_update_questionnaire_details', 'wa_createUpdateQuestionnaireDetails');
+        Route::get('wa_get_questionnaire_details_by_id', 'wa_getQuestionnaireDetailsById');
+        Route::post('wa_change_questionnaire_details_status', 'wa_changeQuestionnaireDetailsStatus');
+        Route::post('wa_reorder', 'wa_reorder')->name('wa_reorder');
     });
 
 });

@@ -102,7 +102,7 @@
         <div class="container-fluid px-2">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Theoretical Examination</h1>
+                    <h1>Work Assignment Theoretical Examination</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -156,7 +156,7 @@
     <div class="container-fluid px-2">
 
         <!-- SELECT DROPDOWN -->
-        <form method="GET" action="{{ route('examDashboard') }}">
+        <form method="GET" action="{{ route('wa_examDashboard') }}">
             <div class="mb-3">
                 <select name="department" class="form-control" onchange="this.form.submit()">
                     <option value="">-- Select Department --</option>
