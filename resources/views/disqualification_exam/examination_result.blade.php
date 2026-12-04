@@ -349,11 +349,7 @@
 
                             switch (row.category) {
                                 case 0:
-                                    return "Newly Hired";
-                                case 1:
-                                    return "Certification";
-                                case 2:
-                                    return "Re-Certification";
+                                    return "Disqualification";
                                 default:
                                     return "Unknown";
                             }
