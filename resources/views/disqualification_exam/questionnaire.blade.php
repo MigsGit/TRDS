@@ -212,7 +212,7 @@
                                                 <select class="form-control"
                                                         name="questionnaire_category"
                                                         id="disqualificationSlctQuestionnaireCategory">
-                                                    <option value="0" selected>Newly Hired</option>
+                                                    <option value="0" selected>Disqualification</option>
                                                 </select>
                                             </div>
                                         </div>

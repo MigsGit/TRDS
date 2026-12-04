@@ -3,7 +3,7 @@
 // =================================================================================================================================
 const WAGetSystemOneHrisDepartment = (element) => {
     const ajaxGetSystemOneHrisDepartment = {
-        url: 'get_systemone_hris_department',
+        url: 'wa_get_systemone_hris_department',
         method: 'GET',
 
         successCallback: (response) => {
@@ -34,7 +34,7 @@ const WAGetSystemOneHrisDepartment = (element) => {
 
 const WAGetSystemOneHrisPosition = (element) => {
     const ajaxGetSystemOneHrisPosition = {
-        url: 'get_systemone_hris_position',
+        url: 'wa_get_systemone_hris_position',
         method: 'GET',
 
         successCallback: (response) => {
@@ -65,7 +65,7 @@ const WAGetSystemOneHrisPosition = (element) => {
 
 const WAGetSystemOneHrisSection = (element) => {
     const ajaxGetSystemOneHrisSection = {
-        url: 'get_systemone_hris_section',
+        url: 'wa_get_systemone_hris_section',
         method: 'GET',
 
         successCallback: (response) => {
@@ -129,7 +129,7 @@ const WACreateUpdateQuestionnaire = () => {
     let formData = $('#formCreateUpdateQuestionnaire').serialize();
 
     const ajaxGetCreateUpdateQuestionnaire = {
-        url: "create_update_questionnaire",
+        url: "wa_create_update_questionnaire",
         method: "POST",
         data: formData,
         dataType: "json",
@@ -161,7 +161,7 @@ const WACreateUpdateQuestionnaire = () => {
 
 const WAGetQuestionnaireById = (questionnaireId) => {
     const ajaxGetQuestionnaireById = {
-        url: "get_questionnaire_by_id",
+        url: "wa_get_questionnaire_by_id",
         method: "GET",
         data: {
             questionnaireId: questionnaireId,
@@ -175,7 +175,7 @@ const WAGetQuestionnaireById = (questionnaireId) => {
             let getQuestionnaireData = response;
             console.log('getQuestionnaireData:', getQuestionnaireData);
 
-            $('#slctQuestionnaireCategory').val(getQuestionnaireData[0].category);
+            $('#wa_slctQuestionnaireCategory').val(getQuestionnaireData[0].category);
             $('#nmbrQuestionnairePassingScore').val(getQuestionnaireData[0].passing_score);
             $('#slctQuestionnaireExamTitle').val(getQuestionnaireData[0].exam_title).trigger('change');
             $('#txtQuestionnaireDescription').val(getQuestionnaireData[0].description);
@@ -198,7 +198,7 @@ const WAChangeQuestionnaireStatus = (questionnaireId) => {
     let formData = $('#formChangeQuestionnaireStatus').serialize() + '&questionnaireId' + questionnaireId;
 
     const ajaxGetQuestionnaireStatus = {
-        url: "change_questionnaire_status",
+        url: "wa_change_questionnaire_status",
         method: "POST",
         data: formData,
         dataType: "json",
@@ -247,7 +247,7 @@ const WAChangeQuestionnaireStatus = (questionnaireId) => {
 
 function WACopyQuestionnaire(id, description){
     $.ajax({
-        url: 'copy_questionnaire',
+        url: 'wa_copy_questionnaire',
         type: 'POST',
         data: {
             questionnaire_id: id,
@@ -306,7 +306,7 @@ const WACreateUpdateQuestionnaireDetails = () => {
     let form = $('#formCreateUpdateQuestionnaireDetails')
     let formData = new FormData(form[0]);
     const ajaxGetCreateUpdateQuestionnaireDetails = {
-        url: "create_update_questionnaire_details",
+        url: "wa_create_update_questionnaire_details",
         method: "POST",
         data: formData,
         dataType: "json",
@@ -388,7 +388,7 @@ function WARenderTable() {
 
 const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetailRevision) => {
     const ajaxGetQuestionnaireDetailsById = {
-        url: "get_questionnaire_details_by_id",
+        url: "wa_get_questionnaire_details_by_id",
         method: "GET",
         data: {
             questionnaireDetailId: questionnaireDetailId,
@@ -512,7 +512,7 @@ const WAChangeQuestionnaireDetailsStatus = (questionnaireId) => {
     let formData = $('#formChangeQuestionnaireDetailsStatus').serialize() + '&questionnaireId' + questionnaireId;
 
     const ajaxChangeQuestionnaireDetailsStatus = {
-        url: "change_questionnaire_details_status",
+        url: "wa_change_questionnaire_details_status",
         method: "POST",
         data: formData,
         dataType: "json",

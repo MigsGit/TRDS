@@ -52,7 +52,7 @@ class WAQuestionnairesController extends Controller
                 $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionChangeQuestionnaireStatus" questionnaire-id="' . $questionnaire->id . '" status="0" data-toggle="modal" data-target="#modalChangeQuestionnaireStatus" title="Activate Questionnaire"><i class="fas fa-redo"></i></button>';
             }
 
-            $result .= '<a  href="view_pdf_questionnaire/' . $questionnaire->id . '" target="_blank"
+            $result .= '<a  href="wa_view_pdf_questionnaire/' . $questionnaire->id . '" target="_blank"
                                 class="btn btn-warning btn-sm mt-3 w-100"
                                 target="_blank"
                                 title="View PDF">

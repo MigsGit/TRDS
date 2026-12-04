@@ -355,7 +355,7 @@ const WAExamSubmission = () => {
             ? `${window.location.origin}/${systemName}`
             : window.location.origin;
 
-        const link = `${baseUrl}/exam_submission`;
+        const link = `${baseUrl}/wa_exam_submission`;
 
         // 1. Read the answer key (examination_questionnaire_details)
         let questionDetails = JSON.parse($('#txtExaminationQuestionnaireDetails').val() || '{}');

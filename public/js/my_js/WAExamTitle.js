@@ -2,7 +2,7 @@ const WACreateUpdateExamTitle = () => {
     let form = $('#formCreateUpdateExamTitle')
     let formData = new FormData(form[0]);
     const ajaxGetCreateUpdateExamTitle = {
-        url: "create_update_exam_title",
+        url: "wa_create_update_exam_title",
         method: "POST",
         data: formData,
         dataType: "json",
@@ -34,7 +34,7 @@ const WACreateUpdateExamTitle = () => {
 
 const WAGetExamTitleById = (examTitleId) => {
     const ajaxGetExamTitleById = {
-        url: "get_exam_title_by_id",
+        url: "wa_get_exam_title_by_id",
         method: "GET",
         data: {
             examTitleId: examTitleId,
@@ -63,7 +63,7 @@ const WAChangeExamTitleStatus = (examTitleId) => {
     let formData = $('#formChangeExamTitleStatus').serialize() + '&examTitleId=' + examTitleId;
 
     const ajaxChangeExamTitleStatus = {
-        url: "change_exam_title_status",
+        url: "wa_change_exam_title_status",
         method: "POST",
         data: formData,
         dataType: "json",

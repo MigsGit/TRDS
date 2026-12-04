@@ -12,7 +12,7 @@ use App\Model\WAExamTitle;
 
 class WAExamTitleController extends Controller
 {
-    public function viewExamTitle(){
+    public function wa_viewExamTitle(){
         $examTitles = WAExamTitle::where('logdel', 0)->get();
 
         return DataTables::of($examTitles)

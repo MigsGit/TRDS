@@ -23,7 +23,7 @@ use App\Model\WAExamResultDetails;
 
 class WAExaminationResultController extends Controller
 {
-    public function viewExamResult(){
+    public function wa_viewExamResult(){
         $exam_results = WAQuestionnaires::where('status', 0)->where('logdel', 0)->get();
 
         return DataTables::of($exam_results)
@@ -62,7 +62,7 @@ class WAExaminationResultController extends Controller
         ->make(true);
     }
 
-    public function viewExamResultDetails(Request $request){
+    public function wa_viewExamResultDetails(Request $request){
         $rapidx_user_id = $_SESSION['rapidx_user_id'];
 
         $exam_result_details = WAExamResultDetails::with(['exam_result_info'])
@@ -84,7 +84,7 @@ class WAExaminationResultController extends Controller
             if($exam_result_detail->exam_result_status == 0){
                 $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionEmployeeExamResult" exam_result_details-id="' . $exam_result_detail->id . '" data-toggle="modal" data-target="#modalEmployeeExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
             }else{
-                $result .= '<a  href="view_pdf_examination_result/' . $exam_result_detail->id . '"
+                $result .= '<a  href="wa_view_pdf_examination_result/' . $exam_result_detail->id . '"
                                 class="btn btn-dark btn-sm"
                                 target="_blank"
                                 title="View Exam Results">

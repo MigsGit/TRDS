@@ -51,7 +51,7 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>Theoretical Exam</h1>
+                        <h1>Work Assignment Theoretical Exam</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
@@ -211,8 +211,8 @@
                                                 <label class="font-weight-bold">Category</label>
                                                 <select class="form-control"
                                                         name="questionnaire_category"
-                                                        id="slctQuestionnaireCategory">
-                                                    <option value="0" selected>Newly Hired</option>
+                                                        id="wa_slctQuestionnaireCategory">
+                                                    <option value="0" selected>Re-Certification</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -888,7 +888,7 @@
                 dataQuestionnaireDetails.rowReorder.disable();
                 $table.addClass("opacity-50");
                 $.ajax({
-                    url: "reorder",
+                    url: "wa_reorder",
                     type: "POST",
                     data: {
                         _token: csrfToken,
@@ -928,7 +928,7 @@
                 let questionnaireId = $(this).attr('questionnaire-id');
                 let getQuestionnaireDescription = $(this).attr('questionnaire-description');
                 $.ajax({
-                    url: 'copy_preview',
+                    url: 'wa_copy_preview',
                     type: 'GET',
 
                     data: {

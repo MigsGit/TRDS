@@ -1,6 +1,6 @@
 const WAGetEmployeeExamResultById = (examResultDetailsId) => {
     ajaxRequest({
-        url: "get_employee_exam_result_by_id",
+        url: "wa_get_employee_exam_result_by_id",
         method: "GET",
         data: { examResultDetailsId: examResultDetailsId },
         dataType: "json",
@@ -355,7 +355,7 @@ const WAUpdateExamScoreForEmployee = () => {
     let formData = $('#formUpdateScoreForIdentificationEssay').serialize();
 
     const ajaxGetUpdateExamScoreForEmployee = {
-        url: "update_exam_score_for_employee",
+        url: "wa_update_wa_exam_score_for_employee",
         method: "POST",
         data: formData,
         headers: {
@@ -389,7 +389,7 @@ const WAUpdateExaminationDate = () => {
     let form = $('#formChangeExaminationDate')
     let formData = new FormData(form[0]);
     const ajaxGetUpdateExaminationDate = {
-        url: "update_examination_date",
+        url: "wa_update_wa_examination_date",
         method: "POST",
         data: formData,
         processData: false,
@@ -425,7 +425,7 @@ const WAChangeExaminationResultStatus = (examResultDetailsId) => {
     let formData = $('#formChangeExamResultStatus').serialize();
 
     const ajaxChangeExamResultStatus = {
-        url: "change_exam_result_status",
+        url: "wa_change_exam_result_status",
         method: "POST",
         data: formData,
         dataType: "json",
