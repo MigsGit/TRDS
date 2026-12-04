@@ -494,7 +494,6 @@ Route::middleware('checkSession')->group(function(){
         Route::post('/add_grr_sample', 'addGrrSample')->name('add_grr_sample');
         Route::get('/get_grr_attributes_by_id', 'getGrrAttributesById')->name('get_grr_attributes_by_id');
         Route::post('/update_grr_status', 'updateGrrStatus')->name('update_grr_status');
-
     });
 
     Route::controller(GrrQuestionnaireSettingsController::class)->group(function () {
@@ -513,5 +512,4 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/get_dropdown_item_by_id', 'get_dropdown_item_by_id')->name('get_dropdown_item_by_id');
         Route::post('/change_status_dropdown_item', 'change_status_dropdown_item')->name('change_status_dropdown_item');
     });
-
 });

@@ -33,7 +33,8 @@ use App\Model\Qc\QcSlipEmployee;
 use App\Model\QcSlip;
 
 use App\Model\ExamResult;
-use App\Model\ExamResultDetails;
+use App\Model\DisqualificationExamResult;
+use App\Model\DisqualificationExamResultDetails;
 use App\Model\Questionnaires;
 
 use App\RapidXUser;
@@ -1219,7 +1220,7 @@ class DisqualificationController extends Controller
     // PART 4: Examination Result (recording only, data comes from the exam module)
     // ---------------------------------------------------------------------
     public function getDisqualiExams(Request $request){
-        $exams = ExamResult::where('employee_no', $request->employee_no)
+        $exams = DisqualificationExamResult::where('employee_no', $request->employee_no)
             ->where('status', 0)
             ->where('logdel', 0)
             ->whereHas('exam_result_details_info', function ($query) {
@@ -1235,7 +1236,7 @@ class DisqualificationController extends Controller
 
     // First take = attempt 1, second take = attempt 2 (reviewed attempts only)
     private function getExamTakes($exam_result_id){
-        $details = ExamResultDetails::where('exam_result_id', $exam_result_id)
+        $details = DisqualificationExamResultDetails::where('exam_result_id', $exam_result_id)
             ->where('status', 0)
             ->where('logdel', 0)
             ->where('exam_result_status', 1)
@@ -1264,7 +1265,7 @@ class DisqualificationController extends Controller
     }
 
     public function getDisqualiExamData(Request $request){
-        $exam = ExamResult::where('id', $request->exam_result_id)->where('status', 0)->where('logdel', 0)->first();
+        $exam = DisqualificationExamResult::where('id', $request->exam_result_id)->where('status', 0)->where('logdel', 0)->first();
         if($exam == null){
             return $this->errorResponse('Exam not found.', 404);
         }
@@ -1295,7 +1296,7 @@ class DisqualificationController extends Controller
         }
 
         // the exam must belong to the disqualified employee
-        $exam = ExamResult::where('id', $request->exam_result_id)
+        $exam = DisqualificationExamResult::where('id', $request->exam_result_id)
             ->where('employee_no', $p1->disqualified_personnel)
             ->where('status', 0)
             ->where('logdel', 0)
