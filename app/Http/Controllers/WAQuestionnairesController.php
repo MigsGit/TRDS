@@ -23,7 +23,7 @@ class WAQuestionnairesController extends Controller
     // ===========================================================================================================================================================
     // ====================================================================== Questionnaire ======================================================================
     // ===========================================================================================================================================================
-	public function viewQuestionnaire(){
+	public function wa_viewQuestionnaire(){
         $questionnaires = WAQuestionnaires::where('logdel', 0)->get();
 
         return DataTables::of($questionnaires)
@@ -78,7 +78,7 @@ class WAQuestionnairesController extends Controller
         ->make(true);
     }
 
-    public function getSystemoneHrisDepartment(Request $request){
+    public function wa_getSystemoneHrisDepartment(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $hris_department = SystemOneHrisDepartment::where('Department', '!=', 'Board of Directors')->where('isActive', '1')->orderBy('Department', 'ASC')->get();
@@ -86,7 +86,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($hris_department);
     }
 
-    public function getSystemoneHrisPosition(Request $request){
+    public function wa_getSystemoneHrisPosition(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $hris_position = SystemOneHrisPosition::where('level', '<', '3')->orderBy('Position', 'ASC')->get();
@@ -94,7 +94,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($hris_position);
     }
 
-    public function getSystemoneHrisSection(Request $request){
+    public function wa_getSystemoneHrisSection(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $hris_section =
@@ -108,7 +108,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($hris_section);
     }
 
-    public function getExamTitle(Request $request){
+    public function wa_getExamTitle(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $exam_title = WAExamTitle::where('status', 0)->where('logdel', 0)->orderBy('exam_title', 'ASC')->get();
@@ -116,7 +116,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($exam_title);
     }
 
-    public function createUpdateQuestionnaire(Request $request){
+    public function wa_createUpdateQuestionnaire(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $data = $request->all();
@@ -197,7 +197,7 @@ class WAQuestionnairesController extends Controller
         }
     }
 
-    public function getQuestionnaireById(Request $request){
+    public function wa_getQuestionnaireById(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $questionnaire_info =
@@ -209,7 +209,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($questionnaire_info);
     }
 
-    public function changeQuestionnaireStatus(Request $request){
+    public function wa_changeQuestionnaireStatus(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();
@@ -223,7 +223,7 @@ class WAQuestionnairesController extends Controller
         }
     }
 
-    public function viewPdfQuestionnaire($id){
+    public function wa_viewPdfQuestionnaire($id){
         $questionnaire_detail = WAQuestionnaires::with([
                 'questionnaire_details' => function ($query) {
                     $query->where('status', 0)
@@ -247,7 +247,7 @@ class WAQuestionnairesController extends Controller
         );
     }
 
-    public function copyPreview(Request $request){
+    public function wa_copyPreview(Request $request){
         $request->validate([
             'questionnaire_id' => 'required|integer'
         ]);
@@ -264,7 +264,7 @@ class WAQuestionnairesController extends Controller
         ]);
     }
 
-    public function copyQuestionnaire(Request $request){
+    public function wa_copyQuestionnaire(Request $request){
         $request->validate([
             'questionnaire_id' => 'required|integer',
             'description'      => 'required|string'
@@ -334,7 +334,7 @@ class WAQuestionnairesController extends Controller
     // ===========================================================================================================================================================
     // ================================================================= Questionnaire Details ===================================================================
     // ===========================================================================================================================================================
-	public function viewQuestionnaireDetails(Request $request){
+	public function wa_viewQuestionnaireDetails(Request $request){
         $questionnaire_details = WAQuestionnaireDetails::where('questionnaire_id', $request->questionnaireId)->where('revision', $request->questionnaireRevision)->where('status', 0)->where('logdel', 0)->get();
         $passingScore = WAQuestionnaires::where('id', $request->questionnaireId)->where('status', 0)->where('logdel', 0)->value('passing_score');
         $totalPoints = $questionnaire_details->sum('points');
@@ -418,7 +418,7 @@ class WAQuestionnairesController extends Controller
         ->make(true);
     }
 
-    public function createUpdateQuestionnaireDetails(Request $request){
+    public function wa_createUpdateQuestionnaireDetails(Request $request){
         date_default_timezone_set('Asia/Manila');
         $data = $request->all();
         $type = '';
@@ -637,7 +637,7 @@ class WAQuestionnairesController extends Controller
         }
     }
 
-    public function getQuestionnaireDetailsById(Request $request){
+    public function wa_getQuestionnaireDetailsById(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $questionnaire_details =
@@ -651,7 +651,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($questionnaire_details);
     }
 
-    public function changeQuestionnaireDetailsStatus(Request $request){
+    public function wa_changeQuestionnaireDetailsStatus(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();
@@ -678,7 +678,7 @@ class WAQuestionnairesController extends Controller
     //     return response()->json([ 'success'=> true ]);
     // }
 
-    public function reorder(Request $request){
+    public function wa_reorder(Request $request){
         DB::transaction(function () use ($request) {
             foreach ($request->rows as $row) {
                 WAQuestionnaireDetails::query()
