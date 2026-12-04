@@ -34,7 +34,7 @@ class WAExamTitleController extends Controller
         ->make(true);
     }
 
-    public function createUpdateExamTitle(Request $request){
+    public function wa_createUpdateExamTitle(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $validator = Validator::make($request->all(), [
@@ -97,7 +97,7 @@ class WAExamTitleController extends Controller
         }
     }
 
-    public function getExamTitleById(Request $request){
+    public function wa_getExamTitleById(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $exam_title_info =
@@ -108,7 +108,7 @@ class WAExamTitleController extends Controller
         return response()->json($exam_title_info);
     }
 
-    public function changeExamTitleStatus(Request $request){
+    public function wa_changeExamTitleStatus(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();

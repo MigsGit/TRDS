@@ -7,7 +7,7 @@ const WAGetExamTrainingRequestControlNo = (element) => {
             ? `${window.location.origin}/${systemName}`
             : window.location.origin;
 
-        const link = `${baseUrl}/get_exam_training_request_control_no`;
+        const link = `${baseUrl}/wa_get_exam_training_request_control_no`;
 
         const ajaxGetExamTrainingRequestControlNo = {
             url: link,
@@ -56,7 +56,7 @@ const WAGetExamTrainingRequestEmployeeNo = (element, selectedControlNo) => {
             ? `${window.location.origin}/${systemName}`
             : window.location.origin;
 
-        const link = `${baseUrl}/get_exam_training_request_employee_no`;
+        const link = `${baseUrl}/wa_get_exam_training_request_employee_no`;
 
         const ajaxGetExamTrainingRequestEmployeeNo = {
             url: link,
@@ -107,7 +107,7 @@ const WAGetExamTrainingRequestEmployeeInfo = (employeeNo, controlNo) => {
             ? `${window.location.origin}/${systemName}`
             : window.location.origin;
 
-    const link = `${baseUrl}/get_exam_training_request_employee_no`;
+    const link = `${baseUrl}/wa_get_exam_training_request_employee_no`;
 
     const ajaxGetExamTrainingRequestEmployeeInfo = {
         url: link,
@@ -155,7 +155,7 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, controlNo, getexa
             ? `${window.location.origin}/${systemName}`
             : window.location.origin;
 
-    const link = `${baseUrl}/count_exam_training_request_examination_take`;
+    const link = `${baseUrl}/wa_count_exam_training_request_examination_take`;
 
     const ajaxCountExamTrainingRequestExaminationTake = {
         url: link,
@@ -257,7 +257,7 @@ const WALinkForIdAndRevision = (linkIdRevision) => {
             ? `${window.location.origin}/${systemName}`
             : window.location.origin;
 
-        const link = `${baseUrl}/get_exam_training_request_details_by_revision_id`;
+        const link = `${baseUrl}/wa_get_exam_training_request_details_by_revision_id`;
 
         const ajaxGetExamTrainingRequestDetailsByIdRevision = {
             url: link,
