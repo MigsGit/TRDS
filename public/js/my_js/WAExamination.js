@@ -128,8 +128,8 @@ const WAGetExamTrainingRequestEmployeeInfo = (employeeNo, controlNo) => {
                     for(let index = 0; index < response[0].training_request_details.length; index++){
                         if(response[0].training_request_details[index].emp_no === employeeNo){
                             const employeeInfo = response[0].training_request_details[index];
-                            $('#txtExamTrainingRequestName').val(employeeInfo.name)
-                            $('#txtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
+                            $('#wa_txtExamTrainingRequestName').val(employeeInfo.name)
+                            $('#wa_txtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
                         }
                     }
                 }else{
@@ -233,11 +233,11 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, controlNo, getexa
                     confirmButtonText: 'CONFIRM <i class="fas fa-hand-pointer"></i> ',
                     allowHtml: true
                 }).then(() => {
-                    $('#btnNext').addClass('d-none');
+                    $('#wa_btnNext').addClass('d-none');
                 });
             }else{
-                $('#btnNext').removeClass('d-none');
-                $('#txtExamTrainingRequestExaminationTake').val(examResult.attempt);
+                $('#wa_btnNext').removeClass('d-none');
+                $('#wa_txtExamTrainingRequestExaminationTake').val(examResult.attempt);
             }
         },
 
@@ -288,7 +288,7 @@ const WALinkForIdAndRevision = (linkIdRevision) => {
                 };
                 console.log('questionnaire: ', questionnaire);
 
-                $('#txtExaminationQuestionnaire').val(JSON.stringify(questionnaire));
+                $('#wa_txtExaminationQuestionnaire').val(JSON.stringify(questionnaire));
 
                 let details = getQuestionnaireDetails?.questionnaire_details || [];
                 details.sort((a, b) => a.exam_no - b.exam_no);
@@ -330,7 +330,7 @@ const WALinkForIdAndRevision = (linkIdRevision) => {
                     return count;
                 }, {});
 
-                $('#txtExaminationQuestionnaireDetails').val(JSON.stringify(cleanedQuestionDetails));
+                $('#wa_txtExaminationQuestionnaireDetails').val(JSON.stringify(cleanedQuestionDetails));
 
                 console.log('Exam metadata:', questionnaire);
                 console.log('Cleaned questions:', cleanedQuestionDetails);
@@ -358,7 +358,7 @@ const WAExamSubmission = () => {
         const link = `${baseUrl}/wa_exam_submission`;
 
         // 1. Read the answer key (examination_questionnaire_details)
-        let questionDetails = JSON.parse($('#txtExaminationQuestionnaireDetails').val() || '{}');
+        let questionDetails = JSON.parse($('#wa_txtExaminationQuestionnaireDetails').val() || '{}');
 
         // 2. Collect user answers into employee_examination_result
         let employeeExamResult = {};
@@ -387,12 +387,12 @@ const WAExamSubmission = () => {
 
                     if(qDetail.points > 1){
                         let selectedValues = [];
-                        $(`input[name="answers[${qId}][]"]:checked`).each(function() {
+                        $(`input[name="wa_answers[${qId}][]"]:checked`).each(function() {
                             selectedValues.push($(this).val());
                         });
                         userAnswer = selectedValues.length > 0 ? selectedValues.join(' || ') : null;
                     }else{
-                        let checkedRadio = $(`input[name="answers[${qId}]"]:checked`);
+                        let checkedRadio = $(`input[name="wa_answers[${qId}]"]:checked`);
                         userAnswer = checkedRadio.length > 0 ? checkedRadio.val() : null;
                     }
 
@@ -416,7 +416,7 @@ const WAExamSubmission = () => {
                 case 1: {
                     // Identification / Essay
                     let userAnswer = null;
-                    let el = $(`[name="answers[${qId}]"]`);
+                    let el = $(`[name="wa_answers[${qId}]"]`);
                     if (el.length > 0) {
                         userAnswer = el.val() || null;
                     }
@@ -448,7 +448,7 @@ const WAExamSubmission = () => {
                     let gridCorrectCount = 0;
 
                     items.forEach((item, rowIndex) => {
-                        let checkedRadio = $(`input[name="answers[${qId}][${rowIndex}]"]:checked`);
+                        let checkedRadio = $(`input[name="wa_answers[${qId}][${rowIndex}]"]:checked`);
                         let userAnswer = checkedRadio.length > 0 ? checkedRadio.val() : null;
 
                         let correctAnswer = item.answer;
@@ -482,7 +482,7 @@ const WAExamSubmission = () => {
         // 3. Build summary
         let passingScore = 0;
         try{
-            let questionnaire = JSON.parse($('#txtExaminationQuestionnaire').val() || '{}');
+            let questionnaire = JSON.parse($('#wa_txtExaminationQuestionnaire').val() || '{}');
             passingScore = questionnaire.passing_score || 0;
         }catch(e){}
 
@@ -504,15 +504,15 @@ const WAExamSubmission = () => {
         console.log('Summary:', employeeExamResult.summary);
 
         // 4. Set the hidden input
-        $('#txtEmployeeExaminationResult').val(JSON.stringify(employeeExamResult));
+        $('#wa_txtEmployeeExaminationResult').val(JSON.stringify(employeeExamResult));
 
         let formData = {
             _token: $('input[name="_token"]').val(),
-            attempts: $('#txtExamTrainingRequestExaminationTake').val(),
-            check_existing_record: $('#txtCheckExistingRecord').val(),
-            examination_user_info: $('#txtExaminationUserInfo').val(),
-            examination_questionnaire: $('#txtExaminationQuestionnaire').val(),
-            examination_questionnaire_details: $('#txtExaminationQuestionnaireDetails').val(),
+            attempts: $('#wa_txtExamTrainingRequestExaminationTake').val(),
+            check_existing_record: $('#wa_txtCheckExistingRecord').val(),
+            examination_user_info: $('#wa_txtExaminationUserInfo').val(),
+            examination_questionnaire: $('#wa_txtExaminationQuestionnaire').val(),
+            examination_questionnaire_details: $('#wa_txtExaminationQuestionnaireDetails').val(),
             employee_examination_result: JSON.stringify(employeeExamResult)
         };
 
@@ -524,14 +524,14 @@ const WAExamSubmission = () => {
 
             beforeSendCallback: function(){
                 console.log('Request sending...');
-                $('#btnSubmitExam').prop('disabled', true).text('Submitting...');
+                $('#wa_btnSubmitExam').prop('disabled', true).text('Submitting...');
             },
 
             successCallback: function(response){
                 if(response['hasError'] == 1){
                     alert('Saving failed!');
                 }else{
-                    $('#btnSubmitExam').prop('disabled', true).text('Submitted');
+                    $('#wa_btnSubmitExam').prop('disabled', true).text('Submitted');
                     let tist = employeeExamResult.summary
                     console.log('Exam Result Submitted:', tist);
 
@@ -565,7 +565,7 @@ const WAExamSubmission = () => {
 
             errorCallback: function(xhr, status, error){
                 console.log('Ajax Error:', xhr.responseText);
-                $('#btnSubmitExam').prop('disabled', true).text('Failed');
+                $('#wa_btnSubmitExam').prop('disabled', true).text('Failed');
             }
         };
 

@@ -12,22 +12,22 @@
         table.table tbody td{
             vertical-align: middle;
         }
-        .exam-scroll-container {
+        .wa_exam-scroll-container {
             max-height: 80vh;
             overflow-y: auto;
             padding-right: 10px;
         }
 
-        .exam-scroll-container::-webkit-scrollbar {
+        .wa_exam-scroll-container::-webkit-scrollbar {
             width: 8px;
         }
 
-        .exam-scroll-container::-webkit-scrollbar-thumb {
+        .wa_exam-scroll-container::-webkit-scrollbar-thumb {
             background: #888;
             border-radius: 5px;
         }
 
-        .exam-scroll-container::-webkit-scrollbar-thumb:hover {
+        .wa_exam-scroll-container::-webkit-scrollbar-thumb:hover {
             background: #555;
         }
     </style>
@@ -60,7 +60,7 @@
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive" style="max-height: 80vh; overflow-y: auto;">
-                                    <table id="tableExamResult" class="table table-bordered table-hover w-100">
+                                    <table id="wa_tableExamResult" class="table table-bordered table-hover w-100">
                                         <thead>
                                             <tr>
                                                 <th>Action</th>
@@ -87,7 +87,7 @@
     </div>
 
     <!-- Exam Result Modal Start -->
-    <div class="modal fade" id="modalExamResult" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
+    <div class="modal fade" id="wa_modalExamResult" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
         <div class="modal-dialog modal-xl-custom modal-dialog-centered" role="document">
             <div class="modal-content shadow">
 
@@ -101,14 +101,14 @@
                 </div>
 
                 <div class="modal-body">
-                    <ul class="nav nav-tabs" id="examTabs" role="tablist">
+                    <ul class="nav nav-tabs" id="wa_examTabs" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active tab-filter" data-status="0" data-questionnaire_id="" data-questionnaire_revision="" href="#">
+                            <a class="nav-link active wa_tab-filter" data-status="0" data-questionnaire_id="" data-questionnaire_revision="" href="#">
                                 For Review
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link tab-filter" data-status="1" data-questionnaire_id="" data-questionnaire_revision="" href="#">
+                            <a class="nav-link wa_tab-filter" data-status="1" data-questionnaire_id="" data-questionnaire_revision="" href="#">
                                 Completed
                             </a>
                         </li>
@@ -116,11 +116,11 @@
 
                     <div class="mt-3">
                         <div class="table-responsive" style="max-height: 80vh; overflow-y: auto;">
-                            <table class="table table-bordered table-striped w-100" id="tableExamResultDetails">
+                            <table class="table table-bordered table-striped w-100" id="wa_tableExamResultDetails">
                                 <thead>
                                     <tr>
                                         <th>Action</th>
-                                        <th>Exam Take #</th>
+                                        <th>Exam Take #wa_</th>
                                         <th>Date of Exam Take</th>
                                         <th>Employee Number</th>
                                         <th>Name</th>
@@ -138,7 +138,7 @@
     </div><!-- Exam Result Modal End -->
 
     <!-- Exam Result Modal Start -->
-    <div class="modal fade" id="modalEmployeeExamResult" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
+    <div class="modal fade" id="wa_modalEmployeeExamResult" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
         <div class="modal-dialog modal-xl-custom modal-dialog-centered" role="document">
             <div class="modal-content shadow">
 
@@ -153,7 +153,7 @@
 
                 <div class="modal-body">
                     <div class="container-fluid">
-                        <div id="stepOne">
+                        <div id="wa_stepOne">
                             <div class="container-fluid">
                                 <div class="card">
                                     <div class="card-body">
@@ -161,18 +161,18 @@
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Training Request Ctrl No.: </label>
-                                                    <input type="text" class="form-control" name="exam_training_request_ctrl_no" id="txtExamTrainingRequestCtrlNo" required>
+                                                    <input type="text" class="form-control" name="wa_exam_training_request_ctrl_no" id="wa_txtExamTrainingRequestCtrlNo" required>
                                                 </div>
 
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Employee No.: </label>
-                                                    <input type="text" class="form-control" name="exam_training_request_employee_no" id="txtExamTrainingRequestEmployeeNo" required disabled>
+                                                    <input type="text" class="form-control" name="wa_exam_training_request_employee_no" id="wa_txtExamTrainingRequestEmployeeNo" required disabled>
                                                 </div>
 
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Name: </label>
                                                     <div class="input-group">
-                                                        <input type="text" class="form-control" name="exam_training_request_name" id="txtExamTrainingRequestName" required readonly>
+                                                        <input type="text" class="form-control" name="wa_exam_training_request_name" id="wa_txtExamTrainingRequestName" required readonly>
                                                     </div>
                                                 </div>
                                             </div>
@@ -181,23 +181,23 @@
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Date Hired: </label>
-                                                    <input type="text" class="form-control" name="exam_training_request_date_hired" id="txtExamTrainingRequestDateHired" required readonly>
+                                                    <input type="text" class="form-control" name="wa_exam_training_request_date_hired" id="wa_txtExamTrainingRequestDateHired" required readonly>
                                                 </div>
 
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Date Examination: </label>
                                                     <div class="input-group">
-                                                        <input type="text" class="form-control" name="exam_training_request_date_examination" id="txtExamTrainingRequestDateExamination" required readonly>
+                                                        <input type="text" class="form-control" name="wa_exam_training_request_date_examination" id="wa_txtExamTrainingRequestDateExamination" required readonly>
                                                     </div>
                                                 </div>
 
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Examination Take: </label>
-                                                    <input type="text" class="form-control" name="exam_training_request_examination_take" id="txtExamTrainingRequestExaminationTake" required readonly>
+                                                    <input type="text" class="form-control" name="wa_exam_training_request_examination_take" id="wa_txtExamTrainingRequestExaminationTake" required readonly>
                                                 </div>
                                             </div>
                                         </div>
-                                        <button type="submit" class="btn btn-dark w-100" id="btnNext">
+                                        <button type="submit" class="btn btn-dark w-100" id="wa_btnNext">
                                             <i class="fas fa-arrow-right"></i> Next
                                         </button>
                                     </div>
@@ -205,13 +205,13 @@
                             </div>
                         </div>
 
-                        <div class="d-none" id="stepTwo">
-                            <div class="exam-scroll-container">
-                                <input type="text" class="w-100" name="exam_result_details_id" id="examResultDetailsId" readonly>
+                        <div class="d-none" id="wa_stepTwo">
+                            <div class="wa_exam-scroll-container">
+                                <input type="text" class="w-100" name="wa_exam_result_details_id" id="wa_examResultDetailsId" readonly>
                             </div>
 
                             <div class="mt-3 d-flex justify-content-between">
-                                <button type="button" id="btnPrev" class="btn btn-secondary">Previous</button>
+                                <button type="button" id="wa_btnPrev" class="btn btn-secondary">Previous</button>
                                 {{-- <button type="submit" class="btn btn-success">Submit Exam</button> --}}
                             </div>
                         </div>
@@ -223,24 +223,24 @@
 
 
     <!-- Modal -->
-    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal fade" id="wa_imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-body text-center">
-                    <img src="" id="modalImage" style="width: 100%; max-height: 80vh; object-fit: contain;">
+                    <img src="" id="wa_modalImage" style="width: 100%; max-height: 80vh; object-fit: contain;">
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Change Examination Date Modal -->
-    <div class="modal fade"id="modalChangeExaminationDate" tabindex="-1" role="dialog" aria-labelledby="changeExaminationDateLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal fade"id="wa_modalChangeExaminationDate" tabindex="-1" role="dialog" aria-labelledby="wa_changeExaminationDateLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-md" role="document">
             <div class="modal-content shadow">
 
                 <!-- Modal Header -->
                 <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title" id="changeExaminationDateLabel">
+                    <h5 class="modal-title" id="wa_changeExaminationDateLabel">
                         <i class="fa fa-calendar-alt mr-2"></i>
                         Change Examination Date
                     </h5>
@@ -250,11 +250,11 @@
                     </button>
                 </div>
 
-                <form method="post" id="formChangeExaminationDate" enctype="multipart/form-data">
+                <form method="post" id="wa_formChangeExaminationDate" enctype="multipart/form-data">
                     @csrf
                     <!-- Modal Body -->
                     <div class="modal-body">
-                        <input type="hidden" name="examination_result_detail_id" id="txtExaminationResultDetailId">
+                        <input type="hidden" name="wa_examination_result_detail_id" id="wa_txtExaminationResultDetailId">
 
                         <div class="form-group">
                             <label for="lblExaminationDate" class="font-weight-bold">
@@ -263,8 +263,8 @@
 
                             <input type="date"
                                 class="form-control"
-                                id="examinationDate"
-                                name="examination_date"
+                                id="wa_examinationDate"
+                                name="wa_examination_date"
                                 placeholder="Enter Examination Date"
                                 autocomplete="off"
                                 required>
@@ -276,8 +276,8 @@
                         <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
                             Close
                         </button>
-                        <button type="submit" id="btnExaminationDate" class="btn btn-dark px-4">
-                            <i id="iBtnExaminationDateIcon" class="fa fa-check mr-1"></i>
+                        <button type="submit" id="wa_btnExaminationDate" class="btn btn-dark px-4">
+                            <i id="wa_iBtnExaminationDateIcon" class="fa fa-check mr-1"></i>
                             Save Date
                         </button>
                     </div>
@@ -287,25 +287,25 @@
     </div>
 
     <!-- Change Exam Result Status Modal End -->
-    <div class="modal fade" id="modalChangeExamResultStatus">
+    <div class="modal fade" id="wa_modalChangeExamResultStatus">
         <div class="modal-dialog">
             <div class="modal-content modal-md">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="h4ChangeExamResultStatusTitle"></h4>
+                    <h4 class="modal-title" id="wa_h4ChangeExamResultStatusTitle"></h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <form method="post" id="formChangeExamResultStatus">
+                <form method="post" id="wa_formChangeExamResultStatus">
                     @csrf
                     <div class="modal-body">
-                    <label id="lblChangeExamResultStatusLabel"></label>
-                    <input type="hidden" name="exam_result_details_id" id="txtChangeExamResultStatusId" placeholder="Exam Result Details Id">
-                    <input type="hidden" name="status" id="txtChangeExamResultStatus" placeholder="Status">
+                    <label id="wa_lblChangeExamResultStatusLabel"></label>
+                    <input type="hidden" name="wa_exam_result_details_id" id="wa_txtChangeExamResultStatusId" placeholder="Exam Result Details Id">
+                    <input type="hidden" name="wa_status" id="wa_txtChangeExamResultStatus" placeholder="Status">
                     </div>
                     <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-                    <button type="submit" id="btnChangeExamResultStatus" class="btn btn-dark"><i id="iBtnChangeExamResultStatusIcon" class="fa fa-check"></i> Yes</button>
+                    <button type="submit" id="wa_btnChangeExamResultStatus" class="btn btn-dark"><i id="wa_iBtnChangeExamResultStatusIcon" class="fa fa-check"></i> Yes</button>
                     </div>
                 </form>
             </div>
@@ -325,7 +325,7 @@
         $(document).ready(function () {
             $('.select2bs5').select2({ theme: 'bootstrap-5' });
 
-            examResultTable = $("#tableExamResult").DataTable({
+            examResultTable = $("#wa_tableExamResult").DataTable({
                 "processing" : false,
                 "serverSide" : true,
                 "responsive": true,
@@ -376,20 +376,20 @@
                 ]
             });
 
-            $(document).on('click', '.actionQuestionnaireDetailsForExamResult', function() {
+            $(document).on('click', '.wa_actionQuestionnaireDetailsForExamResult', function() {
                 filters.questionnaireId = $(this).attr('questionnaire-id');
                 filters.questionnaireRevision = $(this).attr('questionnaire-revision');
                 filters.examStatus = 0;
 
-                $('.tab-filter').removeClass('active');
-                $('.tab-filter[data-status="0"]').addClass('active');
+                $('.wa_tab-filter').removeClass('active');
+                $('.wa_tab-filter[data-status="0"]').addClass('active');
 
-                $('#modalExamResult').modal('show');
+                $('#wa_modalExamResult').modal('show');
 
                 examResultTableDetails.ajax.reload();
             });
 
-            examResultTableDetails = $('#tableExamResultDetails').DataTable({
+            examResultTableDetails = $('#wa_tableExamResultDetails').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
@@ -420,10 +420,10 @@
                 ]
             });
 
-            $('.tab-filter').on('click', function (e) {
+            $('.wa_tab-filter').on('click', function (e) {
                 e.preventDefault();
 
-                $('.tab-filter').removeClass('active');
+                $('.wa_tab-filter').removeClass('active');
                 $(this).addClass('active');
 
                 filters.examStatus = $(this).data('status');
@@ -431,69 +431,69 @@
                 examResultTableDetails.ajax.reload(null, false);
             });
 
-            $(document).on('click', '.actionEmployeeExamResult', function() {
+            $(document).on('click', '.wa_actionEmployeeExamResult', function() {
                 examResultDetailsId = $(this).attr('exam_result_details-id');
-                $('#examResultDetailsId').val(examResultDetailsId);
+                $('#wa_examResultDetailsId').val(examResultDetailsId);
 
                 WAGetEmployeeExamResultById(examResultDetailsId);
             });
 
-            $('#btnNext').click(function (e) {
+            $('#wa_btnNext').click(function (e) {
                 e.preventDefault();
-                $('#stepOne').addClass('d-none');
-                $('#stepTwo').removeClass('d-none');
+                $('#wa_stepOne').addClass('d-none');
+                $('#wa_stepTwo').removeClass('d-none');
 
             });
 
-            $('#btnPrev').click(function (e) {
+            $('#wa_btnPrev').click(function (e) {
                 e.preventDefault();
-                $('#stepTwo').addClass('d-none');
-                $('#stepOne').removeClass('d-none');
+                $('#wa_stepTwo').addClass('d-none');
+                $('#wa_stepOne').removeClass('d-none');
             });
 
-            $(document).on('click', '.previewImage', function() {
-                $('#modalImage').attr('src', $(this).attr('src'));
+            $(document).on('click', '.wa_previewImage', function() {
+                $('#wa_modalImage').attr('src', $(this).attr('src'));
             });
 
-            $(document).on('submit', '#formUpdateScoreForIdentificationEssay', function(event){
+            $(document).on('submit', '#wa_formUpdateScoreForIdentificationEssay', function(event){
                 event.preventDefault();
                 WAUpdateExamScoreForEmployee();
             });
 
-            $(document).on('click', '.actionChangeExaminationDate',function(e){
+            $(document).on('click', '.wa_actionChangeExaminationDate',function(e){
                 e.preventDefault();
 
                 examResultDetailsId = $(this).attr('examinationResultDetails-id');
                 let examinationDate = $(this).attr('examinationResultDetails-examination_date');
-                $("#txtExaminationResultDetailId").val(examResultDetailsId);
-                $("#examinationDate").val(examinationDate);
+                $("#wa_txtExaminationResultDetailId").val(examResultDetailsId);
+                $("#wa_examinationDate").val(examinationDate);
             });
 
-            $("#formChangeExaminationDate").submit(function(event){
+            $("#wa_formChangeExaminationDate").submit(function(event){
                 event.preventDefault();
                 WAUpdateExaminationDate();
             });
 
-            $(document).on('click', '.actionChangeExamResultStatus',function(e){
+            $(document).on('click', '.wa_actionChangeExamResultStatus',function(e){
                 e.preventDefault();
 
                 let examResultDetailsStatus = $(this).attr('status');
                 examResultDetailsId     = $(this).attr('examinationResultDetails-id');
 
-                $("#txtChangeExamResultStatusId").val(examResultDetailsId);
-                $("#txtChangeExamResultStatus").val(examResultDetailsStatus);
+                $("#wa_txtChangeExamResultStatusId").val(examResultDetailsId);
+                $("#wa_txtChangeExamResultStatus").val(examResultDetailsStatus);
 
                 if(examResultDetailsStatus == 0){
-                    $("#lblChangeExamResultStatusLabel").text('Are you sure to activate?');
-                    $("#h4ChangeExamResultStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Exam Result Details');
+                    $("#wa_lblChangeExamResultStatusLabel").text('Are you sure to activate?');
+                    $("#wa_h4ChangeExamResultStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Exam Result Details');
                 }else{
-                    $("#lblChangeExamResultStatusLabel").text('Are you sure to delete?');
-                    $("#h4ChangeExamResultStatusTitle").html('<i class="fa fa-question-circle"></i> Delete Exam Result Details');
+                    $("#wa_lblChangeExamResultStatusLabel").text('Are you sure to delete?');
+                    $("#wa_h4ChangeExamResultStatusTitle").html('<i class="fa fa-question-circle"></i> Delete Exam Result Details');
                 }
             });
 
 
-            $("#formChangeExamResultStatus").submit(function(event){
+            $("#wa_formChangeExamResultStatus").submit(function(event){
                 event.preventDefault();
                 WAChangeExaminationResultStatus();
             });

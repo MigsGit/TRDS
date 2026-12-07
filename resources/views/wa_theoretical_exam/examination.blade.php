@@ -5,26 +5,26 @@
 @section('content_page')
 
 <style>
-    .exam-scroll-container {
+    .wa_exam-scroll-container {
         max-height: 70vh;
         overflow-y: auto;
         padding-right: 10px;
     }
 
-    .exam-scroll-container::-webkit-scrollbar {
+    .wa_exam-scroll-container::-webkit-scrollbar {
         width: 8px;
     }
 
-    .exam-scroll-container::-webkit-scrollbar-thumb {
+    .wa_exam-scroll-container::-webkit-scrollbar-thumb {
         background: #888;
         border-radius: 5px;
     }
 
-    .exam-scroll-container::-webkit-scrollbar-thumb:hover {
+    .wa_exam-scroll-container::-webkit-scrollbar-thumb:hover {
         background: #555;
     }
 
-    .class-disabled{
+    .wa_class-disabled{
         pointer-events: none;
     }
 </style>
@@ -34,17 +34,17 @@
     <!-- Header -->
     <section class="content-header">
         <div class="container-fluid">
-            <h1 id="examTitleId" value="{{ $exam->id }}">{{ $exam->exam_title }}</h1>
-            <p id="examInstructionId">{{ $exam->description }}</p>
-            <p id="examInstructionId">{{ $exam->exam_instruction }}</p>
+            <h1 id="wa_examTitleId" value="{{ $exam->id }}">{{ $exam->exam_title }}</h1>
+            <p id="wa_examInstructionId">{{ $exam->description }}</p>
+            <p id="wa_examInstructionId">{{ $exam->exam_instruction }}</p>
         </div>
     </section>
 
     <!-- Content -->
     <section class="content">
         <div class="container-fluid">
-            <div id="stepOne">
-                <input type="hidden" name="get_questionnaire_id" id="getQuestionnaireId">
+            <div id="wa_stepOne">
+                <input type="hidden" name="wa_get_questionnaire_id" id="wa_getQuestionnaireId">
                 <div class="container-fluid">
                     <div class="card">
                         <div class="card-body">
@@ -52,18 +52,18 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="font-weight-bold">Training Request Ctrl No.: </label>
-                                        <select class="form-control select2bs5 get-training_request-ctrl_no" name="exam_training_request_ctrl_no" id="slctExamTrainingRequestCtrlNo" required></select>
+                                        <select class="form-control select2bs5 wa_get-training_request-ctrl_no" name="wa_exam_training_request_ctrl_no" id="wa_slctExamTrainingRequestCtrlNo" required></select>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="font-weight-bold">Employee No.: </label>
-                                        <select class="form-control select2bs5 get-training_request-employee_no" name="exam_training_request_employee_no" id="slctExamTrainingRequestEmployeeNo" required></select>
+                                        <select class="form-control select2bs5 wa_get-training_request-employee_no" name="wa_exam_training_request_employee_no" id="wa_slctExamTrainingRequestEmployeeNo" required></select>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="font-weight-bold">Name: </label>
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="exam_training_request_name" id="txtExamTrainingRequestName" required readonly>
+                                            <input type="text" class="form-control" name="wa_exam_training_request_name" id="wa_txtExamTrainingRequestName" required readonly>
                                         </div>
                                     </div>
                                 </div>
@@ -72,45 +72,45 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="font-weight-bold">Date Hired: </label>
-                                            <input type="date" class="form-control" name="exam_training_request_date_hired" id="txtExamTrainingRequestDateHired" required readonly>
+                                            <input type="date" class="form-control" name="wa_exam_training_request_date_hired" id="wa_txtExamTrainingRequestDateHired" required readonly>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="font-weight-bold">Date Examination: </label>
                                         <div class="input-group">
-                                            <input type="date" class="form-control" name="exam_training_request_date_examination" id="examTrainingRequestDateExamination" value="{{ date('Y-m-d') }}"  required readonly>
+                                            <input type="date" class="form-control" name="wa_exam_training_request_date_examination" id="wa_examTrainingRequestDateExamination" value="{{ date('Y-m-d') }}"  required readonly>
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="font-weight-bold">Examination Take: </label>
-                                            <input type="number" class="form-control" name="exam_training_request_examination_take" id="txtExamTrainingRequestExaminationTake" required readonly>
+                                            <input type="number" class="form-control" name="wa_exam_training_request_examination_take" id="wa_txtExamTrainingRequestExaminationTake" required readonly>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-dark" id="btnNext">
+                        <button type="submit" class="btn btn-dark" id="wa_btnNext">
                             <i class="fas fa-arrow-right"></i> Next
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="d-none" id="stepTwo">
-                <form method="POST" id="formExamSubmission">
+            <div class="d-none" id="wa_stepTwo">
+                <form method="POST" id="wa_formExamSubmission">
                     @csrf
-                    <div class="exam-scroll-container">
-                        <input type="hidden" class="w-100" name="examination_user_info" id="txtExaminationUserInfo" readonly>
-                        <input type="hidden" class="w-100" name="employee_examination_result" id="txtEmployeeExaminationResult" placeholder="EXAM RESULT PER EMPLOYEE" readonly>
-                        <input type="hidden" class="w-100" name="examination_questionnaire" id="txtExaminationQuestionnaire">
-                        <input type="hidden" class="w-100" name="examination_questionnaire_details" id="txtExaminationQuestionnaireDetails">
+                    <div class="wa_exam-scroll-container">
+                        <input type="hidden" class="w-100" name="wa_examination_user_info" id="wa_txtExaminationUserInfo" readonly>
+                        <input type="hidden" class="w-100" name="wa_employee_examination_result" id="wa_txtEmployeeExaminationResult" placeholder="EXAM RESULT PER EMPLOYEE" readonly>
+                        <input type="hidden" class="w-100" name="wa_examination_questionnaire" id="wa_txtExaminationQuestionnaire">
+                        <input type="hidden" class="w-100" name="wa_examination_questionnaire_details" id="wa_txtExaminationQuestionnaireDetails">
 
                         @forelse($questions as $question)
                             @php
                                 $items = json_decode($question->answer_choices_question, true);
                             @endphp
 
-                            <div class="card examCheckingCard mb-3">
+                            <div class="card wa_examCheckingCard mb-3">
                                 <div class="card-body">
                                     <!-- QUESTION HEADER -->
                                     <div class="d-flex justify-content-between align-items-start">
@@ -135,8 +135,8 @@
                                                 src="{{ asset('storage/app/public/questionnaire_attachment/' . $question->image) }}"
                                                 style="max-width:200px; cursor:pointer;"
                                                 data-toggle="modal"
-                                                data-target="#imageModal"
-                                                class="previewImage"
+                                                data-target="#wa_imageModal"
+                                                class="wa_previewImage"
                                             >
                                         </div>
                                     @endif
@@ -151,12 +151,12 @@
                                                         @if($question->points > 1)
                                                             <input class="form-check-input"
                                                                 type="checkbox"
-                                                                name="answers[{{ $question->id }}][]"
+                                                                name="wa_answers[{{ $question->id }}][]"
                                                                 value="{{ $choice }}">
                                                         @else
                                                             <input class="form-check-input"
                                                                 type="radio"
-                                                                name="answers[{{ $question->id }}]"
+                                                                name="wa_answers[{{ $question->id }}]"
                                                                 value="{{ $choice }}">
                                                         @endif
                                                         <label class="form-check-label">{{ $choice }}</label>
@@ -170,13 +170,13 @@
                                             @foreach($items as $item)
                                                 @if(empty($item['choices']) && $question->type == 'Identification')
                                                     <input type="text"
-                                                        name="answers[{{ $question->id }}]"
+                                                        name="wa_answers[{{ $question->id }}]"
                                                         class="form-control"
                                                         placeholder="Enter your answer">
                                                 @endif
 
                                                 @if($question->type == 'Essay')
-                                                    <textarea name="answers[{{ $question->id }}]"
+                                                    <textarea name="wa_answers[{{ $question->id }}]"
                                                         class="form-control"
                                                         rows="4"
                                                         placeholder="Write your answer here..."></textarea>
@@ -203,7 +203,7 @@
                                                                 @foreach($row['choices'] as $choice)
                                                                     <td>
                                                                         <input type="radio"
-                                                                            name="answers[{{ $question->id }}][{{ $rowIndex }}]"
+                                                                            name="wa_answers[{{ $question->id }}][{{ $rowIndex }}]"
                                                                             value="{{ $choice }}">
                                                                     </td>
                                                                 @endforeach
@@ -222,10 +222,10 @@
                     </div>
 
                     <div class="mt-3 d-flex justify-content-between">
-                        <button type="button" id="btnPrev" class="btn btn-secondary">Previous</button>
-                        {{-- <button type="submit" id="btnSubmitExam" class="btn btn-success">Submit Exam</button> --}}
+                        <button type="button" id="wa_btnPrev" class="btn btn-secondary">Previous</button>
+                        {{-- <button type="submit" id="wa_btnSubmitExam" class="btn btn-success">Submit Exam</button> --}}
                         @if($questions->count() > 0)
-                            <button type="submit" id="btnSubmitExam" class="btn btn-success">
+                            <button type="submit" id="wa_btnSubmitExam" class="btn btn-success">
                                 Submit Exam
                             </button>
                         @endif
@@ -235,11 +235,11 @@
         </div>
 
         <!-- Modal -->
-        <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal fade" id="wa_imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-body text-center">
-                        <img src="" id="modalImage" style="width: 100%; max-height: 80vh; object-fit: contain;">
+                        <img src="" id="wa_modalImage" style="width: 100%; max-height: 80vh; object-fit: contain;">
                     </div>
                 </div>
             </div>
@@ -258,61 +258,61 @@
 
         $(document).ready(function () {
             console.log('linkIdRevision', linkIdRevision);
-            $('#getQuestionnaireId').val(linkIdRevision[0]);
+            $('#wa_getQuestionnaireId').val(linkIdRevision[0]);
             $('.select2bs5').select2({ theme: 'bootstrap-5' });
 
-            WAGetExamTrainingRequestControlNo($('.get-training_request-ctrl_no'));
+            WAGetExamTrainingRequestControlNo($('.wa_get-training_request-ctrl_no'));
 
-            $('#slctExamTrainingRequestCtrlNo').change(function (e) {
+            $('#wa_slctExamTrainingRequestCtrlNo').change(function (e) {
                 e.preventDefault();
                 const selectedControlNo = $(this).val();
 
-                $('#slctExamTrainingRequestEmployeeNo').prop('disabled', false);
-                WAGetExamTrainingRequestEmployeeNo($('.get-training_request-employee_no'), selectedControlNo);
+                $('#wa_slctExamTrainingRequestEmployeeNo').prop('disabled', false);
+                WAGetExamTrainingRequestEmployeeNo($('.wa_get-training_request-employee_no'), selectedControlNo);
             });
 
-            $('#slctExamTrainingRequestEmployeeNo').change(function (e) {
+            $('#wa_slctExamTrainingRequestEmployeeNo').change(function (e) {
                 e.preventDefault();
-                let getexamTitleId = $('#examTitleId').attr('value');
+                let getexamTitleId = $('#wa_examTitleId').attr('value');
                 let getData = $(this).val()
-                let getControlNo = $('#slctExamTrainingRequestCtrlNo').val()
+                let getControlNo = $('#wa_slctExamTrainingRequestCtrlNo').val()
 
                 WAGetExamTrainingRequestEmployeeInfo(getData, getControlNo);
                 WACountExamTrainingRequestExaminationTake(getData, getControlNo, getexamTitleId);
             });
 
-            $('#btnNext').click(function (e) {
+            $('#wa_btnNext').click(function (e) {
                 e.preventDefault();
-                console.log('Ctrl. No.: ', $('#slctExamTrainingRequestCtrlNo').val());
-                console.log('Employee No.: ', $('#slctExamTrainingRequestEmployeeNo').val());
-                console.log('Name: ', $('#txtExamTrainingRequestName').val());
-                console.log('Date Hired: ', $('#txtExamTrainingRequestDateHired').val());
-                console.log('Date Examination: ', $('#examTrainingRequestDateExamination').val());
-                console.log('Examination Taken: ', $('#txtExamTrainingRequestExaminationTake').val());
+                console.log('Ctrl. No.: ', $('#wa_slctExamTrainingRequestCtrlNo').val());
+                console.log('Employee No.: ', $('#wa_slctExamTrainingRequestEmployeeNo').val());
+                console.log('Name: ', $('#wa_txtExamTrainingRequestName').val());
+                console.log('Date Hired: ', $('#wa_txtExamTrainingRequestDateHired').val());
+                console.log('Date Examination: ', $('#wa_examTrainingRequestDateExamination').val());
+                console.log('Examination Taken: ', $('#wa_txtExamTrainingRequestExaminationTake').val());
 
-                if($('#slctExamTrainingRequestCtrlNo').val() == null){
+                if($('#wa_slctExamTrainingRequestCtrlNo').val() == null){
                     alert('Please select a Control No.');
-                }else if($('#slctExamTrainingRequestEmployeeNo').val() == null){
+                }else if($('#wa_slctExamTrainingRequestEmployeeNo').val() == null){
                     alert('Please select an Employee No.');
-                }else if($('#txtExamTrainingRequestName').val() == ''){
+                }else if($('#wa_txtExamTrainingRequestName').val() == ''){
                     alert('Please enter a Name.');
-                }else if($('#txtExamTrainingRequestDateHired').val() == ''){
+                }else if($('#wa_txtExamTrainingRequestDateHired').val() == ''){
                     alert('Please enter a Date Hired.');
-                }else if($('#examTrainingRequestDateExamination').val() == ''){
+                }else if($('#wa_examTrainingRequestDateExamination').val() == ''){
                     alert('Please enter a Date Examination.');
                 }else{
                     let $examinationEmployeeInfo = {
-                        training_request_ctrl_no: $('#slctExamTrainingRequestCtrlNo').val(),
-                        employee_no: $('#slctExamTrainingRequestEmployeeNo').val(),
-                        employee_name: $('#txtExamTrainingRequestName').val(),
-                        date_hired: $('#txtExamTrainingRequestDateHired').val(),
-                        date_examination: $('#examTrainingRequestDateExamination').val(),
+                        training_request_ctrl_no: $('#wa_slctExamTrainingRequestCtrlNo').val(),
+                        employee_no: $('#wa_slctExamTrainingRequestEmployeeNo').val(),
+                        employee_name: $('#wa_txtExamTrainingRequestName').val(),
+                        date_hired: $('#wa_txtExamTrainingRequestDateHired').val(),
+                        date_examination: $('#wa_examTrainingRequestDateExamination').val(),
                     };
 
                     console.log($examinationEmployeeInfo);
-                    $('#txtExaminationUserInfo').val(JSON.stringify($examinationEmployeeInfo));
-                    $('#stepOne').addClass('d-none');
-                    $('#stepTwo').removeClass('d-none');
+                    $('#wa_txtExaminationUserInfo').val(JSON.stringify($examinationEmployeeInfo));
+                    $('#wa_stepOne').addClass('d-none');
+                    $('#wa_stepTwo').removeClass('d-none');
 
                     console.log('linkIdRevision: ', linkIdRevision);
 
@@ -320,23 +320,23 @@
                 }
             });
 
-            $('#btnPrev').click(function (e) {
+            $('#wa_btnPrev').click(function (e) {
                 e.preventDefault();
-                $('#stepTwo').addClass('d-none');
-                $('#stepOne').removeClass('d-none');
+                $('#wa_stepTwo').addClass('d-none');
+                $('#wa_stepOne').removeClass('d-none');
             });
 
-            $(document).on('click', '.previewImage', function() {
-                $('#modalImage').attr('src', $(this).attr('src'));
+            $(document).on('click', '.wa_previewImage', function() {
+                $('#wa_modalImage').attr('src', $(this).attr('src'));
             });
 
-            $('#formExamSubmission').submit(function (e) {
+            $('#wa_formExamSubmission').submit(function (e) {
                 e.preventDefault();
 
                 let valid = true;
 
-                $('.examCheckingCard').removeClass('border border-danger');
-                $('.examCheckingCard').each(function () {
+                $('.wa_examCheckingCard').removeClass('border border-danger');
+                $('.wa_examCheckingCard').each(function () {
                     let card = $(this);
                     let answered = true;
 

@@ -6,18 +6,18 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
         dataType: "json",
 
         successCallback: function(response) {
-            const container = document.querySelector('.exam-scroll-container');
+            const container = document.querySelector('.wa_exam-scroll-container');
             container.innerHTML = '';
 
             let employeeInfo = response.exam_result_info;
             console.log('object: ', employeeInfo);
             let examResult = response.exam_result;
 
-            $('#txtExamTrainingRequestCtrlNo').val(employeeInfo.training_request_ctrl_no);
-            $('#txtExamTrainingRequestEmployeeNo').val(employeeInfo.employee_no);
-            $('#txtExamTrainingRequestName').val(employeeInfo.employee_name);
-            $('#txtExamTrainingRequestDateHired').val(employeeInfo.date_hired);
-            $('#txtExamTrainingRequestDateExamination').val(response.date_examination);
+            $('#wa_txtExamTrainingRequestCtrlNo').val(employeeInfo.training_request_ctrl_no);
+            $('#wa_txtExamTrainingRequestEmployeeNo').val(employeeInfo.employee_no);
+            $('#wa_txtExamTrainingRequestName').val(employeeInfo.employee_name);
+            $('#wa_txtExamTrainingRequestDateHired').val(employeeInfo.date_hired);
+            $('#wa_txtExamTrainingRequestDateExamination').val(response.date_examination);
             if(typeof examResult === 'string'){
                 try{
                     examResult = JSON.parse(examResult);
@@ -68,7 +68,7 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
                     html += `<div class="text-center mb-2">
                                 <img src="${protocol}//${hostname}/${firstSegment}/storage/app/public/questionnaire_attachment/${q.image}"
                                     style="max-width:555px; cursor:pointer;"
-                                    data-toggle="modal" data-target="#imageModal" class="previewImage">
+                                    data-toggle="modal" data-target="#wa_imageModal" class="wa_previewImage">
                             </div>`;
                 }
 
@@ -130,7 +130,7 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
                     const maxScore = q.points || 0;
                     const qId = q.exam_no;
 
-                    html += `<input type="number" class="form-control score-input"
+                    html += `<input type="number" class="form-control wa_score-input"
                                 data-question="${qId}"
                                 max="${maxScore}" min="0" value="0"
                                 style="width:80px; display:inline-block;"> / ${maxScore}`;
@@ -269,25 +269,25 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
                 const csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
                 container.insertAdjacentHTML('beforeend',
-                    `<form method="post" id="formUpdateScoreForIdentificationEssay">
+                    `<form method="post" id="wa_formUpdateScoreForIdentificationEssay">
                         <input type="hidden" name="_token" value="${csrf}">
-                        <input type="hidden" name="exam_result_details_id" id="getExamResultDetailsId" value="${response.id}">
+                        <input type="hidden" name="wa_exam_result_details_id" id="wa_getExamResultDetailsId" value="${response.id}">
                         <div class="card mt-3">
                             <div class="card-body text-center">
                                 <h4 name="remarkDisplay" class="badge ${badge} p-2">${s.result}</h4>
-                                <input type="hidden" name="remark" id="remarkInput" value="${s.result}">
+                                <input type="hidden" name="wa_remark" id="wa_remarkInput" value="${s.result}">
 
                                 <p name="scoreDisplay"><strong>Score:</strong> ${s.total_score} / ${s.total_points}</p>
-                                <input type="hidden" name="score" id="scoreInput" value="${s.total_score}">
+                                <input type="hidden" name="wa_score" id="wa_scoreInput" value="${s.total_score}">
 
                                 <p name="ratingDisplay"><strong>Percentage:</strong> ${s.percentage}%</p>
-                                <input type="hidden" name="rating" id="ratingInput" value="${s.percentage}">
+                                <input type="hidden" name="wa_rating" id="wa_ratingInput" value="${s.percentage}">
 
-                                <p><strong>Passing Score:</strong> <span id="passingScore">${s.passing_score}</span></p>
-                                <input type="hidden" name="passing_score" id="passingScoreInput" value="${s.passing_score}">
+                                <p><strong>Passing Score:</strong> <span id="wa_passingScore">${s.passing_score}</span></p>
+                                <input type="hidden" name="wa_passing_score" id="wa_passingScoreInput" value="${s.passing_score}">
 
-                                <p name="manual_scoreDisplay"><strong>Manual Score:</strong> <span id="manualTotal">0</span></p>
-                                <input type="hidden" name="manual_score" id="manualScoreInput" value="0">
+                                <p name="manual_scoreDisplay"><strong>Manual Score:</strong> <span id="wa_manualTotal">0</span></p>
+                                <input type="hidden" name="wa_manual_score" id="wa_manualScoreInput" value="0">
                             </div>
 
                             <div class="d-flex justify-content-center mb-3">
@@ -306,10 +306,10 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
     });
 };
 
-$(document).on('input', '.score-input', function () {
+$(document).on('input', '.wa_score-input', function () {
     let manualTotal = 0;
 
-    $('.score-input').each(function () {
+    $('.wa_score-input').each(function () {
         let val = parseFloat($(this).val()) || 0;
         const max = parseFloat($(this).attr('max')) || 0;
 
@@ -320,7 +320,7 @@ $(document).on('input', '.score-input', function () {
         manualTotal += val;
     });
 
-    const scoreText = $('p[name="scoreDisplay"]').text();
+    const scoreText = $('p[name="wa_scoreDisplay"]').text();
     const match = scoreText.match(/Score:\s*(\d+\.?\d*)\s*\/\s*(\d+\.?\d*)/);
     let existingScore = 0;
     let totalPoints = 0;
@@ -333,26 +333,26 @@ $(document).on('input', '.score-input', function () {
     const combinedScore = existingScore + manualTotal;
     const percentage = totalPoints ? ((combinedScore / totalPoints) * 100).toFixed(2) : 0;
 
-    $('#manualTotal').text(manualTotal);
-    $('p[name="ratingDisplay"]').html(`<strong>Percentage:</strong> ${percentage}%`);
+    $('#wa_manualTotal').text(manualTotal);
+    $('p[name="wa_ratingDisplay"]').html(`<strong>Percentage:</strong> ${percentage}%`);
 
-    const passingScore = parseFloat($('#passingScore').text()) || 0;
+    const passingScore = parseFloat($('#wa_passingScore').text()) || 0;
     const remark = percentage == 100 ? 'Passed' : 'Failed';
 
-    const $remarkBadge = $('h4[name="remarkDisplay"]');
+    const $remarkBadge = $('h4[name="wa_remarkDisplay"]');
     $remarkBadge
         .text(remark)
         .removeClass('badge-success badge-danger')
         .addClass(remark === 'Passed' ? 'badge-success' : 'badge-danger');
 
-    $('#remarkInput').val(remark);
-    $('#manualScoreInput').val(manualTotal);
-    $('#scoreInput').val(existingScore);
-    $('#ratingInput').val(percentage);
+    $('#wa_remarkInput').val(remark);
+    $('#wa_manualScoreInput').val(manualTotal);
+    $('#wa_scoreInput').val(existingScore);
+    $('#wa_ratingInput').val(percentage);
 });
 
 const WAUpdateExamScoreForEmployee = () => {
-    let formData = $('#formUpdateScoreForIdentificationEssay').serialize();
+    let formData = $('#wa_formUpdateScoreForIdentificationEssay').serialize();
 
     const ajaxGetUpdateExamScoreForEmployee = {
         url: "wa_update_wa_exam_score_for_employee",
@@ -371,7 +371,7 @@ const WAUpdateExamScoreForEmployee = () => {
             if(response['hasError'] == 1){
                 alert('Saving failed!');
             }else{
-                $('#modalEmployeeExamResult').modal('hide');
+                $('#wa_modalEmployeeExamResult').modal('hide');
                 toastr.success('Saved!');
                 examResultTableDetails.draw();
             }
@@ -386,7 +386,7 @@ const WAUpdateExamScoreForEmployee = () => {
 };
 
 const WAUpdateExaminationDate = () => {
-    let form = $('#formChangeExaminationDate')
+    let form = $('#wa_formChangeExaminationDate')
     let formData = new FormData(form[0]);
     const ajaxGetUpdateExaminationDate = {
         url: "wa_update_wa_examination_date",
@@ -406,8 +406,8 @@ const WAUpdateExaminationDate = () => {
             }else{
                 console.log('Done!')
 
-                $('#formChangeExaminationDate')[0].reset();
-                $('#modalChangeExaminationDate').modal('hide');
+                $('#wa_formChangeExaminationDate')[0].reset();
+                $('#wa_modalChangeExaminationDate').modal('hide');
                 toastr.success('Saved!');
                 examResultTableDetails.draw();
             }
@@ -422,7 +422,7 @@ const WAUpdateExaminationDate = () => {
 };
 
 const WAChangeExaminationResultStatus = (examResultDetailsId) => {
-    let formData = $('#formChangeExamResultStatus').serialize();
+    let formData = $('#wa_formChangeExamResultStatus').serialize();
 
     const ajaxChangeExamResultStatus = {
         url: "wa_change_exam_result_status",
@@ -431,8 +431,8 @@ const WAChangeExaminationResultStatus = (examResultDetailsId) => {
         dataType: "json",
 
         beforeSendCallback: function(){
-            $("#iBtnChangeExamResultStatusIcon").addClass('fa fa-spinner fa-pulse');
-            $("#btnChangeExamResultStatus").prop('disabled', 'disabled');
+            $("#wa_iBtnChangeExamResultStatusIcon").addClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeExamResultStatus").prop('disabled', 'disabled');
         },
 
         successCallback: function(response){
@@ -442,30 +442,30 @@ const WAChangeExaminationResultStatus = (examResultDetailsId) => {
             if(response['hasError'] == '1'){
                 toastr.error('Exam result activation failed!');
             }else{
-                if($("#txtChangeExamResultStatus").val() == 0){
+                if($("#wa_txtChangeExamResultStatus").val() == 0){
                     toastr.success('The exam result has been activated successfully.');
-                    $("#txtChangeExamResultStatus").val(1);
+                    $("#wa_txtChangeExamResultStatus").val(1);
                 }
                 else{
                     toastr.success('The exam result has been deleted successfully.');
-                    $("#txtChangeExamResultStatus").val(0);
+                    $("#wa_txtChangeExamResultStatus").val(0);
                 }
-                $("#modalChangeExamResultStatus").modal('hide');
-                $("#formChangeExamResultStatus")[0].reset();
+                $("#wa_modalChangeExamResultStatus").modal('hide');
+                $("#wa_formChangeExamResultStatus")[0].reset();
                 examResultTableDetails.draw();
             }
 
-            $("#iBtnChangeExamResultStatusIcon").removeClass('fa fa-spinner fa-pulse');
-            $("#btnChangeExamResultStatus").removeAttr('disabled');
-            $("#iBtnChangeExamResultStatusIcon").addClass('fa fa-check');
+            $("#wa_iBtnChangeExamResultStatusIcon").removeClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeExamResultStatus").removeAttr('disabled');
+            $("#wa_iBtnChangeExamResultStatusIcon").addClass('fa fa-check');
         },
 
         errorCallback: function(xhr, status, error){
             console.log('Ajax Error:', xhr.responseText);
             toastr.error('An error occured!\n' + 'Data: ' + data + "\n" + "XHR: " + xhr + "\n" + "Status: " + status);
-            $("#iBtnChangeExamResultStatusIcon").removeClass('fa fa-spinner fa-pulse');
-            $("#btnChangeExamResultStatus").removeAttr('disabled');
-            $("#iBtnChangeExamResultStatusIcon").addClass('fa fa-check');
+            $("#wa_iBtnChangeExamResultStatusIcon").removeClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeExamResultStatus").removeAttr('disabled');
+            $("#wa_iBtnChangeExamResultStatusIcon").addClass('fa fa-check');
         }
     };
 

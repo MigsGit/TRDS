@@ -20,10 +20,10 @@ class WAExamTitleController extends Controller
             $result =   '<center>';
 
             if($examTitle->status == 0){
-                $result .= '<button type="button" class="btn btn-dark btn-sm text-center actionCreateUpdateExamTitle mr-3" exam-title-id="' . $examTitle->id . '" data-toggle="modal" data-target="#modalCreateUpdateExamTitle" title="Update Exam Title"><i class="fas fa-edit"></i></button>';
-                $result .= '<button type="button" class="btn btn-danger btn-sm text-center actionChangeExamTitleStatus" exam-title-id="' . $examTitle->id . '" status="1" data-toggle="modal" data-target="#modalChangeExamTitleStatus" title="Activate Exam Title"><i class="fas fa-undo"></i></button>';
+                $result .= '<button type="button" class="btn btn-dark btn-sm text-center wa_actionCreateUpdateExamTitle mr-3" exam-title-id="' . $examTitle->id . '" data-toggle="modal" data-target="#wa_modalCreateUpdateExamTitle" title="Update Exam Title"><i class="fas fa-edit"></i></button>';
+                $result .= '<button type="button" class="btn btn-danger btn-sm text-center wa_actionChangeExamTitleStatus" exam-title-id="' . $examTitle->id . '" status="1" data-toggle="modal" data-target="#wa_modalChangeExamTitleStatus" title="Activate Exam Title"><i class="fas fa-undo"></i></button>';
             }else{
-                $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionChangeExamTitleStatus" exam-title-id="' . $examTitle->id . '" status="0" data-toggle="modal" data-target="#modalChangeExamTitleStatus" title="Activate Exam Title"><i class="fas fa-redo"></i></button>';
+                $result .= '<button type="button" class="btn btn-warning btn-sm text-center wa_actionChangeExamTitleStatus" exam-title-id="' . $examTitle->id . '" status="0" data-toggle="modal" data-target="#wa_modalChangeExamTitleStatus" title="Activate Exam Title"><i class="fas fa-redo"></i></button>';
             }
 
             $result .= '</center>';
@@ -38,7 +38,7 @@ class WAExamTitleController extends Controller
         date_default_timezone_set('Asia/Manila');
 
         $validator = Validator::make($request->all(), [
-            'exam_title' => 'required',
+            'wa_exam_title' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -50,14 +50,14 @@ class WAExamTitleController extends Controller
 
         DB::beginTransaction();
         try{
-            $examTitle = trim($request->exam_title);
+            $examTitle = trim($request->wa_exam_title);
             $exists = 
                 WAExamTitle::where('exam_title', $examTitle)
                     ->where('status', 0)
                     ->where('logdel', 0);
 
-            if($request->exam_title_id){
-                $exists->where('id', '!=', $request->exam_title_id);
+            if($request->wa_exam_title_id){
+                $exists->where('id', '!=', $request->wa_exam_title_id);
             }
 
             if($exists->exists()){
@@ -71,10 +71,10 @@ class WAExamTitleController extends Controller
                 'exam_title' => $examTitle,
             ];
 
-            if($request->exam_title_id){
+            if($request->wa_exam_title_id){
                 $record['updated_at'] = date('Y-m-d H:i:s');
 
-                WAExamTitle::where('id', $request->exam_title_id)
+                WAExamTitle::where('id', $request->wa_exam_title_id)
                     ->where('logdel', 0)
                     ->update($record);
             }else{
@@ -113,7 +113,7 @@ class WAExamTitleController extends Controller
 
         DB::beginTransaction();
         try{
-            WAExamTitle::where('id', $request->exam_title_id)->where('logdel', 0)->update(['status' => $request->status]);
+            WAExamTitle::where('id', $request->wa_exam_title_id)->where('logdel', 0)->update(['status' => $request->wa_status]);
             DB::commit();
             return response()->json(['hasError' => 0]);
         }catch (\Exception $e){
