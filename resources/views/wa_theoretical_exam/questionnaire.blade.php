@@ -212,7 +212,7 @@
                                                 <select class="form-control"
                                                         name="questionnaire_category"
                                                         id="wa_slctQuestionnaireCategory">
-                                                    <option value="0" selected>Re-Certification</option>
+                                                    <option value="2" selected>Re-Certification</option>
                                                 </select>
                                             </div>
                                         </div>

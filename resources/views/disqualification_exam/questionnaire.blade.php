@@ -212,7 +212,7 @@
                                                 <select class="form-control"
                                                         name="questionnaire_category"
                                                         id="disqualificationSlctQuestionnaireCategory">
-                                                    <option value="0" selected>Disqualification</option>
+                                                    <option value="3" selected>Disqualification</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -709,6 +709,8 @@
                                     return "Certification";
                                 case 2:
                                     return "Re-Certification";
+                                case 3:
+                                    return "Disqualification";
                                 default:
                                     return "Unknown";
                             }
