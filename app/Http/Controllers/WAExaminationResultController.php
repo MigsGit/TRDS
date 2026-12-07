@@ -36,14 +36,14 @@ class WAExaminationResultController extends Controller
             //     $result .=  '   <i class="fa fa-cog"></i>';
             //     $result .=  '</button>';
             //     $result .=  '<div class="dropdown-menu dropdown-menu-right">';
-            //     $result .=  '   <button type="button" class="btn text-center dropdown-item actionQuestionnaireDetailsForExamResult" questionnaire-id="' . $exam_result->id . '" questionnaire-revision="' . $exam_result->revision . '" questionnaire-exam_title="' . $exam_result->exam_title . '" data-toggle="modal" data-target="#modalExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
+            //     $result .=  '   <button type="button" class="btn text-center dropdown-item wa_actionQuestionnaireDetailsForExamResult" questionnaire-id="' . $exam_result->id . '" questionnaire-revision="' . $exam_result->revision . '" questionnaire-exam_title="' . $exam_result->exam_title . '" data-toggle="modal" data-target="#wa_modalExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
             //     $result .=  '   <button type="button" class="btn text-center dropdown-item actionChangeQuestionnaireStatusForExamResult" questionnaire-id="' . $exam_result->id . '" status="1" data-toggle="modal" data-target="#modalChangeQuestionnaireStatus" title="Deactivate Questionnaire"><i class="fa fa-ban"></i> Inactive</button>';
             //     $result .=  '</button>';
             // }else{
             //     $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionChangeQuestionnaireStatusForExamResult" questionnaire-id="' . $exam_result->id . '" status="0" data-toggle="modal" data-target="#modalChangeQuestionnaireStatus" title="Activate Questionnaire"><i class="fas fa-redo"></i></button>';
             // }
 
-            $result .= '<button type="button" class="btn btn-dark btn-sm actionQuestionnaireDetailsForExamResult" questionnaire-id="' . $exam_result->id . '" questionnaire-revision="' . $exam_result->revision . '" questionnaire-exam_title="' . $exam_result->exam_title . '" data-toggle="modal" data-target="#modalExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
+            $result .= '<button type="button" class="btn btn-dark btn-sm wa_actionQuestionnaireDetailsForExamResult" questionnaire-id="' . $exam_result->id . '" questionnaire-revision="' . $exam_result->revision . '" questionnaire-exam_title="' . $exam_result->exam_title . '" data-toggle="modal" data-target="#wa_modalExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
             $result .= '</center>';
             return $result;
         })
@@ -82,7 +82,7 @@ class WAExaminationResultController extends Controller
         ->addColumn('action', function($exam_result_detail) use($rapidx_user_id){
             $result =   '<center>';
             if($exam_result_detail->exam_result_status == 0){
-                $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionEmployeeExamResult" exam_result_details-id="' . $exam_result_detail->id . '" data-toggle="modal" data-target="#modalEmployeeExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
+                $result .= '<button type="button" class="btn btn-warning btn-sm text-center wa_actionEmployeeExamResult" exam_result_details-id="' . $exam_result_detail->id . '" data-toggle="modal" data-target="#wa_modalEmployeeExamResult" title="Exam Results"><i class="fa fa-list-ul"></i> Details</button>';
             }else{
                 $result .= '<a  href="wa_view_pdf_examination_result/' . $exam_result_detail->id . '"
                                 class="btn btn-dark btn-sm"
@@ -96,11 +96,11 @@ class WAExaminationResultController extends Controller
                 $result .= '<br>
                     <button
                         type="button"
-                        class="btn btn-info btn-sm text-center mt-2 actionChangeExaminationDate"
+                        class="btn btn-info btn-sm text-center mt-2 wa_actionChangeExaminationDate"
                         examinationResultDetails-id="' . $exam_result_detail->id . '"
                         examinationResultDetails-examination_date="' . $exam_result_detail->date_examination . '"
                         data-toggle="modal"
-                        data-target="#modalChangeExaminationDate"
+                        data-target="#wa_modalChangeExaminationDate"
                         title="Change Examination Date">
                         <i class="fas fa-calendar"></i>
                     </button>';
@@ -108,11 +108,11 @@ class WAExaminationResultController extends Controller
                     $result .= '
                         <button
                             type="button"
-                            class="btn btn-danger btn-sm text-center mt-2 actionChangeExamResultStatus"
+                            class="btn btn-danger btn-sm text-center mt-2 wa_actionChangeExamResultStatus"
                             examinationResultDetails-id="' . $exam_result_detail->id . '"
                             status="1"
                             data-toggle="modal"
-                            data-target="#modalChangeExamResultStatus"
+                            data-target="#wa_modalChangeExamResultStatus"
                             title="Delete record">
                             <i class="fas fa-trash"></i>
                         </button>';
@@ -173,12 +173,12 @@ class WAExaminationResultController extends Controller
     public function wa_updateExamScoreForEmployee(Request $request){
         date_default_timezone_set('Asia/Manila');
         // return $request;
-        // $total_score = floatval($request->score) + floatval($request->manual_score);
-        $exam_result_details = WAExamResultDetails::where('id', $request->exam_result_details_id)
+        // $total_score = floatval($request->wa_score) + floatval($request->wa_manual_score);
+        $exam_result_details = WAExamResultDetails::where('id', $request->wa_exam_result_details_id)
             ->update([
-                'identification_essay_score' => $request->manual_score,
-                'rating' => $request->rating,
-                'remark' => $request->remark,
+                'identification_essay_score' => $request->wa_manual_score,
+                'rating' => $request->wa_rating,
+                'remark' => $request->wa_remark,
                 'exam_result_status' =>'1',
                 'updated_at' => now(),
             ]);
@@ -216,9 +216,9 @@ class WAExaminationResultController extends Controller
 
         DB::beginTransaction();
         try{
-            WAExamResultDetails::where('id', $request->examination_result_detail_id)
+            WAExamResultDetails::where('id', $request->wa_examination_result_detail_id)
                 ->update([
-                    'date_examination' => $request->examination_date,
+                    'date_examination' => $request->wa_examination_date,
                     'updated_at' => now(),
                 ]);
             DB::commit();
@@ -234,9 +234,9 @@ class WAExaminationResultController extends Controller
 
         DB::beginTransaction();
         try{
-            WAExamResultDetails::where('id', $request->exam_result_details_id)
+            WAExamResultDetails::where('id', $request->wa_exam_result_details_id)
                 ->update([
-                    'status' => $request->status,
+                    'status' => $request->wa_status,
                     'updated_at' => now(),
                 ]);
             DB::commit();

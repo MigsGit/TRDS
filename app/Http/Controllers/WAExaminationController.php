@@ -26,8 +26,8 @@ class WAExaminationController extends Controller
         $examCategories = WAQuestionnaires::where('status', 0)
             ->where('logdel', 0);
 
-        if($request->department){
-            $examCategories->where('department', $request->department);
+        if($request->wa_department){
+            $examCategories->where('department', $request->wa_department);
         }else{
             $examCategories->whereRaw('1 = 0');
         }
