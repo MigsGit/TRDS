@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 use App\Model\TrainingRequest;
+use App\Model\SystemOneHrisEmpInfo;
+use App\Model\SystemOneSubconEmpInfo;
 
 use App\Model\WAQuestionnaires;
 use App\Model\WAQuestionnaireDetails;
@@ -66,9 +68,29 @@ class WAExaminationController extends Controller
     public function wa_getExamTrainingRequestEmployeeNo(Request $request){
         date_default_timezone_set('Asia/Manila');
 
-        $get_tr_employee_no = TrainingRequest::with(['training_request_details'])->where('ctrl_number', $request->controlNo)->where('status', '3')->get();
+        // Employees are selected directly (no training request ctrl no. needed)
+        $fix = function ($name) {
+            return str_replace('Ã±', 'ñ', trim((string) $name));
+        };
 
-        return response()->json($get_tr_employee_no);
+        $hris = SystemOneHrisEmpInfo::where('EmpStatus', '!=', 'Resigned')
+            ->get(['EmpNo', 'EmpName', 'DateHired'])
+            ->map(function ($e) use ($fix) {
+                return ['emp_no' => $e->EmpNo, 'name' => $fix($e->EmpName), 'date_hired' => $e->DateHired];
+            });
+
+        $subcon = SystemOneSubconEmpInfo::get(['EmpNo', 'EmpName', 'DateHired'])
+            ->map(function ($e) use ($fix) {
+                return ['emp_no' => $e->EmpNo, 'name' => $fix($e->EmpName), 'date_hired' => $e->DateHired];
+            });
+
+        $employees = $hris->concat($subcon)
+            ->filter(function ($e) { return !empty($e['emp_no']); })
+            ->unique('emp_no')
+            ->sortBy('emp_no')
+            ->values();
+
+        return response()->json($employees);
     }
 
     public function wa_countExamTrainingRequestExaminationTake(Request $request){
@@ -81,7 +103,6 @@ class WAExaminationController extends Controller
         $examResults = WAExamResult::with([
                 'exam_result_details_info' => $detailFilter
             ])
-            ->where('training_request_ctrl_no', $request->controlNo)
             ->where('employee_no', $request->employeeNo)
             ->where('status', 0)
             ->where('logdel', 0)
@@ -142,15 +163,13 @@ class WAExaminationController extends Controller
         $request_employee_examination_result = json_decode($request->employee_examination_result);
         $summary = $request_employee_examination_result->summary;
 
-        $examResult = WAExamResult::where('training_request_ctrl_no', $request_examination_user_info->training_request_ctrl_no)
-            ->where('employee_no', $request_examination_user_info->employee_no)
+        $examResult = WAExamResult::where('employee_no', $request_examination_user_info->employee_no)
             ->where('status', '0')
             ->where('logdel', 0)
             ->first();
 
             $examination_user_info = [
-            'training_request_ctrl_no'  => $request_examination_user_info->training_request_ctrl_no,
-            'employee_no'               => $request_examination_user_info->employee_no,
+                        'employee_no'               => $request_examination_user_info->employee_no,
             'employee_name'             => $request_examination_user_info->employee_name,
             'date_hired'                => $request_examination_user_info->date_hired,
             'created_at'                => date('Y-m-d H:i:s')

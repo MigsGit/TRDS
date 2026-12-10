@@ -13,7 +13,6 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
             console.log('object: ', employeeInfo);
             let examResult = response.exam_result;
 
-            $('#wa_txtExamTrainingRequestCtrlNo').val(employeeInfo.training_request_ctrl_no);
             $('#wa_txtExamTrainingRequestEmployeeNo').val(employeeInfo.employee_no);
             $('#wa_txtExamTrainingRequestName').val(employeeInfo.employee_name);
             $('#wa_txtExamTrainingRequestDateHired').val(employeeInfo.date_hired);

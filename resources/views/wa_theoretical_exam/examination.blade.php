@@ -50,10 +50,10 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         <label class="font-weight-bold">Training Request Ctrl No.: </label>
                                         <select class="form-control select2bs5 wa_get-training_request-ctrl_no" name="wa_exam_training_request_ctrl_no" id="wa_slctExamTrainingRequestCtrlNo" required></select>
-                                    </div>
+                                    </div> --}}
 
                                     <div class="form-group">
                                         <label class="font-weight-bold">Employee No.: </label>
@@ -261,38 +261,34 @@
             $('#wa_getQuestionnaireId').val(linkIdRevision[0]);
             $('.select2bs5').select2({ theme: 'bootstrap-5' });
 
-            WAGetExamTrainingRequestControlNo($('.wa_get-training_request-ctrl_no'));
-
-            $('#wa_slctExamTrainingRequestCtrlNo').change(function (e) {
-                e.preventDefault();
-                const selectedControlNo = $(this).val();
-
-                $('#wa_slctExamTrainingRequestEmployeeNo').prop('disabled', false);
-                WAGetExamTrainingRequestEmployeeNo($('.wa_get-training_request-employee_no'), selectedControlNo);
-            });
+            WAGetExamTrainingRequestEmployeeNo($('.wa_get-training_request-employee_no'));
 
             $('#wa_slctExamTrainingRequestEmployeeNo').change(function (e) {
                 e.preventDefault();
-                let getexamTitleId = $('#wa_examTitleId').attr('value');
-                let getData = $(this).val()
-                let getControlNo = $('#wa_slctExamTrainingRequestCtrlNo').val()
+                const getexamTitleId = $('#wa_examTitleId').attr('value');
+                const getData = $(this).val();
+                const selected = $(this).find('option:selected');
 
-                WAGetExamTrainingRequestEmployeeInfo(getData, getControlNo);
-                WACountExamTrainingRequestExaminationTake(getData, getControlNo, getexamTitleId);
+                $('#wa_txtExamTrainingRequestName').val(selected.attr('data-name'));
+                // input type="date" only accepts YYYY-MM-DD
+                $('#wa_txtExamTrainingRequestDateHired').val(String(selected.attr('data-date-hired') || '').substring(0, 10));
+                WACountExamTrainingRequestExaminationTake(getData, getexamTitleId);
             });
 
             $('#wa_btnNext').click(function (e) {
                 e.preventDefault();
-                console.log('Ctrl. No.: ', $('#wa_slctExamTrainingRequestCtrlNo').val());
+                // console.log('Ctrl. No.: ', $('#wa_slctExamTrainingRequestCtrlNo').val());
                 console.log('Employee No.: ', $('#wa_slctExamTrainingRequestEmployeeNo').val());
                 console.log('Name: ', $('#wa_txtExamTrainingRequestName').val());
                 console.log('Date Hired: ', $('#wa_txtExamTrainingRequestDateHired').val());
                 console.log('Date Examination: ', $('#wa_examTrainingRequestDateExamination').val());
                 console.log('Examination Taken: ', $('#wa_txtExamTrainingRequestExaminationTake').val());
 
-                if($('#wa_slctExamTrainingRequestCtrlNo').val() == null){
-                    alert('Please select a Control No.');
-                }else if($('#wa_slctExamTrainingRequestEmployeeNo').val() == null){
+                // if($('#wa_slctExamTrainingRequestCtrlNo').val() == null){
+                //     alert('Please select a Control No.');
+                // }else 
+                
+                if($('#wa_slctExamTrainingRequestEmployeeNo').val() == null){
                     alert('Please select an Employee No.');
                 }else if($('#wa_txtExamTrainingRequestName').val() == ''){
                     alert('Please enter a Name.');
@@ -302,7 +298,7 @@
                     alert('Please enter a Date Examination.');
                 }else{
                     let $examinationEmployeeInfo = {
-                        training_request_ctrl_no: $('#wa_slctExamTrainingRequestCtrlNo').val(),
+                        // training_request_ctrl_no: $('#wa_slctExamTrainingRequestCtrlNo').val(),
                         employee_no: $('#wa_slctExamTrainingRequestEmployeeNo').val(),
                         employee_name: $('#wa_txtExamTrainingRequestName').val(),
                         date_hired: $('#wa_txtExamTrainingRequestDateHired').val(),
