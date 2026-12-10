@@ -1,54 +1,4 @@
-const WAGetExamTrainingRequestControlNo = (element) => {
-    try{
-        const folderPath = window.location.pathname.split('/').filter(Boolean);
-        const systemName = folderPath.length > 1 ? folderPath[0] : '';
-
-        const baseUrl = systemName
-            ? `${window.location.origin}/${systemName}`
-            : window.location.origin;
-
-        const link = `${baseUrl}/wa_get_exam_training_request_control_no`;
-
-        const ajaxGetExamTrainingRequestControlNo = {
-            url: link,
-            method: 'GET',
-            dataType: 'json',
-
-            successCallback: function (response) {
-                const data = Array.isArray(response) ? response : [];
-                let html = '';
-
-                if(data.length){
-                    html += '<option value="" disabled selected>Select Control No</option>';
-                    html += data.map(item => {
-                        const controlNo = item?.ctrl_number ?? 'No Control No';
-                        return `<option value="${controlNo}">${controlNo}</option>`;
-                    }).join('');
-                }else{
-                    html = '<option value="" disabled selected>Not found</option>';
-                }
-
-                element.html(html);
-            },
-
-            errorCallback: function (xhr, status, error) {
-                console.error('STATUS:', status);
-                console.error('ERROR:', error);
-                console.error('RESPONSE:', xhr.responseText);
-
-                element.html('<option value="" disabled selected>Error loading data</option>');
-            }
-        };
-
-        ajaxRequest(ajaxGetExamTrainingRequestControlNo);
-
-    }catch(err){
-        console.error('Unexpected error:', err);
-        element.html('<option value="" disabled selected>Error loading data</option>');
-    }
-};
-
-const WAGetExamTrainingRequestEmployeeNo = (element, selectedControlNo) => {
+const WAGetExamTrainingRequestEmployeeNo = (element) => {
     try{
         const folderPath = window.location.pathname.split('/').filter(Boolean);
         const systemName = folderPath.length > 1 ? folderPath[0] : '';
@@ -60,23 +10,22 @@ const WAGetExamTrainingRequestEmployeeNo = (element, selectedControlNo) => {
 
         const ajaxGetExamTrainingRequestEmployeeNo = {
             url: link,
-            data: { controlNo: selectedControlNo },
             method: 'GET',
             dataType: 'json',
 
             successCallback: function (response) {
-                const examTrainingRequestEmployeeNo = response[0]?.training_request_details || [];
+                const employees = Array.isArray(response) ? response : [];
                 let result = '';
 
-                if(examTrainingRequestEmployeeNo.length > 0){
+                if(employees.length > 0){
                     result += '<option value="" disabled selected>Select Employee No</option>';
 
-                    examTrainingRequestEmployeeNo.forEach(item => {
+                    employees.forEach(item => {
                         const employeeNo = item?.emp_no ?? 'No Employee No';
                         const employeeName = item?.name ?? 'No Employee Name';
                         const dateHired = item?.date_hired ?? 'No Date Hired';
 
-                        result += `<option value="${employeeNo}" data-name="${employeeName}" data-date-hired="${dateHired}">${employeeNo}</option>`;
+                        result += `<option value="${employeeNo}" data-name="${employeeName}" data-date-hired="${dateHired}">${employeeNo} - ${employeeName}</option>`;
                     });
 
                     element.html(result);
@@ -100,55 +49,7 @@ const WAGetExamTrainingRequestEmployeeNo = (element, selectedControlNo) => {
     }
 };
 
-const WAGetExamTrainingRequestEmployeeInfo = (employeeNo, controlNo) => {
-    const folderPath = window.location.pathname.split('/').filter(Boolean);
-        const systemName = folderPath.length > 1 ? folderPath[0] : '';
-        const baseUrl = systemName
-            ? `${window.location.origin}/${systemName}`
-            : window.location.origin;
-
-    const link = `${baseUrl}/wa_get_exam_training_request_employee_no`;
-
-    const ajaxGetExamTrainingRequestEmployeeInfo = {
-        url: link,
-        method: "GET",
-        data: {
-            employeeNo: employeeNo,
-            controlNo: controlNo
-        },
-        dataType: "json",
-
-        beforeSendCallback: function(){
-            console.log('Request sending...');
-        },
-
-        successCallback: function(response){
-            if(response.length > 0){
-                if(response[0].training_request_details.length > 0){
-                    for(let index = 0; index < response[0].training_request_details.length; index++){
-                        if(response[0].training_request_details[index].emp_no === employeeNo){
-                            const employeeInfo = response[0].training_request_details[index];
-                            $('#wa_txtExamTrainingRequestName').val(employeeInfo.name)
-                            $('#wa_txtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
-                        }
-                    }
-                }else{
-                    console.log('No data found for employeeNo:', employeeNo, 'and controlNo:', controlNo);
-                }
-            }else{
-                console.log('No data found for employeeNo:', employeeNo, 'and controlNo:', controlNo);
-            }
-        },
-
-        errorCallback: function(xhr, status, error){
-            console.log('Ajax Error:', xhr.responseText);
-        }
-    };
-
-    ajaxRequest(ajaxGetExamTrainingRequestEmployeeInfo);
-};
-
-const WACountExamTrainingRequestExaminationTake = (employeeNo, controlNo, getexamTitleId) => {
+const WACountExamTrainingRequestExaminationTake = (employeeNo, getexamTitleId) => {
     const folderPath = window.location.pathname.split('/').filter(Boolean);
         const systemName = folderPath.length > 1 ? folderPath[0] : '';
         const baseUrl = systemName
@@ -162,7 +63,6 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, controlNo, getexa
         method: "GET",
         data: {
             employeeNo: employeeNo,
-            controlNo: controlNo,
             examTitleId: getexamTitleId
         },
         dataType: "json",
@@ -183,7 +83,7 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, controlNo, getexa
                     icon: 'warning'
                 };
             }else{
-                let checkForExam = examResult.examResults[0].exam_result_details_info;
+                let checkForExam = examResult.examResults?.[0]?.exam_result_details_info || [];
                 console.log('checkForExam:', checkForExam);
 
                 for (const exam of checkForExam) {

@@ -159,10 +159,10 @@
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-md-6">
-                                                <div class="form-group">
+                                                {{-- <div class="form-group">
                                                     <label class="font-weight-bold">Training Request Ctrl No.: </label>
                                                     <input type="text" class="form-control" name="wa_exam_training_request_ctrl_no" id="wa_txtExamTrainingRequestCtrlNo" required>
-                                                </div>
+                                                </div> --}}
 
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Employee No.: </label>
