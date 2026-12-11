@@ -213,6 +213,7 @@
                                                         name="questionnaire_category"
                                                         id="slctQuestionnaireCategory">
                                                     <option value="0" selected>Newly Hired</option>
+                                                    {{-- <option value="0" selected>Certification</option> --}}
                                                 </select>
                                             </div>
                                         </div>

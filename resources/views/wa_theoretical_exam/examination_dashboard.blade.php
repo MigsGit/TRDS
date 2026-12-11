@@ -10,7 +10,7 @@
         padding: 20px 0;
     }
 
-    .exam-wrapper {
+    .wa_exam-wrapper {
         width: 100%;
         padding: 0 20px;
         margin: auto;
@@ -18,7 +18,7 @@
         overflow-y: auto;
     }
 
-    .exam-card {
+    .wa_exam-card {
         background: #fff;
         border-radius: 12px;
         padding: 20px 25px;
@@ -29,13 +29,13 @@
         height: 100%;
     }
 
-    .exam-card:hover {
+    .wa_exam-card:hover {
         transform: translateY(-6px) scale(1.01);
         box-shadow: 0 12px 25px rgba(0,0,0,0.15);
         border: 1px solid #3f2f5c;
     }
 
-    .exam-title {
+    .wa_exam-title {
         text-align: center;
         font-size: 1.3rem;
         font-weight: 600;
@@ -43,14 +43,14 @@
         margin-bottom: 5px;
     }
 
-    .exam-subtitle {
+    .wa_exam-subtitle {
         text-align: center;
         font-size: 1rem;
         color: #5f6368;
         margin-bottom: 15px;
     }
 
-    .exam-purpose {
+    .wa_exam-purpose {
         text-align: center;
         font-size: 0.95rem;
         color: #444;
@@ -58,19 +58,19 @@
         line-height: 1.5;
     }
 
-    .exam-meta {
+    .wa_exam-meta {
         font-size: 0.85rem;
         color: #777;
         margin-bottom: 15px;
     }
 
-    .exam-footer {
+    .wa_exam-footer {
         margin-top: auto;
         display: flex;
         justify-content: flex-end;
     }
 
-    .btn-start {
+    .wa_btn-start {
         background-color: #080808;
         color: #fff;
         border-radius: 6px;
@@ -81,17 +81,17 @@
         text-decoration: none;
     }
 
-    .btn-start:hover {
+    .wa_btn-start:hover {
         background-color: #564c69;
         transform: scale(1.05);
         box-shadow: 0 4px 10px rgba(90,50,163,0.3);
         color: #fff;
     }
 
-    .exam-wrapper::-webkit-scrollbar {
+    .wa_exam-wrapper::-webkit-scrollbar {
         width: 6px;
     }
-    .exam-wrapper::-webkit-scrollbar-thumb {
+    .wa_exam-wrapper::-webkit-scrollbar-thumb {
         background-color: rgba(0,0,0,0.2);
         border-radius: 3px;
     }
@@ -102,7 +102,7 @@
         <div class="container-fluid px-2">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Theoretical Examination</h1>
+                    <h1>Work Assignment Theoretical Examination</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -116,28 +116,28 @@
 
     {{-- <section class="content">
         <div class="container-fluid px-2">
-            <div class="exam-wrapper">
+            <div class="wa_exam-wrapper">
                 <div class="row">
                     @forelse($examCategories as $category)
                         <div class="col-lg-3 col-md-4 col-sm-6 mt-4">
-                            <div class="exam-card">
+                            <div class="wa_exam-card">
                                 <div>
-                                    <div class="exam-title">{{ $category->exam_title }}</div>
-                                    <div class="exam-subtitle">For {{ $category->position }}</div>
+                                    <div class="wa_exam-title">{{ $category->exam_title }}</div>
+                                    <div class="wa_exam-subtitle">For {{ $category->position }}</div>
 
-                                    <div class="exam-purpose">
+                                    <div class="wa_exam-purpose">
                                         {{ $category->purpose }}
                                     </div>
 
-                                    <div class="exam-meta">
+                                    <div class="wa_exam-meta">
                                         <div><strong>Department:</strong> {{ $category->department }}</div>
                                         <div><strong>Product Line:</strong> {{ $category->product_line }}</div>
                                     </div>
                                 </div>
 
-                                <div class="exam-footer">
+                                <div class="wa_exam-footer">
                                     <a href="{{ route('startExam', ['id' => $category->id, 'revision' => $category->revision]) }}"
-                                        class="btn-start">
+                                        class="wa_btn-start">
                                         Start Exam
                                     </a>
                                 </div>
@@ -156,13 +156,13 @@
     <div class="container-fluid px-2">
 
         <!-- SELECT DROPDOWN -->
-        <form method="GET" action="{{ route('examDashboard') }}">
+        <form method="GET" action="{{ route('wa_examDashboard') }}">
             <div class="mb-3">
-                <select name="department" class="form-control" onchange="this.form.submit()">
+                <select name="wa_department" id="wa_department" class="form-control" onchange="this.form.submit()">
                     <option value="">-- Select Department --</option>
                     @foreach($allCategories->unique('department') as $category)
                         <option value="{{ $category->department }}"
-                            {{ request('department') == $category->department ? 'selected' : '' }}>
+                            {{ request('wa_department') == $category->department ? 'selected' : '' }}>
                             {{ $category->department }}
                         </option>
                     @endforeach
@@ -171,28 +171,28 @@
         </form>
 
         <!-- EXAM CARDS -->
-        <div class="exam-wrapper">
+        <div class="wa_exam-wrapper">
             <div class="row">
                 @forelse($examCategories as $category)
                     <div class="col-lg-3 col-md-4 col-sm-6 mt-4">
-                        <div class="exam-card">
+                        <div class="wa_exam-card">
                             <div>
-                                <div class="exam-title">{{ $category->exam_title }}</div>
-                                <div class="exam-subtitle">For {{ $category->position }}</div>
+                                <div class="wa_exam-title">{{ $category->exam_title }}</div>
+                                <div class="wa_exam-subtitle">For {{ $category->position }}</div>
 
-                                <div class="exam-purpose">
+                                <div class="wa_exam-purpose">
                                     {{ $category->purpose }}
                                 </div>
 
-                                <div class="exam-meta">
+                                <div class="wa_exam-meta">
                                     <div><strong>Department:</strong> {{ $category->department }}</div>
                                     <div><strong>Product Line:</strong> {{ $category->product_line }}</div>
                                 </div>
                             </div>
 
-                            <div class="exam-footer">
-                                <a href="{{ route('startExam', ['id' => $category->id, 'revision' => $category->revision]) }}"
-                                    class="btn-start">
+                            <div class="wa_exam-footer">
+                                <a href="{{ route('wa_startExam', ['id' => $category->id, 'revision' => $category->revision]) }}"
+                                    class="wa_btn-start">
                                     Start Exam
                                 </a>
                             </div>

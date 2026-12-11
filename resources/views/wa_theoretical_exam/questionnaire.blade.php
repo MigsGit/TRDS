@@ -12,13 +12,13 @@
         table.table tbody td{
             vertical-align: middle;
         }
-        #tableQuestionnaire thead th {
+        #wa_tableQuestionnaire thead th {
             position: sticky;
             top: 0;
             background: #f8f9fa; /* Light header color */
             z-index: 5;
         }
-        .removeQuestion {
+        .wa_removeQuestion {
             position: absolute;
             top: 2px;
             left: 2px;
@@ -28,14 +28,14 @@
         th.position-relative {
             position: relative;
         }
-        .removeOption {
+        .wa_removeOption {
             position: absolute;
             top: 2px;
             right: 2px;
             padding: 0 4px;
             font-size: 0.75rem;
         }
-        #tableQuestionnaireDetails tbody tr.dt-rowReorder-moving {
+        #wa_tableQuestionnaireDetails tbody tr.dt-rowReorder-moving {
             background-color: #d8a8a8 !important;
             box-shadow:
                 0 12px 55px rgba(185, 179, 179, 0.18),
@@ -51,7 +51,7 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>Theoretical Exam</h1>
+                        <h1>Work Assignment Theoretical Exam</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
@@ -79,12 +79,12 @@
                             <div class="card-body">
 
                                 <!-- Tabs -->
-                                <ul class="nav nav-tabs" id="questionnaireTabs" role="tablist">
+                                <ul class="nav nav-tabs" id="wa_questionnaireTabs" role="tablist">
                                     <li class="nav-item">
                                         <a class="nav-link active"
-                                        id="questionnaire-tab"
+                                        id="wa_questionnaire-tab"
                                         data-toggle="tab"
-                                        href="#questionnaire"
+                                        href="#wa_questionnaire"
                                         role="tab">
                                             Questionnaire
                                         </a>
@@ -92,9 +92,9 @@
 
                                     <li class="nav-item">
                                         <a class="nav-link"
-                                        id="title-tab"
+                                        id="wa_title-tab"
                                         data-toggle="tab"
-                                        href="#title"
+                                        href="#wa_title"
                                         role="tab">
                                             Exam Title
                                         </a>
@@ -104,22 +104,22 @@
                                 <div class="tab-content pt-3">
                                     <!-- Questionnaire Tab -->
                                     <div class="tab-pane fade show active"
-                                        id="questionnaire"
+                                        id="wa_questionnaire"
                                         role="tabpanel">
 
                                         <div class="d-flex justify-content-end mb-3">
                                             <button type="button"
                                                     class="btn btn-dark"
-                                                    id="buttonCreateQuestionnaire"
+                                                    id="wa_buttonCreateQuestionnaire"
                                                     data-toggle="modal"
-                                                    data-target="#modalCreateUpdateQuestionnaire">
+                                                    data-target="#wa_modalCreateUpdateQuestionnaire">
                                                 <i class="fa fa-plus fa-md"></i>
                                                 Create New Record
                                             </button>
                                         </div>
 
                                         <div class="table-responsive" style="max-height:80vh; overflow-y:auto;">
-                                            <table id="tableQuestionnaire" class="table table-bordered table-hover w-100">
+                                            <table id="wa_tableQuestionnaire" class="table table-bordered table-hover w-100">
                                                 <thead>
                                                     <tr>
                                                         <th>Action</th>
@@ -140,20 +140,20 @@
                                     </div>
 
                                     <!-- Title Tab -->
-                                    <div class="tab-pane fade" id="title" role="tabpanel">
+                                    <div class="tab-pane fade" id="wa_title" role="tabpanel">
                                         <div class="d-flex justify-content-end mb-3">
                                             <button type="button"
                                                     class="btn btn-dark"
-                                                    id="buttonCreateDescription"
+                                                    id="wa_buttonCreateDescription"
                                                     data-toggle="modal"
-                                                    data-target="#modalCreateUpdateExamTitle">
+                                                    data-target="#wa_modalCreateUpdateExamTitle">
                                                 <i class="fa fa-plus fa-md"></i>
                                                 Create New Record
                                             </button>
                                         </div>
 
                                         <div class="table-responsive" style="max-height:80vh; overflow-y:auto;">
-                                            <table id="tableExamTitle" class="table table-bordered table-hover w-100">
+                                            <table id="wa_tableExamTitle" class="table table-bordered table-hover w-100">
                                                 <thead>
                                                     <tr>
                                                         <th>Action</th>
@@ -177,7 +177,7 @@
     </div>
 
     <!-- Create / Update Questionnaire Modal Start -->
-    <div class="modal fade" id="modalCreateUpdateQuestionnaire" tabindex="-1" role="dialog">
+    <div class="modal fade" id="wa_modalCreateUpdateQuestionnaire" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
             <div class="modal-content shadow">
                 <div class="modal-header bg-dark text-white">
@@ -189,10 +189,10 @@
                     </button>
                 </div>
 
-                <form method="post" id="formCreateUpdateQuestionnaire">
+                <form method="post" id="wa_formCreateUpdateQuestionnaire">
                     @csrf
                     <div class="modal-body">
-                        <input type="hidden" class="reset" name="questionnaire_id" id="txtCreateUpdateQuestionnaireId">
+                        <input type="hidden" class="wa_reset" name="wa_questionnaire_id" id="wa_txtCreateUpdateQuestionnaireId">
                         <div class="container-fluid">
                             <!-- Questionnaire Details -->
                             <div class="card card-outline card-primary">
@@ -210,9 +210,9 @@
                                             <div class="form-group">
                                                 <label class="font-weight-bold">Category</label>
                                                 <select class="form-control"
-                                                        name="questionnaire_category"
-                                                        id="slctQuestionnaireCategory">
-                                                    <option value="0" selected>Newly Hired</option>
+                                                        name="wa_questionnaire_category"
+                                                        id="wa_slctQuestionnaireCategory">
+                                                    <option value="2" selected>Re-Certification</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -222,7 +222,7 @@
                                                 <label class="font-weight-bold">Passing Score</label>
                                                 <input type="number"
                                                     class="form-control"
-                                                    id="nmbrQuestionnairePassingScore" name="questionnaire_passing_score">
+                                                    id="wa_nmbrQuestionnairePassingScore" name="wa_questionnaire_passing_score">
                                             </div>
                                         </div>
                                     </div>
@@ -231,24 +231,24 @@
                                         <div class="col-md-4">
                                             <div class="form-group mb-0">
                                                 <label class="font-weight-bold">Position</label>
-                                                <select class="form-control select2bs5 get-systemone-hris-position"
-                                                        id="slctQuestionnairePosition" name="questionnaire_position"></select>
+                                                <select class="form-control select2bs5 wa_get-systemone-hris-position"
+                                                        id="wa_slctQuestionnairePosition" name="wa_questionnaire_position"></select>
                                             </div>
                                         </div>
 
                                         <div class="col-md-4">
                                             <div class="form-group mb-0">
                                                 <label class="font-weight-bold">Department</label>
-                                                <select class="form-control select2bs5 get-systemone-hris-department"
-                                                        id="slctQuestionnaireDepartment" name="questionnaire_department"></select>
+                                                <select class="form-control select2bs5 wa_get-systemone-hris-department"
+                                                        id="wa_slctQuestionnaireDepartment" name="wa_questionnaire_department"></select>
                                             </div>
                                         </div>
 
                                         <div class="col-md-4">
                                             <div class="form-group mb-0">
                                                 <label class="font-weight-bold">Product Line</label>
-                                                <select class="form-control select2bs5 get-systemone-hris-section"
-                                                        id="slctQuestionnaireProductLine" name="questionnaire_product_line"></select>
+                                                <select class="form-control select2bs5 wa_get-systemone-hris-section"
+                                                        id="wa_slctQuestionnaireProductLine" name="wa_questionnaire_product_line"></select>
                                             </div>
                                         </div>
                                     </div>
@@ -271,9 +271,9 @@
                                     <!-- Exam Title -->
                                     <div class="form-group">
                                         <label class="font-weight-bold">Exam Title</label>
-                                        <select class="form-control get-exam-title select2bs5"
-                                                id="slctQuestionnaireExamTitle"
-                                                name="questionnaire_title">
+                                        <select class="form-control wa_get-exam-title select2bs5"
+                                                id="wa_slctQuestionnaireExamTitle"
+                                                name="wa_questionnaire_title">
                                         </select>
                                     </div>
 
@@ -281,14 +281,14 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="font-weight-bold">Description</label>
-                                                <textarea class="form-control" rows="2" id="txtQuestionnaireDescription" name="questionnaire_description"></textarea>
+                                                <textarea class="form-control" rows="2" id="wa_txtQuestionnaireDescription" name="wa_questionnaire_description"></textarea>
                                             </div>
                                         </div>
 
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="font-weight-bold">Purpose</label>
-                                                <textarea class="form-control" rows="2" id="txtQuestionnairePurpose" name="questionnaire_purpose"></textarea>
+                                                <textarea class="form-control" rows="2" id="wa_txtQuestionnairePurpose" name="wa_questionnaire_purpose"></textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -296,7 +296,7 @@
                                     <!-- Instruction -->
                                     <div class="form-group mb-0">
                                         <label class="font-weight-bold">Instruction</label>
-                                        <textarea class="form-control" rows="2" id="txtQuestionnaireInstruction" name="questionnaire_instruction"></textarea>
+                                        <textarea class="form-control" rows="2" id="wa_txtQuestionnaireInstruction" name="wa_questionnaire_instruction"></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -308,8 +308,8 @@
                         <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
                             Close
                         </button>
-                        <button type="submit" id="btnQuestionnaire" class="btn btn-dark px-4">
-                            <i id="iBtnQuestionnaireIcon" class="fa fa-check mr-1"></i>
+                        <button type="submit" id="wa_btnQuestionnaire" class="btn btn-dark px-4">
+                            <i id="wa_iBtnQuestionnaireIcon" class="fa fa-check mr-1"></i>
                             Save Questionnaire
                         </button>
                     </div>
@@ -319,25 +319,25 @@
     </div><!-- Create / Update Questionnaire Modal End -->
 
     <!-- Change Questionnaire Status Modal End -->
-    <div class="modal fade" id="modalChangeQuestionnaireStatus">
+    <div class="modal fade" id="wa_modalChangeQuestionnaireStatus">
         <div class="modal-dialog">
             <div class="modal-content modal-sm">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="h4ChangeQuestionnaireStatusTitle"></h4>
+                    <h4 class="modal-title" id="wa_h4ChangeQuestionnaireStatusTitle"></h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <form method="post" id="formChangeQuestionnaireStatus">
+                <form method="post" id="wa_formChangeQuestionnaireStatus">
                     @csrf
                     <div class="modal-body">
-                    <label id="lblChangeQuestionnaireStatusLabel"></label>
-                    <input type="hidden" name="questionnaire_id" id="txtChangeQuestionnaireStatusId" placeholder="Questionnaire Id" value="">
-                    <input type="hidden" name="status" id="txtChangeQuestionnaireStatus" placeholder="Status" value="">
+                    <label id="wa_lblChangeQuestionnaireStatusLabel"></label>
+                    <input type="hidden" name="wa_questionnaire_id" id="wa_txtChangeQuestionnaireStatusId" placeholder="Questionnaire Id" value="">
+                    <input type="hidden" name="wa_status" id="wa_txtChangeQuestionnaireStatus" placeholder="Status" value="">
                     </div>
                     <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-                    <button type="submit" id="btnChangeQuestionnaireStatus" class="btn btn-dark"><i id="iBtnChangeQuestionnaireStatusIcon" class="fa fa-check"></i> Yes</button>
+                    <button type="submit" id="wa_btnChangeQuestionnaireStatus" class="btn btn-dark"><i id="wa_iBtnChangeQuestionnaireStatusIcon" class="fa fa-check"></i> Yes</button>
                     </div>
                 </form>
             </div>
@@ -345,7 +345,7 @@
     </div><!-- Change Questionnaire Status Modal End -->
 
     <!-- Questionnaire Details Modal Start -->
-    <div class="modal fade" id="modalQuestionnaireDetails" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
+    <div class="modal fade" id="wa_modalQuestionnaireDetails" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
         <div class="modal-dialog modal-xl-custom modal-dialog-centered" role="document">
             <div class="modal-content shadow">
                 <div class="modal-header bg-dark text-white">
@@ -357,20 +357,20 @@
                     </button>
                 </div>
                 <div class="card-body">
-                    <input type="hidden" name="questionnaire_details_fkid" id="txtCreateUpdateQuestionnaireDetailsFkid" value="">
-                    <input type="hidden" name="questionnaire_details_revision" id="txtCreateUpdateQuestionnaireDetailsRevision" value="">
+                    <input type="hidden" name="wa_questionnaire_details_fkid" id="wa_txtCreateUpdateQuestionnaireDetailsFkid" value="">
+                    <input type="hidden" name="wa_questionnaire_details_revision" id="wa_txtCreateUpdateQuestionnaireDetailsRevision" value="">
 
-                    <h3><strong><center class="questionnaireTitle"></center></strong></h3>
-                    <h3><strong><center class="questionnaireDescription"></center></strong></h3>
-                    <h3><strong><center class="questionnaireScoreDisplay"></center></strong></h3>
+                    <h3><strong><center class="wa_questionnaireTitle"></center></strong></h3>
+                    <h3><strong><center class="wa_questionnaireDescription"></center></strong></h3>
+                    <h3><strong><center class="wa_questionnaireScoreDisplay"></center></strong></h3>
                     <div class="d-flex justify-content-end mb-3">
-                        <button type="button" class="btn btn-dark" id="buttonCreateQuestionnaireDetails" data-toggle="modal" data-target="#modalCreateUpdateQuestionnaireDetails">
+                        <button type="button" class="btn btn-dark" id="wa_buttonCreateQuestionnaireDetails" data-toggle="modal" data-target="#wa_modalCreateUpdateQuestionnaireDetails">
                             <i class="fa fa-plus fa-md"></i> Create New Record
                         </button>
                     </div>
                     <div class="table-responsive">
                         <meta name="csrf-token" content="{{ csrf_token() }}">
-                        <table id="tableQuestionnaireDetails" class="table table-bordered table-hover w-100">
+                        <table id="wa_tableQuestionnaireDetails" class="table table-bordered table-hover w-100">
                             <thead>
                                 <tr>
                                     <th>Action</th>
@@ -394,12 +394,12 @@
     </div><!-- Questionnaire Details Modal End -->
 
     <!-- Create / Update Questionnaire Details Modal Start -->
-    <div class="modal fade" id="modalCreateUpdateQuestionnaireDetails" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
+    <div class="modal fade" id="wa_modalCreateUpdateQuestionnaireDetails" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static">
         <div class="modal-dialog modal-xl-custom modal-dialog-centered" role="document">
             <div class="modal-content shadow">
                 <div class="modal-header bg-dark text-white">
                     <h5 class="modal-title">
-                        <strong><center class="questionnaireTitle"></center></strong>
+                        <strong><center class="wa_questionnaireTitle"></center></strong>
                     </h5>
 
                     <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
@@ -407,12 +407,12 @@
                     </button>
                 </div>
 
-                <form method="post" id="formCreateUpdateQuestionnaireDetails" enctype="multipart/form-data">
+                <form method="post" id="wa_formCreateUpdateQuestionnaireDetails" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body">
-                        <input type="hidden" class="reset" name="questionnaire_details_pkid" id="txtCreateUpdateQuestionnaireDetailsPkid" value="">
-                        <input type="hidden" class="reset" name="questionnaire_details_fkid" id="txtCreateUpdateQuestionnaireDetailsGetFkid" value="">
-                        <input type="hidden" class="reset" name="questionnaire_details_revision" id="txtCreateUpdateQuestionnaireDetailsGetRevision" value="">
+                        <input type="hidden" class="wa_reset" name="wa_questionnaire_details_pkid" id="wa_txtCreateUpdateQuestionnaireDetailsPkid" value="">
+                        <input type="hidden" class="wa_reset" name="wa_questionnaire_details_fkid" id="wa_txtCreateUpdateQuestionnaireDetailsGetFkid" value="">
+                        <input type="hidden" class="wa_reset" name="wa_questionnaire_details_revision" id="wa_txtCreateUpdateQuestionnaireDetailsGetRevision" value="">
                         <div class="container-fluid">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
@@ -420,7 +420,7 @@
                                         <div class="input-group-prepend w-50">
                                             <span class="input-group-text w-100"><strong>Category: &nbsp; </strong></span>
                                         </div>
-                                        <select class="form-control reset-value" name="questionnaire_category_type" id="slctQuestionnaireCategoryType" required>
+                                        <select class="form-control wa_reset-value" name="wa_questionnaire_category_type" id="wa_slctQuestionnaireCategoryType" required>
                                             <option value="" selected disabled>-- Select Category --</option>
                                             <option value="0">Single / Multiple Answer</option>
                                             <option value="1">Identification / Essay</option>
@@ -434,47 +434,47 @@
                                         <div class="input-group-prepend w-50">
                                             <span class="input-group-text w-100"><strong>Point(s): &nbsp; </strong></span>
                                         </div>
-                                        <input type="number" class="form-control reset-value" name="questionnaire_points" id="nmbrQuestionnairePoints" required>
+                                        <input type="number" class="form-control wa_reset-value" name="wa_questionnaire_points" id="wa_nmbrQuestionnairePoints" required>
                                     </div>
                                 </div>
 
                                 <div class="col-md-12 mb-3">
-                                    <div class="input-group" id="fileAttachment" name="div_file_attachment">
+                                    <div class="input-group" id="wa_fileAttachment" name="wa_div_file_attachment">
                                         <div class="input-group-prepend w-25">
                                             <span class="input-group-text w-100"><strong>Upload Image: &nbsp; </strong></span>
                                         </div>
-                                        <button type="button" class="btn btn-sm btn-dark btnViewAttachment">
+                                        <button type="button" class="btn btn-sm btn-dark wa_btnViewAttachment">
                                             <i class="fa fa-eye"></i> View
                                         </button>
-                                        <input type="file" class="form-control reset-value" id="fileUploadImage" name="upload_image" accept="image/jpeg, image/png">
+                                        <input type="file" class="form-control wa_reset-value" id="wa_fileUploadImage" name="wa_upload_image" accept="image/jpeg, image/png">
                                     </div>
 
-                                    <div class="input-group d-none" id="txtAttachment" name="div_txt_attachment">
-                                        <button type="button" class="btn btn-dark" id="btnReUploadFile">
+                                    <div class="input-group d-none" id="wa_txtAttachment" name="wa_div_txt_attachment">
+                                        <button type="button" class="btn btn-dark" id="wa_btnReUploadFile">
                                             <i class="fa fa-file"></i> Click here to re-upload the file
                                         </button>
-                                        <button type="button" class="btn btn-secondary btnViewAttachment" id="getAttachment" value="0">
+                                        <button type="button" class="btn btn-secondary wa_btnViewAttachment" id="wa_getAttachment" value="0">
                                             <i class="fa fa-eye"></i> View
                                         </button>
-                                        <input type="text" class="form-control" id="txteUploadImage" name="upload_image" readonly disabled>
+                                        <input type="text" class="form-control" id="wa_txteUploadImage" name="wa_upload_image" readonly disabled>
                                     </div>
                                 </div>
 
                                 <!-- Single / Multiple Answer -->
                                 <div class="col-md-12">
-                                    <div class="input-group mb-1" id="singleMultipleAnswer">
+                                    <div class="input-group mb-1" id="wa_singleMultipleAnswer">
                                     </div>
                                 </div>
 
                                 <!-- Identification / Essay -->
                                 <div class="col-md-12">
-                                    <div class="input-group mb-1" id="identificationEssay">
+                                    <div class="input-group mb-1" id="wa_identificationEssay">
                                     </div>
                                 </div>
 
                                 <!-- Multiple Grid -->
                                 <div class="col-md-12">
-                                    <div class="input-group mb-1" id="multipleGrid">
+                                    <div class="input-group mb-1" id="wa_multipleGrid">
                                     </div>
                                 </div>
                             </div>
@@ -486,8 +486,8 @@
                         <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
                             Close
                         </button>
-                        <button type="submit" id="btnQuestionnaireDetails" class="btn btn-dark px-4">
-                            <i id="iBtnQuestionnaireDetailsIcon" class="fa fa-check mr-1"></i>
+                        <button type="submit" id="wa_btnQuestionnaireDetails" class="btn btn-dark px-4">
+                            <i id="wa_iBtnQuestionnaireDetailsIcon" class="fa fa-check mr-1"></i>
                             Save Questionnaire
                         </button>
                     </div>
@@ -498,25 +498,25 @@
     </div><!-- Create / Update Questionnaire Details Modal End -->
 
     <!-- Change Questionnaire Details Status Modal End -->
-    <div class="modal fade" id="modalChangeQuestionnaireDetailsStatus">
+    <div class="modal fade" id="wa_modalChangeQuestionnaireDetailsStatus">
         <div class="modal-dialog">
             <div class="modal-content modal-md">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="h4ChangeQuestionnaireDetailsStatusTitle"></h4>
+                    <h4 class="modal-title" id="wa_h4ChangeQuestionnaireDetailsStatusTitle"></h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <form method="post" id="formChangeQuestionnaireDetailsStatus">
+                <form method="post" id="wa_formChangeQuestionnaireDetailsStatus">
                     @csrf
                     <div class="modal-body">
-                    <label id="lblChangeQuestionnaireDetailsStatusLabel"></label>
-                    <input type="hidden" name="questionnaire_id" id="txtChangeQuestionnaireDetailsStatusId" placeholder="Questionnaire Id" value="">
-                    <input type="hidden" name="status" id="txtChangeQuestionnaireDetailsStatus" placeholder="Status" value="">
+                    <label id="wa_lblChangeQuestionnaireDetailsStatusLabel"></label>
+                    <input type="hidden" name="wa_questionnaire_id" id="wa_txtChangeQuestionnaireDetailsStatusId" placeholder="Questionnaire Id" value="">
+                    <input type="hidden" name="wa_status" id="wa_txtChangeQuestionnaireDetailsStatus" placeholder="Status" value="">
                     </div>
                     <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-                    <button type="submit" id="btnChangeQuestionnaireDetailsStatus" class="btn btn-dark"><i id="iBtnChangeQuestionnaireDetailsStatusIcon" class="fa fa-check"></i> Yes</button>
+                    <button type="submit" id="wa_btnChangeQuestionnaireDetailsStatus" class="btn btn-dark"><i id="wa_iBtnChangeQuestionnaireDetailsStatusIcon" class="fa fa-check"></i> Yes</button>
                     </div>
                 </form>
             </div>
@@ -527,13 +527,13 @@
     <!-- --------------------------------------------------------------------------------------------------------------------- -->
     <!-- --------------------------------------------------------------------------------------------------------------------- -->
     <!-- Create/Update Exam Title Modal -->
-    <div class="modal fade"id="modalCreateUpdateExamTitle" tabindex="-1" role="dialog" aria-labelledby="createUpdateExamTitleLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal fade"id="wa_modalCreateUpdateExamTitle" tabindex="-1" role="dialog" aria-labelledby="wa_createUpdateExamTitleLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
         <div class="modal-dialog modal-dialog-centered modal-md" role="document">
             <div class="modal-content shadow">
 
                 <!-- Modal Header -->
                 <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title" id="createUpdateExamTitleLabel">
+                    <h5 class="modal-title" id="wa_createUpdateExamTitleLabel">
                         <i class="fa fa-edit mr-2"></i>
                         Create/Update Exam Title
                     </h5>
@@ -543,21 +543,21 @@
                     </button>
                 </div>
 
-                <form method="post" id="formCreateUpdateExamTitle" enctype="multipart/form-data">
+                <form method="post" id="wa_formCreateUpdateExamTitle" enctype="multipart/form-data">
                     @csrf
                     <!-- Modal Body -->
                     <div class="modal-body">
-                        <input type="hidden" name="exam_title_id" id="txtExamTitleId" value="">
+                        <input type="hidden" name="wa_exam_title_id" id="wa_txtExamTitleId" value="">
 
                         <div class="form-group">
-                            <label for="lblExamTitle" class="font-weight-bold">
+                            <label for="wa_examTitle" class="font-weight-bold">
                                 Exam Title
                             </label>
 
                             <input type="text"
                                 class="form-control"
-                                id="examTitle"
-                                name="exam_title"
+                                id="wa_examTitle"
+                                name="wa_exam_title"
                                 placeholder="Enter Exam Title"
                                 autocomplete="off"
                                 required>
@@ -569,8 +569,8 @@
                         <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
                             Close
                         </button>
-                        <button type="submit" id="btnExamTitle" class="btn btn-dark px-4">
-                            <i id="iBtnExamTitleIcon" class="fa fa-check mr-1"></i>
+                        <button type="submit" id="wa_btnExamTitle" class="btn btn-dark px-4">
+                            <i id="wa_iBtnExamTitleIcon" class="fa fa-check mr-1"></i>
                             Save Exam Title
                         </button>
                     </div>
@@ -580,25 +580,25 @@
     </div>
 
     <!-- Change Exam Title Status Modal End -->
-    <div class="modal fade" id="modalChangeExamTitleStatus">
+    <div class="modal fade" id="wa_modalChangeExamTitleStatus">
         <div class="modal-dialog">
             <div class="modal-content modal-md">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="h4ChangeExamTitleStatusTitle"></h4>
+                    <h4 class="modal-title" id="wa_h4ChangeExamTitleStatusTitle"></h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <form method="post" id="formChangeExamTitleStatus">
+                <form method="post" id="wa_formChangeExamTitleStatus">
                     @csrf
                     <div class="modal-body">
-                    <label id="lblChangeExamTitleStatusLabel"></label>
-                    <input type="hidden" name="exam_title_id" id="txtChangeExamTitleStatusId" placeholder="Exam Title Id" value="">
-                    <input type="hidden" name="status" id="txtChangeExamTitleStatus" placeholder="Status" value="">
+                    <label id="wa_lblChangeExamTitleStatusLabel"></label>
+                    <input type="hidden" name="wa_exam_title_id" id="wa_txtChangeExamTitleStatusId" placeholder="Exam Title Id" value="">
+                    <input type="hidden" name="wa_status" id="wa_txtChangeExamTitleStatus" placeholder="Status" value="">
                     </div>
                     <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">No</button>
-                    <button type="submit" id="btnChangeExamTitleStatus" class="btn btn-dark"><i id="iBtnChangeExamTitleStatusIcon" class="fa fa-check"></i> Yes</button>
+                    <button type="submit" id="wa_btnChangeExamTitleStatus" class="btn btn-dark"><i id="wa_iBtnChangeExamTitleStatusIcon" class="fa fa-check"></i> Yes</button>
                     </div>
                 </form>
             </div>
@@ -623,7 +623,7 @@
         let questionnaireDetailsId
         let dataTableExamTitle
         let isReordering = false;
-        let $table = $('#tableQuestionnaireDetails');
+        let $table = $('#wa_tableQuestionnaireDetails');
         let csrfToken = $('meta[name="csrf-token"]').attr('content');
 
         $(document).ready(function () {
@@ -642,14 +642,14 @@
                     console.log('Form reset');
                 });
 
-                $('.chkAnswer').prop('disabled', true);
+                $('.wa_chkAnswer').prop('disabled', true);
 
-                $('#txtAttachment').addClass('d-none')
-                $('#fileAttachment').removeClass('d-none')
+                $('#wa_txtAttachment').addClass('d-none')
+                $('#wa_fileAttachment').removeClass('d-none')
 
-                $('#singleMultipleAnswer').empty();
-                $('#identificationEssay').empty();
-                $('#multipleGrid').empty();
+                $('#wa_singleMultipleAnswer').empty();
+                $('#wa_identificationEssay').empty();
+                $('#wa_multipleGrid').empty();
 
 
                 getQuestions = [];
@@ -671,17 +671,17 @@
             // ===============================================================================================================================================
             // ================================================================ QUESTIONNAIRE ================================================================
             // ===============================================================================================================================================
-            WAGetSystemOneHrisDepartment($('.get-systemone-hris-department'))
-            WAGetSystemOneHrisPosition($('.get-systemone-hris-position'))
-            WAGetSystemOneHrisSection($('.get-systemone-hris-section'))
-            WAGetExamTitle($('.get-exam-title'))
+            WAGetSystemOneHrisDepartment($('.wa_get-systemone-hris-department'))
+            WAGetSystemOneHrisPosition($('.wa_get-systemone-hris-position'))
+            WAGetSystemOneHrisSection($('.wa_get-systemone-hris-section'))
+            WAGetExamTitle($('.wa_get-exam-title'))
 
-            $('#questionnaire-tab').click(function (e) {
+            $('#wa_questionnaire-tab').click(function (e) {
                 e.preventDefault();
-                WAGetExamTitle($('.get-exam-title'))
+                WAGetExamTitle($('.wa_get-exam-title'))
             });
 
-            dataQuestionnaire = $("#tableQuestionnaire").DataTable({
+            dataQuestionnaire = $("#wa_tableQuestionnaire").DataTable({
                 "processing" : false,
                 "serverSide" : true,
                 "responsive": true,
@@ -725,39 +725,39 @@
                 ],
             });
 
-            $("#formCreateUpdateQuestionnaire").submit(function(event){
+            $("#wa_formCreateUpdateQuestionnaire").submit(function(event){
                 event.preventDefault();
                 WACreateUpdateQuestionnaire();
             });
 
-            $(document).on('click', '.actionUpdateQuestionnaire',function(e){
+            $(document).on('click', '.wa_actionUpdateQuestionnaire',function(e){
                 e.preventDefault();
 
                 questionnaireId = $(this).attr('questionnaire-id');
 
-                $('#txtCreateUpdateQuestionnaireId').val(questionnaireId);
+                $('#wa_txtCreateUpdateQuestionnaireId').val(questionnaireId);
                 WAGetQuestionnaireById(questionnaireId);
             });
 
-            $(document).on('click', '.actionChangeQuestionnaireStatus',function(e){
+            $(document).on('click', '.wa_actionChangeQuestionnaireStatus',function(e){
                 e.preventDefault();
 
                 questionnaireStatus = $(this).attr('status');
                 questionnaireId     = $(this).attr('questionnaire-id');
 
-                $("#txtChangeQuestionnaireStatusId").val(questionnaireId);
-                $("#txtChangeQuestionnaireStatus").val(questionnaireStatus);
+                $("#wa_txtChangeQuestionnaireStatusId").val(questionnaireId);
+                $("#wa_txtChangeQuestionnaireStatus").val(questionnaireStatus);
 
                 if(questionnaireStatus == 0){
-                    $("#lblChangeQuestionnaireStatusLabel").text('Are you sure to activate?');
-                    $("#h4ChangeQuestionnaireStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Questionnaire');
+                    $("#wa_lblChangeQuestionnaireStatusLabel").text('Are you sure to activate?');
+                    $("#wa_h4ChangeQuestionnaireStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Questionnaire');
                 }else{
-                    $("#lblChangeQuestionnaireStatusLabel").text('Are you sure to deactivate?');
-                    $("#h4ChangeQuestionnaireStatusTitle").html('<i class="fa fa-question-circle"></i> Deactivate Questionnaire');
+                    $("#wa_lblChangeQuestionnaireStatusLabel").text('Are you sure to deactivate?');
+                    $("#wa_h4ChangeQuestionnaireStatusTitle").html('<i class="fa fa-question-circle"></i> Deactivate Questionnaire');
                 }
             });
 
-            $("#formChangeQuestionnaireStatus").submit(function(event){
+            $("#wa_formChangeQuestionnaireStatus").submit(function(event){
                 event.preventDefault();
                 WAChangeQuestionnaireStatus();
             });
@@ -765,7 +765,7 @@
             // ===============================================================================================================================================
             // ============================================================ QUESTIONNAIRE DETAILS ============================================================
             // ===============================================================================================================================================
-            $(document).on('click', '.actionQuestionnaireDetails',function(e){
+            $(document).on('click', '.wa_actionQuestionnaireDetails',function(e){
                 e.preventDefault();
 
                 questionnaireId = $(this).attr('questionnaire-id');
@@ -773,13 +773,13 @@
                 questionnaireExamTitle = $(this).attr('questionnaire-exam_title');
                 questionnaireDescription = $(this).attr('questionnaire-description');
 
-                $('.questionnaireTitle').text(questionnaireExamTitle);
-                $('.questionnaireDescription').text(questionnaireDescription);
-                $('.questionnaireScoreDisplay').text('0' +'/'+ '0');
+                $('.wa_questionnaireTitle').text(questionnaireExamTitle);
+                $('.wa_questionnaireDescription').text(questionnaireDescription);
+                $('.wa_questionnaireScoreDisplay').text('0' +'/'+ '0');
 
                 // CHAN
-                $('#txtCreateUpdateQuestionnaireDetailsFkid').val(questionnaireId);
-                $('#txtCreateUpdateQuestionnaireDetailsRevision').val(questionnaireRevision);
+                $('#wa_txtCreateUpdateQuestionnaireDetailsFkid').val(questionnaireId);
+                $('#wa_txtCreateUpdateQuestionnaireDetailsRevision').val(questionnaireRevision);
                 dataQuestionnaireDetails.draw();
             });
 
@@ -809,10 +809,10 @@
                         const totalPoints = json.totalPoints;
                         const passingScore = json.passingScore;
 
-                        $(".questionnaireScoreDisplay")
+                        $(".wa_questionnaireScoreDisplay")
                             .text(totalPoints + " / " + passingScore);
 
-                        $("#buttonCreateQuestionnaireDetails")
+                        $("#wa_buttonCreateQuestionnaireDetails")
                             .toggleClass("d-none", totalPoints >= passingScore);
 
                         return json.data;
@@ -888,7 +888,7 @@
                 dataQuestionnaireDetails.rowReorder.disable();
                 $table.addClass("opacity-50");
                 $.ajax({
-                    url: "reorder",
+                    url: "wa_reorder",
                     type: "POST",
                     data: {
                         _token: csrfToken,
@@ -922,17 +922,17 @@
                 saveRowOrder(rows);
             });
 
-            $(document).on('click', '.actionCopyQuestionnaire', function(e){
+            $(document).on('click', '.wa_actionCopyQuestionnaire', function(e){
                 e.preventDefault();
 
                 let questionnaireId = $(this).attr('questionnaire-id');
                 let getQuestionnaireDescription = $(this).attr('questionnaire-description');
                 $.ajax({
-                    url: 'copy_preview',
+                    url: 'wa_copy_preview',
                     type: 'GET',
 
                     data: {
-                        questionnaire_id: questionnaireId,
+                        wa_questionnaire_id: questionnaireId,
                         _token: csrfToken
                     },
 
@@ -951,24 +951,24 @@
                             html: `
                                 <div class="text-start">
 
-                                    <div class="current-description-box">
+                                    <div class="wa_current-description-box">
                                         <label>
                                             <strong>Current Description</strong>
                                         </label>
 
-                                        <div class="description-preview">
+                                        <div class="wa_description-preview">
                                             ${getQuestionnaireDescription}
                                         </div>
                                     </div>
 
                                     <div class="mt-3">
-                                        <label for="description" class="form-label">
+                                        <label for="wa_description" class="form-label">
                                             <strong>New Description</strong>
                                         </label>
 
                                         <textarea
-                                            id="description"
-                                            class="form-control copy-textarea"
+                                            id="wa_description"
+                                            class="form-control wa_copy-textarea"
                                             rows="3"
                                             placeholder="Enter new questionnaire description..."
                                         ></textarea>
@@ -983,7 +983,7 @@
                             focusConfirm: false,
 
                             preConfirm:()=>{
-                                let value = $('#description').val().trim();
+                                let value = $('#wa_description').val().trim();
                                 if(!value){
                                     Swal.showValidationMessage(
                                         'Description is required'
@@ -1008,7 +1008,7 @@
             // //===============================================================================================
             // //===============================================================================================
             // //===============================================================================================
-            // dataQuestionnaireDetails = $("#tableQuestionnaireDetails").DataTable({
+            // dataQuestionnaireDetails = $("#wa_tableQuestionnaireDetails").DataTable({
             //     processing: false,
             //     serverSide: true,
             //     responsive: true,
@@ -1034,14 +1034,14 @@
             //             let totalPoints = json.totalPoints;
             //             let passingScore = json.passingScore;
 
-            //             $(".questionnaireScoreDisplay")
+            //             $(".wa_questionnaireScoreDisplay")
             //                 .text(totalPoints + " / " + passingScore);
 
             //             if(totalPoints >= passingScore){
-            //                 $("#buttonCreateQuestionnaireDetails")
+            //                 $("#wa_buttonCreateQuestionnaireDetails")
             //                     .addClass("d-none");
             //             }else{
-            //                 $("#buttonCreateQuestionnaireDetails")
+            //                 $("#wa_buttonCreateQuestionnaireDetails")
             //                     .removeClass("d-none");
             //             }
             //             return json.data;
@@ -1087,7 +1087,7 @@
             //     ]
             // });
 
-            // $('#tableQuestionnaireDetails').on('row-reorder-changed', function(e, nodes){
+            // $('#wa_tableQuestionnaireDetails').on('row-reorder-changed', function(e, nodes){
             //     $(nodes).each(function(){
             //         $(this)
             //             .addClass('dt-rowReorder-moving')
@@ -1099,7 +1099,7 @@
             //     });
             // });
 
-            // $('#tableQuestionnaireDetails').on('row-reorder.dt', function (e, diff) {
+            // $('#wa_tableQuestionnaireDetails').on('row-reorder.dt', function (e, diff) {
             //     // Prevent multiple requests
             //     if (isReordering) {
             //         return;
@@ -1155,7 +1155,7 @@
             //             dataQuestionnaireDetails.rowReorder.disable();
 
             //             // Optional: show processing
-            //             $('#tableQuestionnaireDetails').addClass('opacity-50');
+            //             $('#wa_tableQuestionnaireDetails').addClass('opacity-50');
             //         },
             //         success: function (response) {
             //             console.log(response);
@@ -1178,25 +1178,25 @@
             // //===============================================================================================
             // //===============================================================================================
 
-            $('#buttonCreateQuestionnaireDetails').click(function (e) {
+            $('#wa_buttonCreateQuestionnaireDetails').click(function (e) {
                 e.preventDefault();
-                questionnaireDetailsId = $('#txtCreateUpdateQuestionnaireDetailsFkid').val();
-                questionnaireDetailRevision = $('#txtCreateUpdateQuestionnaireDetailsRevision').val();
+                questionnaireDetailsId = $('#wa_txtCreateUpdateQuestionnaireDetailsFkid').val();
+                questionnaireDetailRevision = $('#wa_txtCreateUpdateQuestionnaireDetailsRevision').val();
 
                 if(questionnaireDetailsId != '' && questionnaireDetailRevision != ''){
-                    $('#txtCreateUpdateQuestionnaireDetailsGetFkid').val(questionnaireDetailsId);
-                    $('#txtCreateUpdateQuestionnaireDetailsGetRevision').val(questionnaireDetailRevision);
+                    $('#wa_txtCreateUpdateQuestionnaireDetailsGetFkid').val(questionnaireDetailsId);
+                    $('#wa_txtCreateUpdateQuestionnaireDetailsGetRevision').val(questionnaireDetailRevision);
                 }else{
                     window.location.reload();
                 }
             });
 
-            $('.btnViewAttachment').click(function (e) {
+            $('.wa_btnViewAttachment').click(function (e) {
                 e.preventDefault();
 
                 let checkFile = $(this).closest('.input-group').find('input[type="file"]')[0];
                 if(!checkFile || !checkFile.files){
-                    let fileName = $('#txteUploadImage').val()
+                    let fileName = $('#wa_txteUploadImage').val()
                     console.log('fileName: ', fileName);
                     let url = `storage/app/public/questionnaire_attachment/${fileName}`;
                     window.open(url, '_blank');
@@ -1219,23 +1219,23 @@
                 }
             });
 
-            $('#slctQuestionnaireCategoryType').change(function (e) {
+            $('#wa_slctQuestionnaireCategoryType').change(function (e) {
                 e.preventDefault();
                 let typeOfQuestion = $(this).val()
 
-                $('#singleMultipleAnswer').empty();
-                $('#identificationEssay').empty();
-                $('#multipleGrid').empty();
+                $('#wa_singleMultipleAnswer').empty();
+                $('#wa_identificationEssay').empty();
+                $('#wa_multipleGrid').empty();
 
                 html = ''
                 switch (typeOfQuestion) {
                     case '0':
                         console.log('CHOICES');
-                        html += '<input type="hidden" name="answer[]" id="choiceAnswerHidden" value="">';
+                        html += '<input type="hidden" name="wa_answer[]" id="wa_choiceAnswerHidden" value="">';
                         html += '<div class="input-group-prepend w-25">'
                         html += '   <span class="input-group-text w-100"><strong>Question: &nbsp; </strong></span>'
                         html += '</div>'
-                        html += '<textarea class="form-control" name="questionnaire_question[]" id="txtQuestionnaireQuestion" required></textarea>'
+                        html += '<textarea class="form-control" name="wa_questionnaire_question[]" id="wa_txtQuestionnaireQuestion" required></textarea>'
                         html += '<div class="col-md-12 mt-3" style="border-top: 1px solid">'
                         html += '   <div class="form-group row mt-2">'
                         html += '       <label class="col-md-8 col-form-label">'
@@ -1244,21 +1244,21 @@
                         html += '               &emsp;* more than 1 point, users may select multiple answers.'
                         html += '       </label>'
                         html += '       <div class="col-md-4 text-right mt-5">'
-                        html += '           <button type="button" class="btn btn-dark btn-sm" id="btnAddChoice">'
+                        html += '           <button type="button" class="btn btn-dark btn-sm" id="wa_btnAddChoice">'
                         html += '               <i class="fa fa-plus"></i> Add Choice'
                         html += '           </button>'
                         html += '       </div>'
-                        html += '       <div class="col-12 divChoices mt-2">'
+                        html += '       <div class="col-12 wa_divChoices mt-2">'
                         html += '           <div class="input-group input-group-md mb-3">'
                         html += '               <div class="input-group-prepend">'
                         html += '                   <span class="input-group-text">'
-                        html += '                       <input type="checkbox" class="chkAnswer" value="0" disabled>'
+                        html += '                       <input type="checkbox" class="wa_chkAnswer" value="0" disabled>'
                         html += '                   </span>'
                         html += '               </div>'
-                        html += '               <input type="text" class="form-control changeChoices" name="choices[]" placeholder="Option" required>'
-                        html += '               <input type="text" class="form-control txtAnswer" style="display:none;">'
+                        html += '               <input type="text" class="form-control wa_changeChoices" name="wa_choices[]" placeholder="Option" required>'
+                        html += '               <input type="text" class="form-control wa_txtAnswer" style="display:none;">'
                         html += '               <div class="input-group-append">'
-                        html += '                   <button type="button" class="btn btn-danger btnRemoveChoice">'
+                        html += '                   <button type="button" class="btn btn-danger wa_btnRemoveChoice">'
                         html += '                   <i class="fa fa-trash"></i>'
                         html += '                   </button>'
                         html += '               </div>'
@@ -1267,7 +1267,7 @@
                         html += '   </div>'
                         html += '</div>'
 
-                        $('#singleMultipleAnswer').append(html);
+                        $('#wa_singleMultipleAnswer').append(html);
                     break;
 
                     case '1':
@@ -1275,33 +1275,33 @@
                         html += '<div class="input-group-prepend w-25">'
                         html += '   <span class="input-group-text w-100"><strong>Question: &nbsp; </strong></span>'
                         html += '</div>'
-                        html += '<textarea class="form-control" name="questionnaire_question[]" id="txtQuestionnaireQuestion" required></textarea>'
+                        html += '<textarea class="form-control" name="wa_questionnaire_question[]" id="wa_txtQuestionnaireQuestion" required></textarea>'
                         html += '<div class="input-group mt-3 mb-3">'
                         html += '    <div class="input-group-prepend w-25">'
                         html += '        <span class="input-group-text w-100"><strong>Type of Question: &nbsp;</strong></span>'
                         html += '    </div>'
-                        html += '    <select class="form-control" name="question_type" id="txtQuestionType" required>'
+                        html += '    <select class="form-control" name="wa_question_type" id="wa_txtQuestionType" required>'
                         html += '        <option value="" selected disabled>-- Select Question Type --</option>'
                         html += '        <option value="Identification">Identification</option>'
                         html += '        <option value="Essay">Essay</option>'
                         html += '    </select>'
                         html += '</div>'
                         html += '<div class="col-md-12 mb-3">'
-                        html += '   <input type="text" class="form-control d-none" name="identification[]" id="txtIdentification" placeholder="Answer for identification" style="text-transform: uppercase;" disabled>'
+                        html += '   <input type="text" class="form-control d-none" name="wa_identification[]" id="wa_txtIdentification" placeholder="Answer for identification" style="text-transform: uppercase;" disabled>'
                         html += '</div>'
 
-                        $('#identificationEssay').append(html);
+                        $('#wa_identificationEssay').append(html);
                     break;
 
                     case '2':
                         console.log('GRID');
-                        html += '<input type="hidden" name="questionnaire_question" id="questionnaireQuestionHidden" value="">';
-                        html += '<input type="hidden" name="choices" id="gridChoicesHidden" value="">';
-                        html += '<input type="hidden" name="answer" id="gridAnswerHidden" value="">';
+                        html += '<input type="hidden" name="wa_questionnaire_question" id="wa_questionnaireQuestionHidden" value="">';
+                        html += '<input type="hidden" name="wa_choices" id="wa_gridChoicesHidden" value="">';
+                        html += '<input type="hidden" name="wa_answer" id="wa_gridAnswerHidden" value="">';
                         html += '<div class="input-group-prepend w-25">';
                         html += '   <span class="input-group-text w-100"><strong>Description: &nbsp;</strong></span>';
                         html += '</div>';
-                        html += '<textarea class="form-control" name="questionnaire_description" id="txtQuestionnaireDescription" required></textarea>';
+                        html += '<textarea class="form-control" name="wa_questionnaire_description" id="wa_txtQuestionnaireDescription" required></textarea>';
                         html += '<div class="col-12 mt-3" style="border-top: 1px solid">';
                         html += '    <div class="input-group input-group-md mt-3 mb-2">';
                         html += '        <div class="input-group-prepend w-25">';
@@ -1309,9 +1309,9 @@
                         html += '                <strong>Question:</strong>';
                         html += '            </span>';
                         html += '        </div>';
-                        html += '        <input type="text" class="form-control" id="txtQuestion" placeholder="Question">';
+                        html += '        <input type="text" class="form-control" id="wa_txtQuestion" placeholder="Question">';
                         html += '        <div class="input-group-append">';
-                        html += '            <button type="button" class="btn btn-sm btn-dark" id="btnAddQuestion" style="width:150px;">';
+                        html += '            <button type="button" class="btn btn-sm btn-dark" id="wa_btnAddQuestion" style="width:150px;">';
                         html += '               <i class="fa fa-plus"></i> Add Question';
                         html += '            </button>';
                         html += '        </div>';
@@ -1322,22 +1322,22 @@
                         html += '                <strong>Option:</strong>';
                         html += '            </span>';
                         html += '        </div>';
-                        html += '        <input type="text" class="form-control" id="txtOption" placeholder="Option">';
+                        html += '        <input type="text" class="form-control" id="wa_txtOption" placeholder="Option">';
                         html += '        <div class="input-group-append">';
-                        html += '            <button type="button" class="btn btn-sm btn-dark" id="btnAddOption" style="width:150px;">';
+                        html += '            <button type="button" class="btn btn-sm btn-dark" id="wa_btnAddOption" style="width:150px;">';
                         html += '               <i class="fa fa-plus"></i> Add Option';
                         html += '            </button>';
                         html += '        </div>';
                         html += '    </div>';
                         html += '</div>';
                         html += '<div class="table-responsive mt-3">';
-                        html += '  <table class="table table-bordered table-striped" id="questionTable">';
+                        html += '  <table class="table table-bordered table-striped" id="wa_questionTable">';
                         html += '    <thead><tr><th>Question</th></tr></thead>';
                         html += '    <tbody></tbody>';
                         html += '  </table>';
                         html += '</div>';
 
-                        $('#multipleGrid').append(html);
+                        $('#wa_multipleGrid').append(html);
                     break;
 
                     default:
@@ -1349,10 +1349,10 @@
             // ===================================================================================================
             // ========================================== FOR CHOICES ============================================
             // ===================================================================================================
-            $(document).on("click", "#btnAddChoice", function (e) {
+            $(document).on("click", "#wa_btnAddChoice", function (e) {
                 e.preventDefault();
 
-                if($("#nmbrQuestionnairePoints").val() == ""){
+                if($("#wa_nmbrQuestionnairePoints").val() == ""){
                     alert("Please enter the points first!");
                     return
                 }else{
@@ -1360,23 +1360,23 @@
                     html += '<div class="input-group input-group-md mb-3">';
                     html += '   <div class="input-group-prepend">';
                     html += '       <span class="input-group-text">';
-                    html += '           <input type="checkbox" class="chkAnswer" value="0" disabled>';
+                    html += '           <input type="checkbox" class="wa_chkAnswer" value="0" disabled>';
                     html += '       </span>';
                     html += '   </div>';
-                    html += '   <input type="text" class="form-control" name="choices[]" placeholder="Option" required>';
-                    html += '   <input type="hidden" class="txtAnswer" value="">';
+                    html += '   <input type="text" class="form-control" name="wa_choices[]" placeholder="Option" required>';
+                    html += '   <input type="hidden" class="wa_txtAnswer" value="">';
                     html += '   <div class="input-group-append">';
-                    html += '       <button type="button" class="btn btn-danger btnRemoveChoice">';
+                    html += '       <button type="button" class="btn btn-danger wa_btnRemoveChoice">';
                     html += '           <i class="fa fa-trash"></i>';
                     html += '       </button>';
                     html += '   </div>';
                     html += '</div>';
 
-                    $(".divChoices").append(html);
+                    $(".wa_divChoices").append(html);
                 }
             });
 
-            $(document).on("click", ".btnRemoveChoice", function (e) {
+            $(document).on("click", ".wa_btnRemoveChoice", function (e) {
                 e.preventDefault();
                 $(this).closest(".input-group").remove();
             });
@@ -1384,20 +1384,20 @@
             // function updateAnswers() {
             //     let answers = [];
 
-            //     $(".chkAnswer:checked").each(function (){
-            //         answers.push($(this).closest(".input-group").find("input[name='choices[]']").val());
+            //     $(".wa_chkAnswer:checked").each(function (){
+            //         answers.push($(this).closest(".input-group").find("input[name='wa_choices[]']").val());
             //     });
 
-            //     $('#choiceAnswerHidden').val(answers.join(" || "));
+            //     $('#wa_choiceAnswerHidden').val(answers.join(" || "));
             // }
 
             function updateAnswers() {
                 let answers = [];
 
-                $(".chkAnswer:checked").each(function () {
+                $(".wa_chkAnswer:checked").each(function () {
                     let answer = $(this)
                         .closest(".input-group")
-                        .find("input[name='choices[]']")
+                        .find("input[name='wa_choices[]']")
                         .val();
 
                     // Remove leading/trailing spaces
@@ -1407,19 +1407,19 @@
                     answers.push(answer);
                 });
 
-                $('#choiceAnswerHidden').val(answers.join(" || "));
+                $('#wa_choiceAnswerHidden').val(answers.join(" || "));
             }
 
-            $(document).on("change", ".chkAnswer", function () {
-                if ($("#nmbrQuestionnairePoints").val() == "1") {
-                    $(".chkAnswer").not(this).prop("checked", false);
+            $(document).on("change", ".wa_chkAnswer", function () {
+                if ($("#wa_nmbrQuestionnairePoints").val() == "1") {
+                    $(".wa_chkAnswer").not(this).prop("checked", false);
                 }
 
                 updateAnswers();
             });
 
-            $(document).on("input", "input[name='choices[]']", function () {
-                let $checkbox = $(this).closest(".input-group").find(".chkAnswer");
+            $(document).on("input", "input[name='wa_choices[]']", function () {
+                let $checkbox = $(this).closest(".input-group").find(".wa_chkAnswer");
 
                 if($.trim($(this).val()) === ""){
                     $checkbox.prop("checked", false).prop("disabled", true);
@@ -1430,35 +1430,35 @@
                 updateAnswers();
             });
 
-            // $(document).on("change", ".chkAnswer", function (e) {
+            // $(document).on("change", ".wa_chkAnswer", function (e) {
             //     e.preventDefault();
 
-            //     let groupContainer = $(this).closest(".divChoices");
+            //     let groupContainer = $(this).closest(".wa_divChoices");
             //     let answers = [];
 
             //     groupContainer.find(".input-group").each(function () {
-            //         let checkbox = $(this).find(".chkAnswer");
+            //         let checkbox = $(this).find(".wa_chkAnswer");
 
             //         if (checkbox.is(":checked")) {
-            //             let choiceText = $(this).find("input[name='choices[]']").val();
+            //             let choiceText = $(this).find("input[name='wa_choices[]']").val();
             //             answers.push(choiceText);
             //         }
             //     });
 
-            //     $('#choiceAnswerHidden').val(answers.join(" || "));
+            //     $('#wa_choiceAnswerHidden').val(answers.join(" || "));
             // });
 
             // ====================================================================================================
             // ============================================ FOR TEXT ==============================================
             // ====================================================================================================
-            $(document).on('change', '#txtQuestionType', function (e) {
+            $(document).on('change', '#wa_txtQuestionType', function (e) {
                 e.preventDefault();
                 let questionTypeValue = $(this).val()
 
                 if(questionTypeValue == 'Identification'){
-                    $('#txtIdentification').removeClass('d-none').prop({'disabled': false, 'required': true})
+                    $('#wa_txtIdentification').removeClass('d-none').prop({'disabled': false, 'required': true})
                 }else{
-                    $('#txtIdentification').addClass('d-none').prop({'disabled': true, 'required': false})
+                    $('#wa_txtIdentification').addClass('d-none').prop({'disabled': true, 'required': false})
                 }
             });
 
@@ -1466,16 +1466,16 @@
             // ============================================== GRID ================================================
             // ====================================================================================================
             // Add question
-            $(document).on('click', '#btnAddQuestion', function() {
-                let question = $('#txtQuestion').val().trim();
+            $(document).on('click', '#wa_btnAddQuestion', function() {
+                let question = $('#wa_txtQuestion').val().trim();
                 if (!question) return alert("Please enter a question!");
                 getQuestions.push(question);
                 WARenderTable();
-                $('#txtQuestion').val('');
+                $('#wa_txtQuestion').val('');
             });
 
             // Remove question
-            $(document).on('click', '.removeQuestion', function() {
+            $(document).on('click', '.wa_removeQuestion', function() {
                 let index = $(this).data('index');
                 getQuestions.splice(index, 1);
                 getSelectedAnswers.splice(index, 1);
@@ -1483,16 +1483,16 @@
             });
 
             // Add option
-            $(document).on('click', '#btnAddOption', function() {
-                let optionBtn = $('#txtOption').val().trim();
+            $(document).on('click', '#wa_btnAddOption', function() {
+                let optionBtn = $('#wa_txtOption').val().trim();
                 if (!optionBtn) return alert("Please enter an option!");
                 getOptions.push(optionBtn);
                 WARenderTable();
-                $('#txtOption').val('');
+                $('#wa_txtOption').val('');
             });
 
             // Remove option
-            $(document).on('click', '.removeOption', function() {
+            $(document).on('click', '.wa_removeOption', function() {
                 let index = $(this).data('index');
                 getOptions.splice(index, 1);
                 WARenderTable();
@@ -1507,51 +1507,51 @@
                 $(this).prop('checked', true);
                 getSelectedAnswers[row] = column;
 
-                $('#gridAnswerHidden').val(JSON.stringify(getSelectedAnswers));
+                $('#wa_gridAnswerHidden').val(JSON.stringify(getSelectedAnswers));
             });
 
-            $("#formCreateUpdateQuestionnaireDetails").submit(function(event){
+            $("#wa_formCreateUpdateQuestionnaireDetails").submit(function(event){
                 event.preventDefault();
                 WACreateUpdateQuestionnaireDetails();
             });
 
-            $(document).on('click', '.actionUpdateQuestionnaireDetails',function(e){
+            $(document).on('click', '.wa_actionUpdateQuestionnaireDetails',function(e){
                 e.preventDefault();
 
                 questionnaireDetailsId = $(this).attr('questionnaire_detail-id');
                 questionnaireDetailRevision = $(this).attr('questionnaire_detail-revision');
 
-                $('#txtCreateUpdateQuestionnaireDetailsPkid').val(questionnaireDetailsId);
-                $('#txtCreateUpdateQuestionnaireDetailsRevision').val(questionnaireDetailRevision);
+                $('#wa_txtCreateUpdateQuestionnaireDetailsPkid').val(questionnaireDetailsId);
+                $('#wa_txtCreateUpdateQuestionnaireDetailsRevision').val(questionnaireDetailRevision);
 
-                WAGetQuestionnaireDetailsById(questionnaireDetailsId,questionnaireDetailRevision)
+               WAGetQuestionnaireDetailsById(questionnaireDetailsId,questionnaireDetailRevision)
             });
 
-            $('#btnReUploadFile').click(function (e) {
+            $('#wa_btnReUploadFile').click(function (e) {
                 e.preventDefault();
-                $('#fileAttachment').removeClass('d-none')
-                $('#txtAttachment').addClass('d-none')
+                $('#wa_fileAttachment').removeClass('d-none')
+                $('#wa_txtAttachment').addClass('d-none')
             });
 
-            $(document).on('click', '.actionChangeQuestionnaireDetailsStatus',function(e){
+            $(document).on('click', '.wa_actionChangeQuestionnaireDetailsStatus',function(e){
                 e.preventDefault();
 
                 questionnaireDetailsStatus = $(this).attr('status');
                 questionnaireDetailsId     = $(this).attr('questionnaire_detail-id');
 
-                $("#txtChangeQuestionnaireDetailsStatusId").val(questionnaireDetailsId);
-                $("#txtChangeQuestionnaireDetailsStatus").val(questionnaireDetailsStatus);
+                $("#wa_txtChangeQuestionnaireDetailsStatusId").val(questionnaireDetailsId);
+                $("#wa_txtChangeQuestionnaireDetailsStatus").val(questionnaireDetailsStatus);
 
                 if(questionnaireDetailsStatus == 0){
-                    $("#lblChangeQuestionnaireDetailsStatusLabel").text('Are you sure to activate?');
-                    $("#h4ChangeQuestionnaireDetailsStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Questionnaire Details');
+                    $("#wa_lblChangeQuestionnaireDetailsStatusLabel").text('Are you sure to activate?');
+                    $("#wa_h4ChangeQuestionnaireDetailsStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Questionnaire Details');
                 }else{
-                    $("#lblChangeQuestionnaireDetailsStatusLabel").text('Are you sure to deactivate?');
-                    $("#h4ChangeQuestionnaireDetailsStatusTitle").html('<i class="fa fa-question-circle"></i> Deactivate Questionnaire Details');
+                    $("#wa_lblChangeQuestionnaireDetailsStatusLabel").text('Are you sure to deactivate?');
+                    $("#wa_h4ChangeQuestionnaireDetailsStatusTitle").html('<i class="fa fa-question-circle"></i> Deactivate Questionnaire Details');
                 }
             });
 
-            $("#formChangeQuestionnaireDetailsStatus").submit(function(event){
+            $("#wa_formChangeQuestionnaireDetailsStatus").submit(function(event){
                 event.preventDefault();
                 WAChangeQuestionnaireDetailsStatus();
             });
@@ -1559,7 +1559,7 @@
             // ====================================================================================================
             // ====================================================================================================
             // ====================================================================================================
-            dataTableExamTitle = $("#tableExamTitle").DataTable({
+            dataTableExamTitle = $("#wa_tableExamTitle").DataTable({
                 processing: false,
                 serverSide: true,
                 responsive: true,
@@ -1594,39 +1594,39 @@
                 ]
             });
 
-            $("#formCreateUpdateExamTitle").submit(function(event){
+            $("#wa_formCreateUpdateExamTitle").submit(function(event){
                 event.preventDefault();
                 WACreateUpdateExamTitle();
             });
 
-            $(document).on('click', '.actionCreateUpdateExamTitle',function(e){
+            $(document).on('click', '.wa_actionCreateUpdateExamTitle',function(e){
                 e.preventDefault();
 
                 examTitleId = $(this).attr('exam-title-id');
-                $('#txtExamTitleId').val(examTitleId);
+                $('#wa_txtExamTitleId').val(examTitleId);
 
                 WAGetExamTitleById(examTitleId);
             });
 
-            $(document).on('click', '.actionChangeExamTitleStatus',function(e){
+            $(document).on('click', '.wa_actionChangeExamTitleStatus',function(e){
                 e.preventDefault();
 
                 let examTitleStatus = $(this).attr('status');
                 let examTitleId     = $(this).attr('exam-title-id');
 
-                $("#txtChangeExamTitleStatusId").val(examTitleId);
-                $("#txtChangeExamTitleStatus").val(examTitleStatus);
+                $("#wa_txtChangeExamTitleStatusId").val(examTitleId);
+                $("#wa_txtChangeExamTitleStatus").val(examTitleStatus);
 
                 if(examTitleStatus == 0){
-                    $("#lblChangeExamTitleStatusLabel").text('Are you sure to activate?');
-                    $("#h4ChangeExamTitleStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Exam Title');
+                    $("#wa_lblChangeExamTitleStatusLabel").text('Are you sure to activate?');
+                    $("#wa_h4ChangeExamTitleStatusTitle").html('<i class="fa fa-question-circle"></i> Activate Exam Title');
                 }else{
-                    $("#lblChangeExamTitleStatusLabel").text('Are you sure to deactivate?');
-                    $("#h4ChangeExamTitleStatusTitle").html('<i class="fa fa-question-circle"></i> Deactivate Exam Title');
+                    $("#wa_lblChangeExamTitleStatusLabel").text('Are you sure to deactivate?');
+                    $("#wa_h4ChangeExamTitleStatusTitle").html('<i class="fa fa-question-circle"></i> Deactivate Exam Title');
                 }
             });
 
-            $("#formChangeExamTitleStatus").submit(function(event){
+            $("#wa_formChangeExamTitleStatus").submit(function(event){
                 event.preventDefault();
                 WAChangeExamTitleStatus();
             });

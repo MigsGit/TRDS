@@ -74,6 +74,9 @@
 <script src="{{ asset('public/js/my_js/Questionnaires.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/Examination.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/ExamResult.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/DisqualificationQuestionnaires.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/DisqualificationExamination.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/DisqualificationExamResult.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/User.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/CustomerClaim.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/RapidXUser.js') }}?<?=time()?>"></script>
@@ -84,6 +87,7 @@
 <script src="{{ asset('public/js/my_js/QualificationCertification.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/PersonnelSkillMatrix.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/ExamTitle.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/DisqualificationExamTitle.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/ETR.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/ListOfCertPersonnel.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/InspectorCertificationMatrix.js') }}?<?=time()?>"></script>
@@ -99,12 +103,6 @@
 <script src="{{ asset('public/js/my_js/WAExamination.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/WAExamResult.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/WAExamTitle.js') }}?<?=time()?>"></script>
-
-<script src="{{ asset('public/js/my_js/WAQuestionnaires.js') }}?<?=time()?>"></script>
-<script src="{{ asset('public/js/my_js/WAExamination.js') }}?<?=time()?>"></script>
-<script src="{{ asset('public/js/my_js/WAExamResult.js') }}?<?=time()?>"></script>
-<script src="{{ asset('public/js/my_js/WAExamTitle.js') }}?<?=time()?>"></script>
-
 
 
 
