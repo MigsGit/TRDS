@@ -8,7 +8,6 @@ use App\Model\GrrSettings;
 use App\Model\GrrExamEmployees;
 use App\Model\SystemOneHrisEmpInfo;
 use App\Model\SystemOneHrisSubcon;
-use App\Model\RapidXUser;
 use App\Exports\GrrAttributeExport;
 use DataTables;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -77,16 +76,9 @@ class GrrExamSettingsController extends Controller
                 return '';
             }
 
-            // Everyone finished and not checked yet -> a single "For Checking" badge
-            $allFinished = $employees->every(function ($employee) { return (int) $employee->exam_status === 3; });
-
-            if ($allFinished && $employees->every(function ($employee) { return $employee->exam_result === null; })) {
-                return "<center><span class='badge rounded-pill bg-info'>For Checking</span></center>";
-            }
-
-            // Everyone passed -> a single "Passed" badge
-            if ($allFinished && $employees->every(function ($employee) { return (int) $employee->exam_result === 1; })) {
-                return "<center><span class='badge rounded-pill bg-success'>Passed</span></center>";
+            // Everyone finished -> a single "Done" badge
+            if ($employees->every(function ($employee) { return (int) $employee->exam_status === 3; })) {
+                return "<center><span class='badge rounded-pill bg-success'>Done</span></center>";
             }
 
             // Otherwise one status per employee, same order as the Employees column
@@ -94,24 +86,11 @@ class GrrExamSettingsController extends Controller
                 0 => "<span class='badge rounded-pill bg-secondary'>Trial 1</span>",
                 1 => "<span class='badge rounded-pill bg-info text-dark'>Trial 2</span>",
                 2 => "<span class='badge rounded-pill bg-warning text-dark'>Trial 3</span>",
-                3 => "<span class='badge rounded-pill bg-info'>For Checking</span>",
+                3 => "<span class='badge rounded-pill bg-success'>Done</span>",
             ];
 
             $statuses = $employees->map(function ($employee) use ($labels) {
-                $status = (int) $employee->exam_status;
-
-                if ($status === 3 && (int) $employee->exam_result === 1) {
-                    $label = "<span class='badge rounded-pill bg-success'>Passed - Take " . (int) $employee->take . "</span>";
-                } elseif ($status === 3 && (int) $employee->exam_result === 2) {
-                    $label = "<span class='badge rounded-pill bg-danger'>Failed</span>";
-                } else {
-                    $label = $labels[$status] ?? '';
-                }
-
-                // A retake after a failed take (the Passed badge already names its take)
-                $passed = $status === 3 && (int) $employee->exam_result === 1;
-
-                return (int) $employee->take > 1 && !$passed ? $label . ' <small>(Take ' . (int) $employee->take . ')</small>' : $label;
+                return $labels[(int) $employee->exam_status] ?? '';
             })->implode('<br>');
 
             return "<center>{$statuses}</center>";
@@ -198,55 +177,6 @@ class GrrExamSettingsController extends Controller
         return response()->json($personnel);
     }
 
-    // Active venues from Dropdown Maintenance (master named "Venue")
-    public function fetchExamVenues()
-    {
-        $venues = \App\Model\DropdownMasterDetail::whereHas('dropdown_master', function ($q) {
-                $q->where('dropdown_masters', 'Venue');
-            })
-            ->where(function ($q) {
-                $q->whereNull('status')->orWhere('status', 1);
-            })
-            ->orderBy('dropdown_masters_details')
-            ->pluck('dropdown_masters_details')
-            ->values();
-
-        return response()->json($venues);
-    }
-
-    // Active stations / detailed stations from Recertification Settings
-    public function fetchExamStations()
-    {
-        $stations = \App\Model\RecertificationStationSettings::where('status', 0)
-            ->orderBy('station')
-            ->orderBy('detailed_station')
-            ->get(['station', 'detailed_station']);
-
-        return response()->json($stations);
-    }
-
-    // Select2 search of RapidX users by name; only users with an email can be picked as the superior
-    public function searchSuperior(Request $request)
-    {
-        $term = trim((string) $request->input('q'));
-
-        $users = RapidXUser::where('name', 'like', '%' . $term . '%')
-            ->whereNotNull('email')
-            ->where('email', '!=', '')
-            ->orderBy('name')
-            ->limit(20)
-            ->get(['employee_number', 'name', 'email'])
-            ->map(function ($user) {
-                return [
-                    'id'   => $user->employee_number,
-                    'text' => str_replace('Ã±', 'ñ', $user->name) . ' (' . $user->email . ')',
-                ];
-            })
-            ->values();
-
-        return response()->json(['results' => $users]);
-    }
-
     private function nextControlNumber($section)
     {
         $lastRecord = GrrExamSettings::where('section', $section)
@@ -274,19 +204,10 @@ class GrrExamSettingsController extends Controller
             'exam_description' => ['nullable', 'string'],
             'exam_purpose'     => ['nullable', 'string'],
             'exam_instruction' => ['nullable', 'string'],
-            'venue'            => ['required', 'string', 'max:255'],
-            'employee_station'   => ['required', 'array'],
-            'employee_station.*' => ['required', 'string', 'max:255'],
-            'employee_detailed_station'   => ['required', 'array'],
-            'employee_detailed_station.*' => ['required', 'string', 'max:255'],
             'conducted_by'     => ['required', 'string'],
             'checked_by'       => ['required', 'array', 'min:1', 'max:2'],
             'checked_by.*'     => ['required', 'string', 'distinct'],
-            'superior'         => ['required', 'array', 'min:1'],
-            'superior.*'       => ['required', 'string', 'distinct', Rule::exists('rapidx.users', 'employee_number')],
         ], [
-            'superior.required'   => 'Please select the concerned personnel/s to notify before the 3rd take.',
-            'superior.*.exists'   => 'A selected concerned personnel was not found.',
             'employee.required' => 'Please select at least 1 employee.',
             'employee.max'      => 'You can only select a maximum of 3 employees.',
             'checked_by.max'    => 'You can only select a maximum of 2 checkers.',
@@ -299,20 +220,13 @@ class GrrExamSettingsController extends Controller
         $data = $request->except('_token');
         $employee = array_values($data['employee']);
 
-        // Every employee needs its own station and detailed station (sent as maps keyed by employee number)
-        foreach ($employee as $empId) {
-            if (empty($data['employee_station'][$empId]) || empty($data['employee_detailed_station'][$empId])) {
-                return response()->json(['result' => 0, 'message' => 'Employee ' . $empId . ' needs a station and a detailed station.'], 422);
-            }
-        }
-
         if (!empty($data['id'])) {
             $error = DB::transaction(function () use ($data, $employee) {
                 $exam = GrrExamSettings::lockForUpdate()->find($data['id']);
                 $current = GrrExamEmployees::where('exam_grouping_id', $exam->id)->lockForUpdate()->get();
 
                 // Employees who already started cannot be removed, and the GRR/section they answered cannot change
-                $started = $current->filter(function ($row) { return (int) $row->exam_status !== 0 || (int) $row->take > 1; });
+                $started = $current->filter(function ($row) { return (int) $row->exam_status !== 0; });
 
                 if ($started->isNotEmpty()) {
                     if ((int) $exam->grr_setting_id !== (int) $data['exam_grr_no'] || $exam->section !== $data['section']) {
@@ -334,10 +248,8 @@ class GrrExamSettingsController extends Controller
                 $exam->description = $data['exam_description'] ?? null;
                 $exam->purpose = $data['exam_purpose'] ?? null;
                 $exam->instructions = $data['exam_instruction'] ?? null;
-                $exam->venue = $data['venue'];
                 $exam->conducted_by = $data['conducted_by'];
                 $exam->checked_by = implode(',', $data['checked_by']);
-                $exam->superior_emp_no = implode(',', $data['superior']);
                 $exam->save();
 
                 // Remove examinees who were unselected (only not-started ones can reach here)
@@ -345,20 +257,14 @@ class GrrExamSettingsController extends Controller
                     ->whereNotIn('emp_id', $employee)
                     ->delete();
 
-                $existing = $current->keyBy('emp_id');
+                $existingIds = $current->pluck('emp_id')->all();
                 foreach ($employee as $empId) {
-                    if ($existing->has($empId)) {
-                        $row = $existing->get($empId);
-                        $row->station = $data['employee_station'][$empId];
-                        $row->detailed_station = $data['employee_detailed_station'][$empId];
-                        $row->save();
+                    if (in_array($empId, $existingIds, true)) {
                         continue;
                     }
                     $grrExamEmployee = new GrrExamEmployees();
                     $grrExamEmployee->exam_grouping_id = $exam->id;
                     $grrExamEmployee->emp_id = $empId;
-                    $grrExamEmployee->station = $data['employee_station'][$empId];
-                    $grrExamEmployee->detailed_station = $data['employee_detailed_station'][$empId];
                     $grrExamEmployee->status = 0;
                     $grrExamEmployee->exam_status = 0;
                     $grrExamEmployee->save();
@@ -382,10 +288,8 @@ class GrrExamSettingsController extends Controller
             $grrExamSettings->description = $data['exam_description'] ?? null;
             $grrExamSettings->purpose = $data['exam_purpose'] ?? null;
             $grrExamSettings->instructions = $data['exam_instruction'] ?? null;
-            $grrExamSettings->venue = $data['venue'];
             $grrExamSettings->conducted_by = $data['conducted_by'];
             $grrExamSettings->checked_by = implode(',', $data['checked_by']);
-            $grrExamSettings->superior_emp_no = implode(',', $data['superior']);
             $grrExamSettings->status = 0;
             $grrExamSettings->save();
 
@@ -393,8 +297,6 @@ class GrrExamSettingsController extends Controller
                 $grrExamEmployee = new GrrExamEmployees();
                 $grrExamEmployee->exam_grouping_id = $grrExamSettings->id;
                 $grrExamEmployee->emp_id = $empId;
-                $grrExamEmployee->station = $data['employee_station'][$empId];
-                $grrExamEmployee->detailed_station = $data['employee_detailed_station'][$empId];
                 $grrExamEmployee->status = 0;
                 $grrExamEmployee->exam_status = 0;
                 $grrExamEmployee->save();
@@ -428,10 +330,7 @@ class GrrExamSettingsController extends Controller
     public function fetchExamCtrlNumbers()
     {
         // Only exams where at least one employee finished a trial (status >= 1) can be exported
-        $completedExamIds = GrrExamEmployees::where(function ($query) {
-                // A retake resets the status to 0, but the earlier take still has answers
-                $query->where('exam_status', '>=', 1)->orWhere('take', '>', 1);
-            })
+        $completedExamIds = GrrExamEmployees::where('exam_status', '>=', 1)
             ->where('status', 0)
             ->pluck('exam_grouping_id')
             ->unique();
@@ -466,9 +365,7 @@ class GrrExamSettingsController extends Controller
         $exam = GrrExamSettings::with('grrSetting')->findOrFail($request->exam_grouping_id);
 
         $hasCompleted = GrrExamEmployees::where('exam_grouping_id', $exam->id)
-            ->where(function ($query) {
-                $query->where('exam_status', '>=', 1)->orWhere('take', '>', 1);
-            })
+            ->where('exam_status', '>=', 1)
             ->exists();
 
         if (!$hasCompleted) {
@@ -504,25 +401,12 @@ class GrrExamSettingsController extends Controller
                 return [
                     'emp_id'  => $row->emp_id,
                     'name'    => str_replace('Ã±', 'ñ', $name),
-                    'station' => $row->station,
-                    'detailed_station' => $row->detailed_station,
-                    'started' => (int) $row->exam_status !== 0 || (int) $row->take > 1,
-                ];
-            })
-            ->values();
-
-        $concerned = RapidXUser::whereIn('employee_number', $examGrouping->concernedPersonnelList())
-            ->get(['employee_number', 'name', 'email'])
-            ->map(function ($user) {
-                return [
-                    'id'   => $user->employee_number,
-                    'text' => str_replace('Ã±', 'ñ', $user->name) . ' (' . $user->email . ')',
+                    'started' => (int) $row->exam_status !== 0,
                 ];
             })
             ->values();
 
         return response()->json([
-            'superior'       => $concerned,
             'id'             => $examGrouping->id,
             'ctrl_number'    => $examGrouping->ctrl_number,
             'section'        => $examGrouping->section,
@@ -530,7 +414,6 @@ class GrrExamSettingsController extends Controller
             'description'    => $examGrouping->description,
             'purpose'        => $examGrouping->purpose,
             'instructions'   => $examGrouping->instructions,
-            'venue'          => $examGrouping->venue,
             'conducted_by'   => $examGrouping->conducted_by,
             'checked_by'     => $examGrouping->checkedByList(),
             'employees'      => $employees,
