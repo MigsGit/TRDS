@@ -51,8 +51,8 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="font-weight-bold">Training Request Ctrl No.: </label>
-                                        <select class="form-control select2bs5 disqualification-get-training_request-ctrl_no" name="exam_training_request_ctrl_no" id="disqualificationSlctExamTrainingRequestCtrlNo" required></select>
+                                        <label class="font-weight-bold">Disqualification Control No.: </label>
+                                        <select class="form-control select2bs5 disqualification-get-training_request-ctrl_no" name="exam_disqualification_control_no" id="disqualificationSlctExamTrainingRequestCtrlNo" required></select>
                                     </div>
 
                                     <div class="form-group">
@@ -302,7 +302,7 @@
                     alert('Please enter a Date Examination.');
                 }else{
                     let $examinationEmployeeInfo = {
-                        training_request_ctrl_no: $('#disqualificationSlctExamTrainingRequestCtrlNo').val(),
+                        disqualification_control_no: $('#disqualificationSlctExamTrainingRequestCtrlNo').val(),
                         employee_no: $('#disqualificationSlctExamTrainingRequestEmployeeNo').val(),
                         employee_name: $('#disqualificationTxtExamTrainingRequestName').val(),
                         date_hired: $('#disqualificationTxtExamTrainingRequestDateHired').val(),

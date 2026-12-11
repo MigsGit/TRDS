@@ -21,7 +21,7 @@ const DisqualificationGetExamTrainingRequestControlNo = (element) => {
                 if(data.length){
                     html += '<option value="" disabled selected>Select Control No</option>';
                     html += data.map(item => {
-                        const controlNo = item?.ctrl_number ?? 'No Control No';
+                        const controlNo = item?.control_no ?? 'No Control No';
                         return `<option value="${controlNo}">${controlNo}</option>`;
                     }).join('');
                 }else{
@@ -65,14 +65,14 @@ const DisqualificationGetExamTrainingRequestEmployeeNo = (element, selectedContr
             dataType: 'json',
 
             successCallback: function (response) {
-                const examTrainingRequestEmployeeNo = response[0]?.training_request_details || [];
+                const examTrainingRequestEmployeeNo = response || [];
                 let result = '';
 
                 if(examTrainingRequestEmployeeNo.length > 0){
                     result += '<option value="" disabled selected>Select Employee No</option>';
 
                     examTrainingRequestEmployeeNo.forEach(item => {
-                        const employeeNo = item?.emp_no ?? 'No Employee No';
+                        const employeeNo = item?.employee_no ?? 'No Employee No';
                         const employeeName = item?.name ?? 'No Employee Name';
                         const dateHired = item?.date_hired ?? 'No Date Hired';
 
@@ -124,16 +124,10 @@ const DisqualificationGetExamTrainingRequestEmployeeInfo = (employeeNo, controlN
 
         successCallback: function(response){
             if(response.length > 0){
-                if(response[0].training_request_details.length > 0){
-                    for(let index = 0; index < response[0].training_request_details.length; index++){
-                        if(response[0].training_request_details[index].emp_no === employeeNo){
-                            const employeeInfo = response[0].training_request_details[index];
-                            $('#disqualificationTxtExamTrainingRequestName').val(employeeInfo.name)
-                            $('#disqualificationTxtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
-                        }
-                    }
-                }else{
-                    console.log('No data found for employeeNo:', employeeNo, 'and controlNo:', controlNo);
+                const employeeInfo = response[0];
+                if(employeeInfo.employee_no === employeeNo){
+                    $('#disqualificationTxtExamTrainingRequestName').val(employeeInfo.name)
+                    $('#disqualificationTxtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
                 }
             }else{
                 console.log('No data found for employeeNo:', employeeNo, 'and controlNo:', controlNo);

@@ -160,7 +160,7 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label class="font-weight-bold">Training Request Ctrl No.: </label>
+                                                    <label class="font-weight-bold">Disqualification Control No.: </label>
                                                     <input type="text" class="form-control" name="exam_training_request_ctrl_no" id="disqualificationTxtExamTrainingRequestCtrlNo" required>
                                                 </div>
 

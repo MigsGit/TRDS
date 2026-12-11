@@ -3,7 +3,7 @@
 namespace App\Model;
 
 use App\Model\DisqualificationExamResultDetails;
-use App\Model\TrainingRequest;
+use App\Model\Disqualification\P1PersonnelDisqualification;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,9 +17,8 @@ class DisqualificationExamResult extends Model
         return $this->hasMany(DisqualificationExamResultDetails::class, 'exam_result_id', 'id');
     }
 
-    public function training_request_info(){
-        // return $this->hasOne(TrainingRequest::class, 'ctrl_number', 'training_request_ctrl_no')->select('id','ctrl_number');
-        return $this->hasOne(TrainingRequest::class, 'ctrl_number', 'training_request_ctrl_no');
+    public function disqualification_info(){
+        return $this->hasOne(P1PersonnelDisqualification::class, 'control_no', 'disqualification_control_no');
     }
 
 }

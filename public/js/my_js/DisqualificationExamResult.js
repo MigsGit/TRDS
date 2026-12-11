@@ -13,7 +13,7 @@ const DisqualificationGetEmployeeExamResultById = (examResultDetailsId) => {
             console.log('object: ', employeeInfo);
             let examResult = response.exam_result;
 
-            $('#disqualificationTxtExamTrainingRequestCtrlNo').val(employeeInfo.training_request_ctrl_no);
+            $('#disqualificationTxtExamTrainingRequestCtrlNo').val(employeeInfo.disqualification_control_no);
             $('#disqualificationTxtExamTrainingRequestEmployeeNo').val(employeeInfo.employee_no);
             $('#disqualificationTxtExamTrainingRequestName').val(employeeInfo.employee_name);
             $('#disqualificationTxtExamTrainingRequestDateHired').val(employeeInfo.date_hired);

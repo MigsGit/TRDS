@@ -1230,7 +1230,7 @@ class DisqualificationController extends Controller
             ->get();
 
         return response()->json($exams->map(function ($exam) {
-            return ['id' => $exam->id, 'text' => $exam->training_request_ctrl_no];
+            return ['id' => $exam->id, 'text' => $exam->disqualification_control_no];
         })->values());
     }
 
@@ -1272,7 +1272,7 @@ class DisqualificationController extends Controller
 
         return response()->json(array_merge([
             'exam_result_id' => $exam->id,
-            'exam_no' => $exam->training_request_ctrl_no,
+            'exam_no' => $exam->disqualification_control_no,
         ], $this->getExamTakes($exam->id)));
     }
 
@@ -1324,7 +1324,7 @@ class DisqualificationController extends Controller
             P4TheoreticalExam::create([
                 'p1_id' => $p1->id,
                 'exam_result_id' => $exam->id,
-                'exam_no' => $exam->training_request_ctrl_no,
+                'exam_no' => $exam->disqualification_control_no,
                 'first_details_id' => $first['details_id'],
                 'first_result' => $first['result'],
                 'first_incharged' => $request->first_incharged,

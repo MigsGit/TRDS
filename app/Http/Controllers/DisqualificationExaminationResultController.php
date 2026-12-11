@@ -13,10 +13,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 // use DataTables;
 // use PDF;
 
-use App\Model\TrainingRequest;
 use App\Model\DisqualificationQuestionnaires;
 use App\Model\DisqualificationQuestionnaireDetails;
-use App\Model\TrainingRequestDetails;
 
 use App\Model\DisqualificationExamResult;
 use App\Model\DisqualificationExamResultDetails;
