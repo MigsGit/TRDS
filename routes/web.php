@@ -19,6 +19,8 @@ use App\Http\Controllers\TrainingRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\GrrSettingsController;
 use App\Http\Controllers\GrrSeriesSettingsController;
+use App\Http\Controllers\TuCalendarSettingsController;
+use App\Http\Controllers\RecertificationSettingsController;
 use App\Http\Controllers\GrrQuestionnaireSettingsController;
 use App\Http\Controllers\GrrExamSettingsController;
 use App\Http\Controllers\GrrExaminationDashboardController;
@@ -130,6 +132,7 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/fetch_grr_examination_for_employee', 'fetchExaminationForEmployee')->name('fetch_grr_examination_for_employee');
         Route::get('/fetch_grr_exam_result', 'fetchExamResultForEmployee')->name('fetch_grr_exam_result');
         Route::post('/save_grr_exam_answers', 'saveExamAnswers')->name('save_grr_exam_answers');
+        Route::post('/save_grr_exam_pass_fail', 'saveExamPassFail')->name('save_grr_exam_pass_fail');
     });
     Route::get('/dropdown_maintenance', function () {
         return view('dropdown_maintenance');
@@ -444,6 +447,26 @@ Route::middleware('checkSession')->group(function(){
 
     });
 
+    Route::controller(RecertificationSettingsController::class)->group(function () {
+        Route::get('/recertification_settings', 'index')->name('recertification_settings');
+        Route::get('/get_recertification_type_defaults', 'getTypeDefaults')->name('get_recertification_type_defaults');
+        Route::get('/view_recertification_type_settings', 'viewTypeSettings')->name('view_recertification_type_settings');
+        Route::post('/save_recertification_type_settings', 'saveTypeSettings')->name('save_recertification_type_settings');
+        Route::get('/get_recertification_type_settings_by_id', 'getTypeSettingsById')->name('get_recertification_type_settings_by_id');
+        Route::post('/update_recertification_type_settings_status', 'updateTypeSettingsStatus')->name('update_recertification_type_settings_status');
+        Route::get('/view_recertification_station_settings', 'viewStationSettings')->name('view_recertification_station_settings');
+        Route::post('/save_recertification_station_settings', 'saveStationSettings')->name('save_recertification_station_settings');
+        Route::get('/get_recertification_station_settings_by_id', 'getStationSettingsById')->name('get_recertification_station_settings_by_id');
+        Route::post('/update_recertification_station_settings_status', 'updateStationSettingsStatus')->name('update_recertification_station_settings_status');
+    });
+
+    Route::controller(TuCalendarSettingsController::class)->group(function () {
+        Route::get('/view_tu_calendar', 'viewTuCalendar')->name('view_tu_calendar');
+        Route::post('/save_tu_calendar', 'saveTuCalendar')->name('save_tu_calendar');
+        Route::get('/get_tu_calendar_by_id', 'getTuCalendarById')->name('get_tu_calendar_by_id');
+        Route::post('/update_tu_calendar_status', 'updateTuCalendarStatus')->name('update_tu_calendar_status');
+    });
+
     Route::controller(GrrSeriesSettingsController::class)->group(function () {
         Route::get('/view_grr_series', 'viewGrrSeries')->name('view_grr_series');
         Route::post('/save_grr_series', 'saveGrrSeries')->name('save_grr_series');
@@ -469,6 +492,9 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/get_grr_exam_groupings_by_id', 'getGrrExamGroupingsById')->name('get_grr_exam_groupings_by_id');
         Route::post('/update_grr_exam_groupings_status', 'updateGrrExamGroupingsStatus')->name('update_grr_exam_groupings_status');
         Route::get('/fetch_grr_exam_personnel', 'fetchExamPersonnel')->name('fetch_grr_exam_personnel');
+        Route::get('/fetch_grr_exam_venues', 'fetchExamVenues')->name('fetch_grr_exam_venues');
+        Route::get('/fetch_grr_exam_stations', 'fetchExamStations')->name('fetch_grr_exam_stations');
+        Route::get('/search_grr_superior', 'searchSuperior')->name('search_grr_superior');
         Route::get('/fetch_grr_exam_ctrl_numbers', 'fetchExamCtrlNumbers')->name('fetch_grr_exam_ctrl_numbers');
         Route::get('/export_grr_exam_result', 'exportGrrExamResult')->name('export_grr_exam_result');
 
