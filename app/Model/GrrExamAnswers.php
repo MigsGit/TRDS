@@ -10,6 +10,7 @@ class GrrExamAnswers extends Model
 
     protected $fillable = [
         'exam_employee_id',
+        'take',
         'questionnaire_id',
         'trial',
         'answer',
