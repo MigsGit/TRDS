@@ -7,11 +7,8 @@ $(document).ready(function () {
     const $loading = $('#grrDashboardLoading');
     const $trail = $('#grrDashboardTrail');
     const $trailText = $('#grrDashboardTrailText');
-    const EXAM_STATUS = {
-        0: { text: 'Not Started', css: 'badge-secondary' },
-        1: { text: 'In Progress', css: 'badge-warning' },
-        2: { text: 'Completed', css: 'badge-success' }
-    };
+    const TRIAL_BADGE = { 1: 'badge-secondary', 2: 'badge-warning', 3: 'badge-primary' };
+    const TRIAL_HEADER = { 1: 'bg-secondary text-white', 2: 'bg-warning', 3: 'bg-primary text-white' };
 
     let currentRequest = null;
     let grrItems = [];
@@ -139,9 +136,17 @@ $(document).ready(function () {
                 .append($('<div>', { class: 'exam-subtitle', text: item.description || '' }))
                 .append($('<div>', { class: 'exam-purpose', text: item.purpose || '' }))
                 .append(
-                    $('<div>', { class: 'exam-meta' }).append(
-                        $('<div>').append($('<strong>', { text: 'Examinees: ' })).append(document.createTextNode(item.employees_count))
-                    )
+                    $('<div>', { class: 'exam-meta' })
+                        // No examinees left means everyone is done
+                        .append(
+                            $('<div>').append($('<strong>', { text: 'Examinees: ' })).append(
+                                Number(item.employees_count) === 0
+                                    ? $('<span>', { class: 'badge badge-info', text: 'For Checking' })
+                                    : document.createTextNode(item.employees_count)
+                            )
+                        )
+                        .append($('<div>').append($('<strong>', { text: 'Conducted By: ' })).append(document.createTextNode(item.conducted_by || '-')))
+                        .append($('<div>').append($('<strong>', { text: 'Checked By: ' })).append(document.createTextNode(item.checked_by || '-')))
                 );
             $cards.append(cardColumn($card));
         });
@@ -155,20 +160,236 @@ $(document).ready(function () {
 
         $cards.empty();
         employeeItems.forEach(function (employee) {
-            const status = EXAM_STATUS[employee.exam_status] || EXAM_STATUS[0];
-            const statusText = employee.exam_status === 1
-                ? status.text + ' - Trial ' + employee.trial
-                : 'Not Started - Trial ' + (employee.trial || 1);
+            const isDone = employee.exam_status === 3;
+            const trial = employee.trial || 1;
+            let badgeCss = isDone ? 'badge-info' : (TRIAL_BADGE[trial] || 'badge-secondary');
+            let statusText = isDone ? 'For Checking' : 'Trial ' + trial + (employee.exam_status > 0 ? ' - In Progress' : ' - Not Started');
+
+            // Once checked, show the outcome instead of "For Checking"
+            if (isDone && employee.exam_result === 1) {
+                badgeCss = 'badge-success';
+                statusText = 'Passed - Take ' + employee.take;
+            } else if (isDone && employee.exam_result === 2) {
+                badgeCss = 'badge-danger';
+                statusText = 'Failed';
+            }
             const isSelected = selectedEmployee && selectedEmployee.id === employee.id;
 
             const $card = $('<div>', { class: 'exam-card is-clickable' + (isSelected ? ' is-selected' : ''), 'data-id': employee.id })
                 .append($('<div>', { class: 'exam-title', text: employee.name || employee.emp_id }))
                 .append($('<div>', { class: 'exam-subtitle', text: 'Employee No.: ' + employee.emp_id }))
                 .append(
-                    $('<div>', { class: 'text-center' }).append($('<span>', { class: 'badge ' + status.css, text: statusText }))
+                    $('<div>', { class: 'text-center' }).append($('<span>', { class: 'badge p-2 ' + badgeCss, text: statusText }))
                 );
+
+            // A retake: show the current take and keep the result of each previous take (click to view it)
+            if (employee.take > 1) {
+                $card.append($('<div>', { class: 'text-center text-muted mt-2', text: 'Take ' + employee.take + ' of 3' }));
+            }
+
+            if ((employee.history || []).length > 0) {
+                const $history = $('<div>', { class: 'text-center mt-2' });
+                employee.history.forEach(function (entry) {
+                    $history.append(
+                        $('<span>', {
+                            class: 'btnViewPastTake badge mr-1 ' + (entry.exam_result === 1 ? 'badge-success' : 'badge-danger'),
+                            style: 'cursor: pointer;',
+                            title: 'View the result of this take',
+                            'data-take': entry.take,
+                            text: 'Take ' + entry.take + ': ' + (entry.exam_result === 1 ? 'Passed' : 'Failed')
+                        })
+                    );
+                });
+                $card.append($history);
+            }
+
             $cards.append(cardColumn($card));
         });
+    }
+
+    // Passed / Failed buttons (1 - Passed, 2 - Failed, null - not set yet)
+    // isCurrent = false for the result of a previous take: only the badge is shown
+    function buildPassFailControls(currentResult, isCurrent, take) {
+        const $wrap = $('<div>', { class: 'd-flex align-items-center flex-wrap' });
+        const $label = $('<span>', { class: 'badge p-2 mr-3' });
+        const $btnPass = $('<button>', { type: 'button', class: 'btn btn-sm mr-2' }).html('<i class="fas fa-check"></i> Passed');
+        const $btnFail = $('<button>', { type: 'button', class: 'btn btn-sm' }).html('<i class="fas fa-times"></i> Failed');
+
+        function refresh(result) {
+            $label
+                .removeClass('badge-success badge-danger badge-secondary')
+                .addClass(result === 1 ? 'badge-success' : (result === 2 ? 'badge-danger' : 'badge-secondary'))
+                .text(result === 1 ? 'Passed - Take ' + take : (result === 2 ? 'Failed - Take ' + take : 'Result: Pending'));
+
+            // The chosen button is solid, the other is outlined
+            $btnPass.toggleClass('btn-success', result === 1).toggleClass('btn-outline-success', result !== 1);
+            $btnFail.toggleClass('btn-danger', result === 2).toggleClass('btn-outline-danger', result !== 2);
+
+            // Passed is final: no more buttons
+            if (result === 1) {
+                $btnPass.remove();
+                $btnFail.remove();
+            }
+        }
+
+        function save(result) {
+            const verb = result === 1 ? 'Passed' : 'Failed';
+            let message = 'Mark ' + (selectedEmployee ? selectedEmployee.name : 'this employee') + ' as ' + verb + '?';
+
+            if (result === 2) {
+                message += take < 3
+                    ? ' The examination will be reset for a retake (Take ' + (take + 1) + '). The result of this take is kept.'
+                    : ' This was the last take.';
+            }
+
+            Swal.fire({
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes'
+            }).then(function (answer) {
+                if (!answer.isConfirmed) return;
+
+                $btnPass.add($btnFail).prop('disabled', true);
+
+                $.ajax({
+                    type: 'POST',
+                    url: 'save_grr_exam_pass_fail',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    data: {
+                        exam_grouping_id: selectedExam.id,
+                        exam_employee_id: selectedEmployee.id,
+                        exam_result: result
+                    },
+                    dataType: 'json'
+                }).done(function (response) {
+                    // Keep the employee list in sync so the card shows the result when you go back
+                    employeeItems.forEach(function (item) {
+                        if (!selectedEmployee || item.id !== selectedEmployee.id) return;
+
+                        if (response.retake) {
+                            // Failed: the previous result goes to the history and the exam starts again at trial 1
+                            item.history = (item.history || []).concat([{ take: take, exam_result: 2 }]);
+                            item.take = response.take;
+                            item.exam_status = 0;
+                            item.exam_result = null;
+                            item.trial = 1;
+                        } else {
+                            item.exam_result = response.exam_result;
+                        }
+                    });
+
+                    Swal.fire({ icon: 'success', text: response.message, timer: 2000, showConfirmButton: false });
+
+                    if (response.retake) {
+                        // Back to the employee list, where the employee is ready for the retake
+                        $('#btnGrrDashboardBack').trigger('click');
+                        return;
+                    }
+
+                    refresh(response.exam_result);
+                }).fail(function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        text: (xhr.responseJSON && xhr.responseJSON.message) || 'Unable to save the result.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }).always(function () {
+                    $btnPass.add($btnFail).prop('disabled', false);
+                });
+            });
+        }
+
+        $btnPass.on('click', function () { save(1); });
+        $btnFail.on('click', function () { save(2); });
+
+        refresh(currentResult === 1 || currentResult === 2 ? currentResult : null);
+
+        $wrap.append($label);
+
+        // Buttons only while the result can still be set: never once Passed, never for a previous take
+        if (currentResult !== 1 && isCurrent !== false) {
+            $wrap.append($btnPass).append($btnFail);
+        }
+
+        // Already Failed but not retaken yet (e.g. marked before retakes existed): start the next take
+        if (isCurrent !== false && currentResult === 2 && take < 3) {
+            const $btnRetake = $('<button>', { type: 'button', class: 'btn btn-sm btn-primary ml-3' })
+                .html('<i class="fas fa-redo"></i> Start Retake (Take ' + (take + 1) + ')')
+                .on('click', function () { save(2); });
+
+            $wrap.append($btnRetake);
+        }
+
+        return $wrap;
+    }
+
+    function renderResult(data) {
+        const exam = data.exam || {};
+        const employee = data.employee || {};
+        const rows = data.rows || [];
+        const passed = rows.filter(function (row) { return row.score === 'Yes'; }).length;
+
+        const $header = $('<div>', { class: 'card' }).append(
+            $('<div>', { class: 'card-body' })
+                .append($('<h4>', { class: 'mb-3', text: 'Examination ' + (exam.ctrl_number || '') + ' - Result' + (data.take > 1 || data.is_current === false ? ' (Take ' + data.take + ')' : '') }))
+                .append($('<span>', { class: 'badge badge-info p-2 mb-3', text: 'For Checking - ' + (data.date_taken || '-') }))
+                .append($('<div>', { class: 'mb-1' }).append($('<strong>', { text: 'Examinee: ' })).append(document.createTextNode((employee.name || '') + ' (' + (employee.emp_id || '') + ')')))
+                .append($('<div>', { class: 'mb-1' }).append($('<strong>', { text: 'Description: ' })).append(document.createTextNode(exam.description || '-')))
+                .append($('<div>', { class: 'mb-3' }).append($('<strong>', { text: 'Score: ' })).append(document.createTextNode(passed + ' / ' + rows.length)))
+                .append(buildPassFailControls(data.exam_result, data.is_current !== false, data.take || 1))
+        );
+
+        function answerCell(answer, reference) {
+            const $td = $('<td>', { class: 'text-center' });
+            if (answer === null || answer === undefined) return $td.text('-');
+            return $td.text(answer).addClass(answer === reference ? '' : 'text-danger font-weight-bold');
+        }
+
+        const $head = $('<tr>')
+            .append($('<th>', { text: 'Sample No' }))
+            .append($('<th>', { text: 'Reference' }))
+            .append($('<th>', { text: 'Series Name' }))
+            .append($('<th>', { text: 'Defect' }))
+            .append($('<th>', { text: 'Location' }))
+            .append($('<th>', { class: 'text-center ' + TRIAL_HEADER[1], text: 'Trial 1 Answer' }))
+            .append($('<th>', { class: 'text-center ' + TRIAL_HEADER[2], text: 'Trial 2 Answer' }))
+            .append($('<th>', { class: 'text-center ' + TRIAL_HEADER[3], text: 'Trial 3 Answer' }))
+            .append($('<th>', { class: 'text-center', text: 'Score' }));
+
+        const $body = $('<tbody>');
+        if (rows.length === 0) {
+            $body.append($('<tr>').append($('<td>', { colspan: 9, class: 'text-center text-muted', text: 'No questionnaire items found.' })));
+        }
+        rows.forEach(function (row) {
+            $body.append(
+                $('<tr>')
+                    .append($('<td>', { text: row.number }))
+                    .append($('<td>', { class: 'text-center', text: row.reference || '-' }))
+                    .append($('<td>', { text: row.series_name || '-' }))
+                    .append($('<td>', { text: row.defect || '-' }))
+                    .append($('<td>', { text: row.location || '-' }))
+                    .append(answerCell(row.trial_1, row.reference))
+                    .append(answerCell(row.trial_2, row.reference))
+                    .append(answerCell(row.trial_3, row.reference))
+                    .append(
+                        $('<td>', { class: 'text-center' }).append(
+                            $('<span>', { class: 'badge ' + (row.score === 'Yes' ? 'badge-success' : 'badge-danger'), text: row.score })
+                        )
+                    )
+            );
+        });
+
+        const $table = $('<table>', { class: 'table table-bordered table-sm table-hover bg-white mb-0' })
+            .append($('<thead>', { class: 'thead-light' }).append($head))
+            .append($body);
+
+        $cards.empty().append(
+            $('<div>', { class: 'col-12 mt-3' })
+                .append($header)
+                .append($('<div>', { class: 'card mt-3' }).append($('<div>', { class: 'table-responsive' }).append($table)))
+        );
     }
 
     function renderExamination(data) {
@@ -188,7 +409,7 @@ $(document).ready(function () {
                 .append($('<h4>', { class: 'mb-3', text: 'Examination ' + (exam.ctrl_number || '') }))
                 .append(
                     $('<div>', { class: 'mb-3' }).append(
-                        $('<span>', { class: 'badge badge-info p-2', text: 'Trial ' + currentTrial + ' of 3 - ' + (data.trial_label || '') })
+                        $('<span>', { class: 'badge p-2 ' + (TRIAL_BADGE[currentTrial] || 'badge-secondary'), text: (data.take > 1 ? 'Take ' + data.take + ' - ' : '') + 'Trial ' + currentTrial + ' of 3 - ' + (data.trial_label || '') })
                     )
                 )
                 .append(infoRow('Examinee', (employee.name || '') + ' (' + (employee.emp_id || '') + ')'))
@@ -212,24 +433,23 @@ $(document).ready(function () {
                                 .append($('<span>', { class: 'badge badge-dark mr-3 mt-1', text: question.number }))
                                 .append(
                                     $('<div>', { class: 'flex-grow-1' })
-                                        .append(infoRow('Defect', question.defect))
+                                        .append(infoRow('Series Name', question.series_name))
                                         .append(infoRow('Location', question.location))
                                         .append(
                                             $('<div>', { class: 'form-group mt-2 mb-0' })
-                                                .append($('<label>', { for: inputId, class: 'font-weight-bold', text: 'Answer (0 or 1)' }))
-                                                .append($('<input>', {
-                                                    type: 'text',
-                                                    id: inputId,
-                                                    class: 'form-control grr-answer-input',
-                                                    maxlength: 1,
-                                                    inputmode: 'numeric',
-                                                    pattern: '[01]',
-                                                    autocomplete: 'off',
-                                                    placeholder: '0 or 1',
-                                                    style: 'max-width: 120px;',
-                                                    'data-question-id': question.id,
-                                                    required: true
-                                                }))
+                                                .append($('<label>', { for: inputId, class: 'font-weight-bold', text: 'Answer' }))
+                                                .append(
+                                                    $('<select>', {
+                                                        id: inputId,
+                                                        class: 'form-control grr-answer-input',
+                                                        style: 'max-width: 120px;',
+                                                        'data-question-id': question.id,
+                                                        required: true
+                                                    })
+                                                        .append($('<option>', { value: '', text: '-- Select --' }))
+                                                        .append($('<option>', { value: '0', text: '0' }))
+                                                        .append($('<option>', { value: '1', text: '1' }))
+                                                )
                                         )
                                 )
                         )
@@ -290,11 +510,6 @@ $(document).ready(function () {
             }).done(function (response) {
                 Swal.fire({ icon: 'success', text: response.message || 'Answers saved successfully!', timer: 2000, showConfirmButton: false });
 
-                if (response.completed) {
-                    const exam = examItems.find(function (item) { return item.id === selectedExam.id; });
-                    if (exam && exam.employees_count > 0) exam.employees_count--;
-                }
-
                 // Return to the examinee list; remaining trials are taken from there.
                 selectedEmployee = null;
                 currentTrial = 0;
@@ -316,10 +531,6 @@ $(document).ready(function () {
             });
         });
     }
-
-    $cards.on('input paste', '.grr-answer-input', function () {
-        $(this).val($(this).val().replace(/[^01]/g, '').slice(0, 1));
-    });
 
     $cards.on('submit', '#formGrrExamAnswers', function (e) {
         e.preventDefault();
@@ -353,7 +564,27 @@ $(document).ready(function () {
         });
     });
 
-    $cards.on('click', '.exam-card.is-clickable', function () {
+    // Result of a previous take (kept after a failed take was retaken)
+    $cards.on('click', '.btnViewPastTake', function () {
+        const id = $(this).closest('.exam-card').data('id');
+        const employee = employeeItems.find(function (item) { return item.id === id; });
+        if (!employee || selectedEmployee) return;
+
+        selectedEmployee = { id: employee.id, emp_id: employee.emp_id, name: employee.name };
+        updateTrail();
+        notifyFilterChanged();
+
+        load(
+            'fetch_grr_exam_result',
+            { exam_grouping_id: selectedExam.id, exam_employee_id: employee.id, take: $(this).data('take') },
+            function (data) { renderResult(Array.isArray(data) ? {} : data); }
+        );
+    });
+
+    $cards.on('click', '.exam-card.is-clickable', function (e) {
+        // A click on a past-take badge is handled above
+        if ($(e.target).closest('.btnViewPastTake').length) return;
+
         const id = $(this).data('id');
 
         // Step 1: GRR card -> grr_exam_settings
@@ -397,10 +628,13 @@ $(document).ready(function () {
             updateTrail();
             notifyFilterChanged();
 
-            load('fetch_grr_examination_for_employee', {
-                exam_grouping_id: selectedExam.id,
-                exam_employee_id: employee.id
-            }, renderExamination);
+            const params = { exam_grouping_id: selectedExam.id, exam_employee_id: employee.id };
+
+            if (employee.exam_status === 3) {
+                load('fetch_grr_exam_result', params, function (data) { renderResult(Array.isArray(data) ? {} : data); });
+            } else {
+                load('fetch_grr_examination_for_employee', params, renderExamination);
+            }
         }
     });
 

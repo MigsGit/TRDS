@@ -136,6 +136,36 @@
                 </li>
 
                 <li class="nav-item has-treeview">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cogs"></i>
+                        <p>
+                            Disqualification Exam
+                            <i class="fas fa-angle-left right"></i>
+                        </p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a href="{{ route('disqualification_questionnaire') }}" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Questionnaire</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('disqualificationExamDashboard') }}" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Examination</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('disqualification_examination_result') }}" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Exam Result</p>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item has-treeview">
                     <a href="" data-toggle="modal" data-target="#modalOnGoing" class="nav-link">
                         <i class="nav-icon fas fa-users"></i>
                         <p>[Nessa] Personal Skill Matrix </p>

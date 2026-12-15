@@ -320,6 +320,9 @@ class DisqualificationController extends Controller
                 return [
                     'employee_no' => $employeeNo,
                     'employee_name' => $employeeRecord ? $employeeRecord->employee_info->EmpName : null,
+                    // 'employee_name' => ($employeeRecord && $employeeRecord->employee_info)
+                    //                     ? $employeeRecord->employee_info->EmpName
+                    //                     : null,
                     'position' => $first->position,
                     'section' => $first->section,
                     'stations' => $records

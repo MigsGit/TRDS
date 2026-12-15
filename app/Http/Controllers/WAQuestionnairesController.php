@@ -23,7 +23,7 @@ class WAQuestionnairesController extends Controller
     // ===========================================================================================================================================================
     // ====================================================================== Questionnaire ======================================================================
     // ===========================================================================================================================================================
-	public function viewQuestionnaire(){
+	public function wa_viewQuestionnaire(){
         $questionnaires = WAQuestionnaires::where('logdel', 0)->get();
 
         return DataTables::of($questionnaires)
@@ -38,21 +38,21 @@ class WAQuestionnairesController extends Controller
                 $result .=  '   <div class="dropdown-menu dropdown-menu-right">';
 
                 if($questionnaire->revision != 0){
-                    $result .=  '   <button type="button" class="btn text-center dropdown-item actionViewRevisionQuestionnaire" questionnaire-id="' . $questionnaire->id . '" data-toggle="modal" data-target="#modalCreateUpdateQuestionnaire" title="View Questionnaire"><i class="fa fa-eye"></i> Revision</button>';
+                    $result .=  '   <button type="button" class="btn text-center dropdown-item wa_actionViewRevisionQuestionnaire" questionnaire-id="' . $questionnaire->id . '" data-toggle="modal" data-target="#wa_modalCreateUpdateQuestionnaire" title="View Questionnaire"><i class="fa fa-eye"></i> Revision</button>';
                 }
 
-                $result .=  '       <button type="button" class="btn text-center dropdown-item actionUpdateQuestionnaire" questionnaire-id="' . $questionnaire->id . '" data-toggle="modal" data-target="#modalCreateUpdateQuestionnaire" title="Update Questionnaire"><i class="fa fa-edit"></i> Update</button>';
-                $result .=  '       <button type="button" class="btn text-center dropdown-item actionQuestionnaireDetails" questionnaire-id="' . $questionnaire->id . '" questionnaire-revision="' . $questionnaire->revision . '" questionnaire-exam_title="' . $questionnaire->exam_title . '" questionnaire-description="' . $questionnaire->description . '" data-toggle="modal" data-target="#modalQuestionnaireDetails" title="Questionnaire Details"><i class="fa fa-list-ul"></i> Details</button>';
-                $result .=  '       <button type="button" class="btn text-center dropdown-item actionCopyQuestionnaire" questionnaire-id="' . $questionnaire->id . '" questionnaire-description="' . $questionnaire->description . '" title="Copy Questionnaire"><i class="fa fa-copy"></i>&nbsp;  Copy&emsp;</button>';
-                $result .=  '       <button type="button" class="btn text-center dropdown-item actionChangeQuestionnaireStatus" questionnaire-id="' . $questionnaire->id . '" status="1" data-toggle="modal" data-target="#modalChangeQuestionnaireStatus" title="Deactivate Questionnaire"><i class="fa fa-ban"></i> Inactive</button>';
+                $result .=  '       <button type="button" class="btn text-center dropdown-item wa_actionUpdateQuestionnaire" questionnaire-id="' . $questionnaire->id . '" data-toggle="modal" data-target="#wa_modalCreateUpdateQuestionnaire" title="Update Questionnaire"><i class="fa fa-edit"></i> Update</button>';
+                $result .=  '       <button type="button" class="btn text-center dropdown-item wa_actionQuestionnaireDetails" questionnaire-id="' . $questionnaire->id . '" questionnaire-revision="' . $questionnaire->revision . '" questionnaire-exam_title="' . $questionnaire->exam_title . '" questionnaire-description="' . $questionnaire->description . '" data-toggle="modal" data-target="#wa_modalQuestionnaireDetails" title="Questionnaire Details"><i class="fa fa-list-ul"></i> Details</button>';
+                $result .=  '       <button type="button" class="btn text-center dropdown-item wa_actionCopyQuestionnaire" questionnaire-id="' . $questionnaire->id . '" questionnaire-description="' . $questionnaire->description . '" title="Copy Questionnaire"><i class="fa fa-copy"></i>&nbsp;  Copy&emsp;</button>';
+                $result .=  '       <button type="button" class="btn text-center dropdown-item wa_actionChangeQuestionnaireStatus" questionnaire-id="' . $questionnaire->id . '" status="1" data-toggle="modal" data-target="#wa_modalChangeQuestionnaireStatus" title="Deactivate Questionnaire"><i class="fa fa-ban"></i> Inactive</button>';
                 $result .=  '   </div>';
                 $result .=  '</div>';
 
             }else{
-                $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionChangeQuestionnaireStatus" questionnaire-id="' . $questionnaire->id . '" status="0" data-toggle="modal" data-target="#modalChangeQuestionnaireStatus" title="Activate Questionnaire"><i class="fas fa-redo"></i></button>';
+                $result .= '<button type="button" class="btn btn-warning btn-sm text-center wa_actionChangeQuestionnaireStatus" questionnaire-id="' . $questionnaire->id . '" status="0" data-toggle="modal" data-target="#wa_modalChangeQuestionnaireStatus" title="Activate Questionnaire"><i class="fas fa-redo"></i></button>';
             }
 
-            $result .= '<a  href="view_pdf_questionnaire/' . $questionnaire->id . '" target="_blank"
+            $result .= '<a  href="wa_view_pdf_questionnaire/' . $questionnaire->id . '" target="_blank"
                                 class="btn btn-warning btn-sm mt-3 w-100"
                                 target="_blank"
                                 title="View PDF">
@@ -78,7 +78,7 @@ class WAQuestionnairesController extends Controller
         ->make(true);
     }
 
-    public function getSystemoneHrisDepartment(Request $request){
+    public function wa_getSystemoneHrisDepartment(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $hris_department = SystemOneHrisDepartment::where('Department', '!=', 'Board of Directors')->where('isActive', '1')->orderBy('Department', 'ASC')->get();
@@ -86,7 +86,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($hris_department);
     }
 
-    public function getSystemoneHrisPosition(Request $request){
+    public function wa_getSystemoneHrisPosition(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $hris_position = SystemOneHrisPosition::where('level', '<', '3')->orderBy('Position', 'ASC')->get();
@@ -94,7 +94,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($hris_position);
     }
 
-    public function getSystemoneHrisSection(Request $request){
+    public function wa_getSystemoneHrisSection(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $hris_section =
@@ -108,7 +108,7 @@ class WAQuestionnairesController extends Controller
         return response()->json($hris_section);
     }
 
-    public function getExamTitle(Request $request){
+    public function wa_getExamTitle(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $exam_title = WAExamTitle::where('status', 0)->where('logdel', 0)->orderBy('exam_title', 'ASC')->get();
@@ -116,32 +116,32 @@ class WAQuestionnairesController extends Controller
         return response()->json($exam_title);
     }
 
-    public function createUpdateQuestionnaire(Request $request){
+    public function wa_createUpdateQuestionnaire(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $data = $request->all();
         $validator = Validator::make($data, [
-            'questionnaire_category'        => 'required',
-            'questionnaire_title'           => 'required',
-            'questionnaire_description'     => 'required',
-            'questionnaire_purpose'         => 'required',
-            'questionnaire_position'        => 'required',
-            'questionnaire_passing_score'   => 'required',
-            'questionnaire_instruction'     => 'required',
-            'questionnaire_department'      => 'required',
-            'questionnaire_product_line'    => 'required'
+            'wa_questionnaire_category'        => 'required',
+            'wa_questionnaire_title'           => 'required',
+            'wa_questionnaire_description'     => 'required',
+            'wa_questionnaire_purpose'         => 'required',
+            'wa_questionnaire_position'        => 'required',
+            'wa_questionnaire_passing_score'   => 'required',
+            'wa_questionnaire_instruction'     => 'required',
+            'wa_questionnaire_department'      => 'required',
+            'wa_questionnaire_product_line'    => 'required'
         ]);
 
         $questionnaires_record = [
-            'category'          => $request->questionnaire_category,
-            'exam_title'        => $request->questionnaire_title,
-            'description'       => $request->questionnaire_description,
-            'purpose'           => $request->questionnaire_purpose,
-            'position'          => $request->questionnaire_position,
-            'passing_score'     => $request->questionnaire_passing_score,
-            'exam_instruction'  => $request->questionnaire_instruction,
-            'department'        => $request->questionnaire_department,
-            'product_line'      => $request->questionnaire_product_line,
+            'category'          => $request->wa_questionnaire_category,
+            'exam_title'        => $request->wa_questionnaire_title,
+            'description'       => $request->wa_questionnaire_description,
+            'purpose'           => $request->wa_questionnaire_purpose,
+            'position'          => $request->wa_questionnaire_position,
+            'passing_score'     => $request->wa_questionnaire_passing_score,
+            'exam_instruction'  => $request->wa_questionnaire_instruction,
+            'department'        => $request->wa_questionnaire_department,
+            'product_line'      => $request->wa_questionnaire_product_line,
         ];
 
         if($validator->fails()){
@@ -149,10 +149,10 @@ class WAQuestionnairesController extends Controller
         }else{
             DB::beginTransaction();
             try{
-                $check_data = WAQuestionnaires::where('id', $request->questionnaire_id)->where('logdel', 0)->exists();
+                $check_data = WAQuestionnaires::where('id', $request->wa_questionnaire_id)->where('logdel', 0)->exists();
                 if($check_data == 0){
                     $exists = WAQuestionnaires::where([
-                        'id'   => $request->questionnaire_id,
+                        'id'   => $request->wa_questionnaire_id,
                         'logdel' => 0,
                     ])->exists();
 
@@ -165,7 +165,7 @@ class WAQuestionnairesController extends Controller
                     WAQuestionnaires::insert($questionnaires_record);
                 }else{
                     $data_checking = array_merge($questionnaires_record, [
-                        'id'     => $request->questionnaire_id,
+                        'id'     => $request->wa_questionnaire_id,
                         'logdel' => 0,
                     ]);
 
@@ -176,10 +176,10 @@ class WAQuestionnairesController extends Controller
                     }else{
                         $questionnaires_record['updated_at']    = date('Y-m-d H:i:s');
 
-                        WAQuestionnaires::where('id', $request->questionnaire_id)->where('logdel', 0)->update($questionnaires_record);
+                        WAQuestionnaires::where('id', $request->wa_questionnaire_id)->where('logdel', 0)->update($questionnaires_record);
 
-                        $questionnaires_record['id'] = $request->questionnaire_id;
-                        WAExamResultDetails::where('questionnaire_id', $request->questionnaire_id)
+                        $questionnaires_record['id'] = $request->wa_questionnaire_id;
+                        WAExamResultDetails::where('questionnaire_id', $request->wa_questionnaire_id)
                             ->where('logdel', 0)
                             ->where('status', 0)
                             ->update([
@@ -197,7 +197,7 @@ class WAQuestionnairesController extends Controller
         }
     }
 
-    public function getQuestionnaireById(Request $request){
+    public function wa_getQuestionnaireById(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $questionnaire_info =
@@ -209,12 +209,12 @@ class WAQuestionnairesController extends Controller
         return response()->json($questionnaire_info);
     }
 
-    public function changeQuestionnaireStatus(Request $request){
+    public function wa_changeQuestionnaireStatus(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();
         try{
-            WAQuestionnaires::where('id', $request->questionnaire_id)->where('logdel', 0)->update(['status' => $request->status]);
+            WAQuestionnaires::where('id', $request->wa_questionnaire_id)->where('logdel', 0)->update(['status' => $request->wa_status]);
             DB::commit();
             return response()->json(['hasError' => 0]);
         }catch (\Exception $e){
@@ -223,7 +223,7 @@ class WAQuestionnairesController extends Controller
         }
     }
 
-    public function viewPdfQuestionnaire($id){
+    public function wa_viewPdfQuestionnaire($id){
         $questionnaire_detail = WAQuestionnaires::with([
                 'questionnaire_details' => function ($query) {
                     $query->where('status', 0)
@@ -247,16 +247,16 @@ class WAQuestionnairesController extends Controller
         );
     }
 
-    public function copyPreview(Request $request){
+    public function wa_copyPreview(Request $request){
         $request->validate([
-            'questionnaire_id' => 'required|integer'
+            'wa_questionnaire_id' => 'required|integer'
         ]);
 
         $questionnaire = WAQuestionnaires::with('questionnaire_details')
-            ->where('id', $request->questionnaire_id)
+            ->where('id', $request->wa_questionnaire_id)
             ->where('status', 0)
             ->where('logdel', 0)
-            ->findOrFail($request->questionnaire_id);
+            ->findOrFail($request->wa_questionnaire_id);
 
 
         return response()->json([
@@ -264,17 +264,17 @@ class WAQuestionnairesController extends Controller
         ]);
     }
 
-    public function copyQuestionnaire(Request $request){
+    public function wa_copyQuestionnaire(Request $request){
         $request->validate([
-            'questionnaire_id' => 'required|integer',
-            'description'      => 'required|string'
+            'wa_questionnaire_id' => 'required|integer',
+            'wa_description'   => 'required|string'
         ]);
 
         try {
             $newQuestionnaire = DB::transaction(function () use ($request) {
                 // GET ORIGINAL QUESTIONNAIRE WITH DETAILS
                 $questionnaire = WAQuestionnaires::with('questionnaire_details')
-                    ->where('id', $request->questionnaire_id)
+                    ->where('id', $request->wa_questionnaire_id)
                     ->where('status', 0)
                     ->where('logdel', 0)
                     ->first();
@@ -287,7 +287,7 @@ class WAQuestionnairesController extends Controller
                 * COPY QUESTIONNAIRES TABLE
                 */
                 $newQuestionnaire = $questionnaire->replicate();
-                $newQuestionnaire->description = $request->description;
+                $newQuestionnaire->description = $request->wa_description;
                 $newQuestionnaire->timestamps = false;
                 $newQuestionnaire->created_at = now();
                 $newQuestionnaire->updated_at = null;
@@ -321,7 +321,7 @@ class WAQuestionnairesController extends Controller
                 'message' => $e->getMessage(),
                 'line' => $e->getLine(),
                 'file' => $e->getFile(),
-                'questionnaire_id' => $request->questionnaire_id
+                'questionnaire_id' => $request->wa_questionnaire_id
             ]);
 
             return response()->json([
@@ -334,7 +334,7 @@ class WAQuestionnairesController extends Controller
     // ===========================================================================================================================================================
     // ================================================================= Questionnaire Details ===================================================================
     // ===========================================================================================================================================================
-	public function viewQuestionnaireDetails(Request $request){
+	public function wa_viewQuestionnaireDetails(Request $request){
         $questionnaire_details = WAQuestionnaireDetails::where('questionnaire_id', $request->questionnaireId)->where('revision', $request->questionnaireRevision)->where('status', 0)->where('logdel', 0)->get();
         $passingScore = WAQuestionnaires::where('id', $request->questionnaireId)->where('status', 0)->where('logdel', 0)->value('passing_score');
         $totalPoints = $questionnaire_details->sum('points');
@@ -348,10 +348,10 @@ class WAQuestionnairesController extends Controller
             $result =   '<center>';
 
             if($questionnaire_detail->status == 0){
-                $result .= '<button type="button" class="btn btn-dark btn-sm text-center actionUpdateQuestionnaireDetails mr-2" questionnaire_detail-id="' . $questionnaire_detail->id . '" questionnaire_detail-revision="' . $questionnaire_detail->revision . '" data-toggle="modal" data-target="#modalCreateUpdateQuestionnaireDetails" title="Update Questionnaire Details"><i class="fas fa-edit"></i></button>';
-                $result .= '<button type="button" class="btn btn-danger btn-sm text-center actionChangeQuestionnaireDetailsStatus" questionnaire_detail-id="' . $questionnaire_detail->id . '" questionnaire_detail-revision="' . $questionnaire_detail->revision . '" status="1" data-toggle="modal" data-target="#modalChangeQuestionnaireDetailsStatus" title="Deactive Questionnaire"><i class="fas fa-redo"></i></button>';
+                $result .= '<button type="button" class="btn btn-dark btn-sm text-center wa_actionUpdateQuestionnaireDetails mr-2" questionnaire_detail-id="' . $questionnaire_detail->id . '" questionnaire_detail-revision="' . $questionnaire_detail->revision . '" data-toggle="modal" data-target="#wa_modalCreateUpdateQuestionnaireDetails" title="Update Questionnaire Details"><i class="fas fa-edit"></i></button>';
+                $result .= '<button type="button" class="btn btn-danger btn-sm text-center wa_actionChangeQuestionnaireDetailsStatus" questionnaire_detail-id="' . $questionnaire_detail->id . '" questionnaire_detail-revision="' . $questionnaire_detail->revision . '" status="1" data-toggle="modal" data-target="#wa_modalChangeQuestionnaireDetailsStatus" title="Deactive Questionnaire"><i class="fas fa-redo"></i></button>';
             }else{
-                $result .= '<button type="button" class="btn btn-warning btn-sm text-center actionChangeQuestionnaireDetailsStatus" questionnaire_detail-id="' . $questionnaire_detail->id . '" questionnaire_detail-revision="' . $questionnaire_detail->revision . '" status="0" data-toggle="modal" data-target="#modalChangeQuestionnaireDetailsStatus" title="Activate Questionnaire"><i class="fas fa-redo"></i></button>';
+                $result .= '<button type="button" class="btn btn-warning btn-sm text-center wa_actionChangeQuestionnaireDetailsStatus" questionnaire_detail-id="' . $questionnaire_detail->id . '" questionnaire_detail-revision="' . $questionnaire_detail->revision . '" status="0" data-toggle="modal" data-target="#wa_modalChangeQuestionnaireDetailsStatus" title="Activate Questionnaire"><i class="fas fa-redo"></i></button>';
             }
 
             $result .=  '</center>';
@@ -418,15 +418,15 @@ class WAQuestionnairesController extends Controller
         ->make(true);
     }
 
-    public function createUpdateQuestionnaireDetails(Request $request){
+    public function wa_createUpdateQuestionnaireDetails(Request $request){
         date_default_timezone_set('Asia/Manila');
         $data = $request->all();
         $type = '';
-        switch($request->questionnaire_category_type){
+        switch($request->wa_questionnaire_category_type){
             case '0':
-                $questions = $request->input('questionnaire_question', '[]');
-                $choices   = $request->input('choices', '[]');
-                $answers   = $request->input('answer', '[]');
+                $questions = $request->input('wa_questionnaire_question', '[]');
+                $choices   = $request->input('wa_choices', '[]');
+                $answers   = $request->input('wa_answer', '[]');
 
                 $questions = is_array($questions) ? $questions : json_decode($questions, true);
                 $choices   = is_array($choices) ? $choices : json_decode($choices, true);
@@ -448,9 +448,9 @@ class WAQuestionnairesController extends Controller
 
             case '1':
                 $type       = '1';
-                $questions  = $request->input('questionnaire_question', '[]');
-                $choices    = $request->input('choices', '[]');
-                $answers    = $request->input('identification', '[]');
+                $questions  = $request->input('wa_questionnaire_question', '[]');
+                $choices    = $request->input('wa_choices', '[]');
+                $answers    = $request->input('wa_identification', '[]');
 
                 $questions  = is_array($questions) ? $questions : json_decode($questions, true);
                 $choices    = is_array($choices) ? $choices : json_decode($choices, true);
@@ -472,9 +472,9 @@ class WAQuestionnairesController extends Controller
 
             case '2':
                 $type       = '2';
-                $questions  = $request->input('questionnaire_question', '[]');
-                $choices    = $request->input('choices', '[]');
-                $answers    = $request->input('answer', '[]');
+                $questions  = $request->input('wa_questionnaire_question', '[]');
+                $choices    = $request->input('wa_choices', '[]');
+                $answers    = $request->input('wa_answer', '[]');
 
                 $questions  = is_array($questions) ? $questions : json_decode($questions, true);
                 $choices    = is_array($choices) ? $choices : json_decode($choices, true);
@@ -499,36 +499,36 @@ class WAQuestionnairesController extends Controller
         }
 
         $validator = Validator::make($data, [
-            'questionnaire_category_type' => 'required',
-            'questionnaire_points'        => 'required',
+            'wa_questionnaire_category_type' => 'required',
+            'wa_questionnaire_points'        => 'required',
         ]);
 
         $questionnaires_record = [
-            'category_type'             => $request->questionnaire_category_type,
-            'points'                    => $request->questionnaire_points,
+            'category_type'             => $request->wa_questionnaire_category_type,
+            'points'                    => $request->wa_questionnaire_points,
             'answer_choices_question'   => json_encode($result)
         ];
 
         $map = [
-            '1' => 'question_type',
-            '2' => 'questionnaire_description',
+            '1' => 'wa_question_type',
+            '2' => 'wa_questionnaire_description',
         ];
 
         if(isset($map[$type])){
             $questionnaires_record[$type === '1' ? 'type' : 'description'] = $request->{$map[$type]};
         }
 
-        if($request->hasFile('upload_image')){
-            $original_filename = $request->file('upload_image')->getClientOriginalName();
+        if($request->hasFile('wa_upload_image')){
+            $original_filename = $request->file('wa_upload_image')->getClientOriginalName();
             $filename = preg_replace('/[^A-Za-z0-9\.\-]/', '_', $original_filename);
 
             Storage::putFileAs(
                 'public/questionnaire_attachment',
-                $request->file('upload_image'),
+                $request->file('wa_upload_image'),
                 $filename
             );
         }else{
-            $filename = !empty($request->upload_image) ? preg_replace('/[^A-Za-z0-9\.\-]/', '_', $request->upload_image) : null;
+            $filename = !empty($request->wa_upload_image) ? preg_replace('/[^A-Za-z0-9\.\-]/', '_', $request->wa_upload_image) : null;
         }
 
         if($validator->fails()){
@@ -540,8 +540,8 @@ class WAQuestionnairesController extends Controller
                     $duplicate = WAQuestionnaireDetails::where('image', $filename)
                         ->where('logdel', 0);
 
-                    if(!empty($request->questionnaire_details_pkid)){
-                        $duplicate->where('id', '!=', $request->questionnaire_details_pkid);
+                    if(!empty($request->wa_questionnaire_details_pkid)){
+                        $duplicate->where('id', '!=', $request->wa_questionnaire_details_pkid);
                     }
 
                     if($duplicate->exists()){
@@ -550,24 +550,24 @@ class WAQuestionnairesController extends Controller
                 }
 
                 $test =
-                    WAQuestionnaireDetails::where('questionnaire_id', $request->questionnaire_details_fkid)
-                        ->where('revision', $request->questionnaire_details_revision)
+                    WAQuestionnaireDetails::where('questionnaire_id', $request->wa_questionnaire_details_fkid)
+                        ->where('revision', $request->wa_questionnaire_details_revision)
                         ->where('status', 0)
                         ->where('logdel', 0)
                         ->get();
 
 
-                $tist = WAQuestionnaires::where('id', $request->questionnaire_details_fkid)
+                $tist = WAQuestionnaires::where('id', $request->wa_questionnaire_details_fkid)
                     ->where('status', 0)
                     ->where('logdel', 0)
                     ->first();
 
                 $total_points = $test->sum('points');
-                $new_total_points = $total_points + $request->questionnaire_points;
+                $new_total_points = $total_points + $request->wa_questionnaire_points;
                 $passing_score = optional($tist)->passing_score ?? 0;
                 // $passing_score = optional($test->first()->questionare_title_info)->passing_score ?? 0;
 
-                if($request->questionnaire_details_pkid == ''){
+                if($request->wa_questionnaire_details_pkid == ''){
                     if ($new_total_points > $passing_score) {
                         return response()->json([
                             'result'  => 0,
@@ -591,20 +591,20 @@ class WAQuestionnairesController extends Controller
                     }
 
                     $questionnaires_record['exam_no'] = $next_package_count;
-                    $questionnaires_record['questionnaire_id'] = $request->questionnaire_details_fkid;
-                    $questionnaires_record['points'] = $request->questionnaire_points;
+                    $questionnaires_record['questionnaire_id'] = $request->wa_questionnaire_details_fkid;
+                    $questionnaires_record['points'] = $request->wa_questionnaire_points;
                     $questionnaires_record['image'] = $filename;
                     $questionnaires_record['created_by'] = '';
                     $questionnaires_record['created_at'] = now();
 
                     WAQuestionnaireDetails::insert($questionnaires_record);
                 }else{
-                    $record = WAQuestionnaireDetails::where('id', $request->questionnaire_details_pkid)
+                    $record = WAQuestionnaireDetails::where('id', $request->wa_questionnaire_details_pkid)
                         ->where('status', 0)
                         ->where('logdel', 0)
                         ->first();
 
-                        $for_update_total_points = $total_points - $record->points + $request->questionnaire_points;
+                        $for_update_total_points = $total_points - $record->points + $request->wa_questionnaire_points;
                     if ($for_update_total_points > $passing_score) {
                         return response()->json([
                             'result'  => 0,
@@ -623,7 +623,7 @@ class WAQuestionnairesController extends Controller
                     $questionnaires_record['updated_by'] = '';
                     $questionnaires_record['updated_at'] = date('Y-m-d H:i:s');
 
-                    WAQuestionnaireDetails::where('id', $request->questionnaire_details_pkid)
+                    WAQuestionnaireDetails::where('id', $request->wa_questionnaire_details_pkid)
                         ->where('status', 0)
                         ->where('logdel', 0)
                         ->update($questionnaires_record);
@@ -637,7 +637,7 @@ class WAQuestionnairesController extends Controller
         }
     }
 
-    public function getQuestionnaireDetailsById(Request $request){
+    public function wa_getQuestionnaireDetailsById(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         $questionnaire_details =
@@ -651,12 +651,12 @@ class WAQuestionnairesController extends Controller
         return response()->json($questionnaire_details);
     }
 
-    public function changeQuestionnaireDetailsStatus(Request $request){
+    public function wa_changeQuestionnaireDetailsStatus(Request $request){
         date_default_timezone_set('Asia/Manila');
 
         DB::beginTransaction();
         try{
-            WAQuestionnaireDetails::where('id', $request->questionnaire_id)->where('logdel', 0)->update(['status' => $request->status]);
+            WAQuestionnaireDetails::where('id', $request->wa_questionnaire_id)->where('logdel', 0)->update(['status' => $request->wa_status]);
             DB::commit();
             return response()->json(['hasError' => 0]);
         }catch (\Exception $e){
@@ -678,7 +678,7 @@ class WAQuestionnairesController extends Controller
     //     return response()->json([ 'success'=> true ]);
     // }
 
-    public function reorder(Request $request){
+    public function wa_reorder(Request $request){
         DB::transaction(function () use ($request) {
             foreach ($request->rows as $row) {
                 WAQuestionnaireDetails::query()

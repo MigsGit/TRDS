@@ -3,7 +3,7 @@
 // =================================================================================================================================
 const WAGetSystemOneHrisDepartment = (element) => {
     const ajaxGetSystemOneHrisDepartment = {
-        url: 'get_systemone_hris_department',
+        url: 'wa_get_systemone_hris_department',
         method: 'GET',
 
         successCallback: (response) => {
@@ -34,7 +34,7 @@ const WAGetSystemOneHrisDepartment = (element) => {
 
 const WAGetSystemOneHrisPosition = (element) => {
     const ajaxGetSystemOneHrisPosition = {
-        url: 'get_systemone_hris_position',
+        url: 'wa_get_systemone_hris_position',
         method: 'GET',
 
         successCallback: (response) => {
@@ -65,7 +65,7 @@ const WAGetSystemOneHrisPosition = (element) => {
 
 const WAGetSystemOneHrisSection = (element) => {
     const ajaxGetSystemOneHrisSection = {
-        url: 'get_systemone_hris_section',
+        url: 'wa_get_systemone_hris_section',
         method: 'GET',
 
         successCallback: (response) => {
@@ -126,10 +126,10 @@ const WAGetExamTitle = (element) => {
 };
 
 const WACreateUpdateQuestionnaire = () => {
-    let formData = $('#formCreateUpdateQuestionnaire').serialize();
+    let formData = $('#wa_formCreateUpdateQuestionnaire').serialize();
 
     const ajaxGetCreateUpdateQuestionnaire = {
-        url: "create_update_questionnaire",
+        url: "wa_create_update_questionnaire",
         method: "POST",
         data: formData,
         dataType: "json",
@@ -144,8 +144,8 @@ const WACreateUpdateQuestionnaire = () => {
             }else if(response['hasError'] == 1){
                 alert('Saving failed!');
             }else{
-                $('#modalCreateUpdateQuestionnaire').modal('hide');
-                $('.reset').val('');
+                $('#wa_modalCreateUpdateQuestionnaire').modal('hide');
+                $('.wa_reset').val('');
                 toastr.success('Saved!');
                 dataQuestionnaire.draw();
             }
@@ -161,7 +161,7 @@ const WACreateUpdateQuestionnaire = () => {
 
 const WAGetQuestionnaireById = (questionnaireId) => {
     const ajaxGetQuestionnaireById = {
-        url: "get_questionnaire_by_id",
+        url: "wa_get_questionnaire_by_id",
         method: "GET",
         data: {
             questionnaireId: questionnaireId,
@@ -175,15 +175,15 @@ const WAGetQuestionnaireById = (questionnaireId) => {
             let getQuestionnaireData = response;
             console.log('getQuestionnaireData:', getQuestionnaireData);
 
-            $('#slctQuestionnaireCategory').val(getQuestionnaireData[0].category);
-            $('#nmbrQuestionnairePassingScore').val(getQuestionnaireData[0].passing_score);
-            $('#slctQuestionnaireExamTitle').val(getQuestionnaireData[0].exam_title).trigger('change');
-            $('#txtQuestionnaireDescription').val(getQuestionnaireData[0].description);
-            $('#txtQuestionnaireInstruction').val(getQuestionnaireData[0].exam_instruction);
-            $('#txtQuestionnairePurpose').val(getQuestionnaireData[0].purpose);
-            $('#slctQuestionnaireDepartment').val(getQuestionnaireData[0].department).trigger('change');
-            $('#slctQuestionnairePosition').val(getQuestionnaireData[0].position).trigger('change');
-            $('#slctQuestionnaireProductLine').val(getQuestionnaireData[0].product_line).trigger('change');
+            $('#wa_slctQuestionnaireCategory').val(getQuestionnaireData[0].category);
+            $('#wa_nmbrQuestionnairePassingScore').val(getQuestionnaireData[0].passing_score);
+            $('#wa_slctQuestionnaireExamTitle').val(getQuestionnaireData[0].exam_title).trigger('change');
+            $('#wa_txtQuestionnaireDescription').val(getQuestionnaireData[0].description);
+            $('#wa_txtQuestionnaireInstruction').val(getQuestionnaireData[0].exam_instruction);
+            $('#wa_txtQuestionnairePurpose').val(getQuestionnaireData[0].purpose);
+            $('#wa_slctQuestionnaireDepartment').val(getQuestionnaireData[0].department).trigger('change');
+            $('#wa_slctQuestionnairePosition').val(getQuestionnaireData[0].position).trigger('change');
+            $('#wa_slctQuestionnaireProductLine').val(getQuestionnaireData[0].product_line).trigger('change');
         },
 
         errorCallback: function(xhr, status, error){
@@ -195,17 +195,17 @@ const WAGetQuestionnaireById = (questionnaireId) => {
 };
 
 const WAChangeQuestionnaireStatus = (questionnaireId) => {
-    let formData = $('#formChangeQuestionnaireStatus').serialize() + '&questionnaireId' + questionnaireId;
+    let formData = $('#wa_formChangeQuestionnaireStatus').serialize() + '&questionnaireId' + questionnaireId;
 
     const ajaxGetQuestionnaireStatus = {
-        url: "change_questionnaire_status",
+        url: "wa_change_questionnaire_status",
         method: "POST",
         data: formData,
         dataType: "json",
 
         beforeSendCallback: function(){
-            $("#iBtnChangeQuestionnaireStatusIcon").addClass('fa fa-spinner fa-pulse');
-            $("#btnChangeQuestionnaireStatus").prop('disabled', 'disabled');
+            $("#wa_iBtnChangeQuestionnaireStatusIcon").addClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeQuestionnaireStatus").prop('disabled', 'disabled');
         },
 
         successCallback: function(response){
@@ -215,30 +215,30 @@ const WAChangeQuestionnaireStatus = (questionnaireId) => {
             if(response['hasError'] == '1'){
                 toastr.error('Questionnaire activation failed!');
             }else{
-                if($("#txtChangeQuestionnaireStatus").val() == 0){
+                if($("#wa_txtChangeQuestionnaireStatus").val() == 0){
                     toastr.success('Questionnaire activation success!');
-                    $("#txtChangeQuestionnaireStatus").val() == 1;
+                    $("#wa_txtChangeQuestionnaireStatus").val() == 1;
                 }
                 else{
                     toastr.success('Questionnaire deactivation success!');
-                    $("#txtChangeQuestionnaireStatus").val() == 0;
+                    $("#wa_txtChangeQuestionnaireStatus").val() == 0;
                 }
-                $("#modalChangeQuestionnaireStatus").modal('hide');
-                $("#formChangeQuestionnaireStatus")[0].reset();
+                $("#wa_modalChangeQuestionnaireStatus").modal('hide');
+                $("#wa_formChangeQuestionnaireStatus")[0].reset();
                 dataQuestionnaire.draw();
             }
 
-            $("#iBtnChangeQuestionnaireStatusIcon").removeClass('fa fa-spinner fa-pulse');
-            $("#btnChangeQuestionnaireStatus").removeAttr('disabled');
-            $("#iBtnChangeQuestionnaireStatusIcon").addClass('fa fa-check');
+            $("#wa_iBtnChangeQuestionnaireStatusIcon").removeClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeQuestionnaireStatus").removeAttr('disabled');
+            $("#wa_iBtnChangeQuestionnaireStatusIcon").addClass('fa fa-check');
         },
 
         errorCallback: function(xhr, status, error){
             console.log('Ajax Error:', xhr.responseText);
             toastr.error('An error occured!\n' + 'Data: ' + data + "\n" + "XHR: " + xhr + "\n" + "Status: " + status);
-            $("#iBtnChangeQuestionnaireStatusIcon").removeClass('fa fa-spinner fa-pulse');
-            $("#btnChangeQuestionnaireStatus").removeAttr('disabled');
-            $("#iBtnChangeQuestionnaireStatusIcon").addClass('fa fa-check');
+            $("#wa_iBtnChangeQuestionnaireStatusIcon").removeClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeQuestionnaireStatus").removeAttr('disabled');
+            $("#wa_iBtnChangeQuestionnaireStatusIcon").addClass('fa fa-check');
         }
     };
 
@@ -247,11 +247,11 @@ const WAChangeQuestionnaireStatus = (questionnaireId) => {
 
 function WACopyQuestionnaire(id, description){
     $.ajax({
-        url: 'copy_questionnaire',
+        url: 'wa_copy_questionnaire',
         type: 'POST',
         data: {
-            questionnaire_id: id,
-            description: description,
+            wa_questionnaire_id: id,
+            wa_description: description,
             _token: csrfToken
         },
 
@@ -303,10 +303,10 @@ function WACopyQuestionnaire(id, description){
 // ===================================================== QUESTIONNAIRE DETAILS =====================================================
 // =================================================================================================================================
 const WACreateUpdateQuestionnaireDetails = () => {
-    let form = $('#formCreateUpdateQuestionnaireDetails')
+    let form = $('#wa_formCreateUpdateQuestionnaireDetails')
     let formData = new FormData(form[0]);
     const ajaxGetCreateUpdateQuestionnaireDetails = {
-        url: "create_update_questionnaire_details",
+        url: "wa_create_update_questionnaire_details",
         method: "POST",
         data: formData,
         dataType: "json",
@@ -326,12 +326,12 @@ const WACreateUpdateQuestionnaireDetails = () => {
             }else{
                 console.log('Done!')
 
-                $('#modalCreateUpdateQuestionnaireDetails').modal('hide');
-                $('#singleMultipleAnswer').empty();
-                $('#identificationEssay').empty();
-                $('#multipleGrid').empty();
-                $('#formCreateUpdateQuestionnaireDetails')[0].reset();
-                $('.reset').val('');
+                $('#wa_modalCreateUpdateQuestionnaireDetails').modal('hide');
+                $('#wa_singleMultipleAnswer').empty();
+                $('#wa_identificationEssay').empty();
+                $('#wa_multipleGrid').empty();
+                $('#wa_formCreateUpdateQuestionnaireDetails')[0].reset();
+                $('.wa_reset').val('');
                 toastr.success('Saved!');
                 dataQuestionnaireDetails.draw();
             }
@@ -347,23 +347,23 @@ const WACreateUpdateQuestionnaireDetails = () => {
 
 function WARenderTable() {
     // Table header
-    $('#questionTable thead tr').html('<th>Question</th>');
+    $('#wa_questionTable thead tr').html('<th>Question</th>');
 
     getOptions.forEach((options, getIndex) => {
-        $('#questionTable thead tr').append(`
+        $('#wa_questionTable thead tr').append(`
             <th class="position-relative">
                 ${options}
-                <button type="button" class="btn btn-sm btn-secondary multipleRemove removeOption" data-index="${getIndex}" style="position:absolute; top:2px; right:2px;">&times;</button>
+                <button type="button" class="btn btn-sm btn-secondary wa_multipleRemove wa_removeOption" data-index="${getIndex}" style="position:absolute; top:2px; right:2px;">&times;</button>
             </th>
         `);
     });
 
     // Table body
-    $('#questionTable tbody').html('');
+    $('#wa_questionTable tbody').html('');
     getQuestions.forEach((question, questionIndex) => {
         let row = `<tr>
             <td class="position-relative" style="padding-left:1rem;">
-                <button class="btn btn-sm btn-secondary multipleRemove removeQuestion" data-index="${questionIndex}" style="margin-right:5px;">&times;</button>&nbsp;
+                <button class="btn btn-sm btn-secondary wa_multipleRemove wa_removeQuestion" data-index="${questionIndex}" style="margin-right:5px;">&times;</button>&nbsp;
                 ${question}
             </td>`;
 
@@ -379,16 +379,16 @@ function WARenderTable() {
         });
 
         row += '</tr>';
-        $('#questionTable tbody').append(row);
+        $('#wa_questionTable tbody').append(row);
     });
 
-    $('#questionnaireQuestionHidden').val(JSON.stringify(getQuestions));
-    $('#gridChoicesHidden').val(JSON.stringify(getOptions));
+    $('#wa_questionnaireQuestionHidden').val(JSON.stringify(getQuestions));
+    $('#wa_gridChoicesHidden').val(JSON.stringify(getOptions));
 }
 
 const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetailRevision) => {
     const ajaxGetQuestionnaireDetailsById = {
-        url: "get_questionnaire_details_by_id",
+        url: "wa_get_questionnaire_details_by_id",
         method: "GET",
         data: {
             questionnaireDetailId: questionnaireDetailId,
@@ -407,8 +407,8 @@ const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetail
                 return;
             }
 
-            $('#slctQuestionnaireCategoryType').val(getQuestionnaireDetials.category_type).trigger('change')
-            $('#nmbrQuestionnairePoints').val(getQuestionnaireDetials.points)
+            $('#wa_slctQuestionnaireCategoryType').val(getQuestionnaireDetials.category_type).trigger('change')
+            $('#wa_nmbrQuestionnairePoints').val(getQuestionnaireDetials.points)
 
             let getData     = JSON.parse(getQuestionnaireDetials.answer_choices_question)
             let question    = getData[0].question
@@ -417,49 +417,49 @@ const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetail
             let image       = getQuestionnaireDetials.image
 
             if(!image){
-                $('#txtAttachment').addClass('d-none')
-                $('#fileAttachment').removeClass('d-none')
+                $('#wa_txtAttachment').addClass('d-none')
+                $('#wa_fileAttachment').removeClass('d-none')
             }else{
-                $('#fileAttachment').addClass('d-none')
-                $('#txtAttachment').removeClass('d-none')
+                $('#wa_fileAttachment').addClass('d-none')
+                $('#wa_txtAttachment').removeClass('d-none')
             }
 
-            $('#txteUploadImage').val(image)
+            $('#wa_txteUploadImage').val(image)
 
             switch (getQuestionnaireDetials.category_type) {
                 case 0:
-                    $('#txtQuestionnaireQuestion').val(question);
-                    $('.divChoices').empty();
-                    $('#btnAddChoice').click();
+                    $('#wa_txtQuestionnaireQuestion').val(question);
+                    $('.wa_divChoices').empty();
+                    $('#wa_btnAddChoice').click();
 
                     for(let i = 1; i < choices.length; i++){
-                        $('#btnAddChoice').click();
+                        $('#wa_btnAddChoice').click();
                     }
                     // question1_option3 answer_choices_question
-                    $('.divChoices .input-group').each(function(index){
+                    $('.wa_divChoices .input-group').each(function(index){
                         let choiceValue = choices[index];
 
-                        $(this).find("input[name='choices[]']").val(choiceValue);
+                        $(this).find("input[name='wa_choices[]']").val(choiceValue);
 
                         let answerArr = typeof answer === 'string' ? answer.split(' || ') : [];
                         if(answerArr.includes(choiceValue)){
                             $(this)
-                                .find('.chkAnswer')
+                                .find('.wa_chkAnswer')
                                 .prop('checked', true)
                                 .trigger('change');
                         }
                     });
-                    $('.chkAnswer').prop('disabled', false);
+                    $('.wa_chkAnswer').prop('disabled', false);
                     break;
 
                 case 1:
-                    $('#txtQuestionnaireQuestion').val(question);
-                    $('#txtQuestionType').val(getQuestionnaireDetials.type).trigger('change');
-                    $('#txtIdentification').val(answer)
+                    $('#wa_txtQuestionnaireQuestion').val(question);
+                    $('#wa_txtQuestionType').val(getQuestionnaireDetials.type).trigger('change');
+                    $('#wa_txtIdentification').val(answer)
                     break;
 
                 case 2:
-                    $('#txtQuestionnaireDescription').val(getQuestionnaireDetials.description)
+                    $('#wa_txtQuestionnaireDescription').val(getQuestionnaireDetials.description)
                     let rawData = getQuestionnaireDetials.answer_choices_question;
 
                     if (!rawData) return;
@@ -491,7 +491,7 @@ const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetail
                         }
                     });
 
-                    $('#gridAnswerHidden').val(JSON.stringify(getSelectedAnswers));
+                    $('#wa_gridAnswerHidden').val(JSON.stringify(getSelectedAnswers));
 
                     break;
                 default:
@@ -509,17 +509,17 @@ const WAGetQuestionnaireDetailsById = (questionnaireDetailId,questionnaireDetail
 };
 
 const WAChangeQuestionnaireDetailsStatus = (questionnaireId) => {
-    let formData = $('#formChangeQuestionnaireDetailsStatus').serialize() + '&questionnaireId' + questionnaireId;
+    let formData = $('#wa_formChangeQuestionnaireDetailsStatus').serialize() + '&questionnaireId' + questionnaireId;
 
     const ajaxChangeQuestionnaireDetailsStatus = {
-        url: "change_questionnaire_details_status",
+        url: "wa_change_questionnaire_details_status",
         method: "POST",
         data: formData,
         dataType: "json",
 
         beforeSendCallback: function(){
-            $("#iBtnChangeQuestionnaireDetailsStatusIcon").addClass('fa fa-spinner fa-pulse');
-            $("#btnChangeQuestionnaireDetailsStatus").prop('disabled', 'disabled');
+            $("#wa_iBtnChangeQuestionnaireDetailsStatusIcon").addClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeQuestionnaireDetailsStatus").prop('disabled', 'disabled');
         },
 
         successCallback: function(response){
@@ -529,30 +529,30 @@ const WAChangeQuestionnaireDetailsStatus = (questionnaireId) => {
             if(response['hasError'] == '1'){
                 toastr.error('Questionnaire activation failed!');
             }else{
-                if($("#txtChangeQuestionnaireDetailsStatus").val() == 0){
+                if($("#wa_txtChangeQuestionnaireDetailsStatus").val() == 0){
                     toastr.success('Questionnaire activation success!');
-                    $("#txtChangeQuestionnaireDetailsStatus").val() == 1;
+                    $("#wa_txtChangeQuestionnaireDetailsStatus").val() == 1;
                 }
                 else{
                     toastr.success('Questionnaire deactivation success!');
-                    $("#txtChangeQuestionnaireDetailsStatus").val() == 0;
+                    $("#wa_txtChangeQuestionnaireDetailsStatus").val() == 0;
                 }
-                $("#modalChangeQuestionnaireDetailsStatus").modal('hide');
-                $("#formChangeQuestionnaireDetailsStatus")[0].reset();
+                $("#wa_modalChangeQuestionnaireDetailsStatus").modal('hide');
+                $("#wa_formChangeQuestionnaireDetailsStatus")[0].reset();
                 dataQuestionnaireDetails.draw();
             }
 
-            $("#iBtnChangeQuestionnaireDetailsStatusIcon").removeClass('fa fa-spinner fa-pulse');
-            $("#btnChangeQuestionnaireDetailsStatus").removeAttr('disabled');
-            $("#iBtnChangeQuestionnaireDetailsStatusIcon").addClass('fa fa-check');
+            $("#wa_iBtnChangeQuestionnaireDetailsStatusIcon").removeClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeQuestionnaireDetailsStatus").removeAttr('disabled');
+            $("#wa_iBtnChangeQuestionnaireDetailsStatusIcon").addClass('fa fa-check');
         },
 
         errorCallback: function(xhr, status, error){
             console.log('Ajax Error:', xhr.responseText);
             toastr.error('An error occured!\n' + 'Data: ' + data + "\n" + "XHR: " + xhr + "\n" + "Status: " + status);
-            $("#iBtnChangeQuestionnaireDetailsStatusIcon").removeClass('fa fa-spinner fa-pulse');
-            $("#btnChangeQuestionnaireDetailsStatus").removeAttr('disabled');
-            $("#iBtnChangeQuestionnaireDetailsStatusIcon").addClass('fa fa-check');
+            $("#wa_iBtnChangeQuestionnaireDetailsStatusIcon").removeClass('fa fa-spinner fa-pulse');
+            $("#wa_btnChangeQuestionnaireDetailsStatus").removeAttr('disabled');
+            $("#wa_iBtnChangeQuestionnaireDetailsStatusIcon").addClass('fa fa-check');
         }
     };
 

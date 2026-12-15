@@ -4,6 +4,10 @@ use App\Http\Controllers\ETRController;
 use App\Http\Controllers\ExaminationController;
 use App\Http\Controllers\ExaminationResultController;
 use App\Http\Controllers\ExamTitleController;
+use App\Http\Controllers\DisqualificationExaminationController;
+use App\Http\Controllers\DisqualificationExaminationResultController;
+use App\Http\Controllers\DisqualificationExamTitleController;
+use App\Http\Controllers\DisqualificationQuestionnairesController;
 use App\Http\Controllers\HrMemo\HrMemoController;
 use App\Http\Controllers\HrMemo\HrMemoExaminationController;
 use App\Http\Controllers\InspCertMatrixController;
@@ -17,10 +21,13 @@ use App\Http\Controllers\TrainingEndorsementController;
 use App\Http\Controllers\TrainingRecordUpdateController;
 use App\Http\Controllers\TrainingRequestController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\GrrSettingsController;
+use App\Http\Controllers\GrrSeriesSettingsController;
+use App\Http\Controllers\TuCalendarSettingsController;
+use App\Http\Controllers\RecertificationSettingsController;
 use App\Http\Controllers\GrrQuestionnaireSettingsController;
 use App\Http\Controllers\GrrExamSettingsController;
 use App\Http\Controllers\GrrExaminationDashboardController;
+use App\Http\Controllers\GrrSettingsController;
 use App\Http\Controllers\TargetRatingSettingController;
 use App\Http\Controllers\RatingDescriptionSettingController;
 use App\Http\Controllers\PersonnelDisqualification\DisqualificationController;
@@ -102,6 +109,14 @@ Route::middleware('checkSession')->group(function(){
         return view('theoretical_exam/examination_result');
     })->name('examination_result');
 
+    Route::get('/disqualification_questionnaire', function () {
+        return view('disqualification_exam/questionnaire');
+    })->name('disqualification_questionnaire');
+
+    Route::get('/disqualification_examination_result', function () {
+        return view('disqualification_exam/examination_result');
+    })->name('disqualification_examination_result');
+
     Route::get('/training_endorsement', function () {
         return view('training_endorsement');
     })->name('training_endorsement');
@@ -127,7 +142,9 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/fetch_grr_exam_settings_by_grr', 'fetchExamSettingsByGrr')->name('fetch_grr_exam_settings_by_grr');
         Route::get('/fetch_grr_exam_employees_by_exam', 'fetchExamEmployeesByExamSetting')->name('fetch_grr_exam_employees_by_exam');
         Route::get('/fetch_grr_examination_for_employee', 'fetchExaminationForEmployee')->name('fetch_grr_examination_for_employee');
+        Route::get('/fetch_grr_exam_result', 'fetchExamResultForEmployee')->name('fetch_grr_exam_result');
         Route::post('/save_grr_exam_answers', 'saveExamAnswers')->name('save_grr_exam_answers');
+        Route::post('/save_grr_exam_pass_fail', 'saveExamPassFail')->name('save_grr_exam_pass_fail');
     });
     Route::get('/dropdown_maintenance', function () {
         return view('dropdown_maintenance');
@@ -241,6 +258,59 @@ Route::middleware('checkSession')->group(function(){
         Route::post('create_update_exam_title', 'createUpdateExamTitle');
         Route::get('get_exam_title_by_id', 'getExamTitleById');
         Route::post('change_exam_title_status', 'changeExamTitleStatus');
+    });
+
+    // DISQUALIFICATION EXAM (copy of the Theoretical Exam module, own tables and endpoints)
+    Route::controller(DisqualificationQuestionnairesController::class)->group(function () {
+        // Questionnaires main routes
+        Route::get('view_disqualification_questionnaire', 'viewQuestionnaire');
+        Route::get('get_disqualification_systemone_hris_department', 'getSystemoneHrisDepartment');
+        Route::get('get_disqualification_systemone_hris_position', 'getSystemoneHrisPosition');
+        Route::get('get_disqualification_systemone_hris_section', 'getSystemoneHrisSection');
+        Route::get('get_disqualification_exam_title', 'getExamTitle');
+        Route::post('create_update_disqualification_questionnaire', 'createUpdateQuestionnaire');
+        Route::get('get_disqualification_questionnaire_by_id', 'getQuestionnaireById');
+        Route::post('change_disqualification_questionnaire_status', 'changeQuestionnaireStatus');
+        Route::get('/view_pdf_disqualification_questionnaire/{id}', 'viewPdfQuestionnaire');
+        Route::get('copy_disqualification_preview', 'copyPreview');
+        Route::post('copy_disqualification_questionnaire', 'copyQuestionnaire');
+
+        // Questionnaires details routes
+        Route::get('view_disqualification_questionnaire_details', 'viewQuestionnaireDetails');
+        Route::post('create_update_disqualification_questionnaire_details', 'createUpdateQuestionnaireDetails');
+        Route::get('get_disqualification_questionnaire_details_by_id', 'getQuestionnaireDetailsById');
+        Route::post('change_disqualification_questionnaire_details_status', 'changeQuestionnaireDetailsStatus');
+        Route::post('disqualification_reorder','reorder')->name('disqualification_reorder');
+    });
+
+    Route::controller(DisqualificationExaminationController::class)->group(function () {
+        Route::get('disqualification_exam', 'examDashboard')->name('disqualificationExamDashboard');
+        Route::get('disqualification_exam/startExam/{id}/{revision}', 'startExam')->name('disqualificationStartExam');
+
+        Route::get('get_disqualification_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_disqualification_exam_training_request_control_no');
+        Route::get('get_disqualification_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_disqualification_exam_training_request_employee_no');
+        Route::get('count_disqualification_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_disqualification_exam_training_request_examination_take');
+
+        Route::post('disqualification_exam_submission', 'examSubmission');
+        Route::get('get_disqualification_exam_training_request_details_by_revision_id', 'getExamTrainingRequestDetailsByRevisionId');
+    });
+
+    Route::controller(DisqualificationExaminationResultController::class)->group(function () {
+        Route::get('view_disqualification_exam_result', 'viewExamResult');
+        Route::get('view_disqualification_exam_result_details', 'viewExamResultDetails');
+        Route::get('get_employee_disqualification_exam_result_by_id', 'getEmployeeExamResultById');
+        Route::post('update_disqualification_exam_score_for_employee', 'updateExamScoreForEmployee');
+
+        Route::get('/view_pdf_disqualification_examination_result/{id}', 'viewPdfExaminationResult');
+        Route::post('update_disqualification_examination_date', 'updateExaminationDate');
+        Route::post('change_disqualification_exam_result_status', 'changeExamResultStatus');
+    });
+
+    Route::controller(DisqualificationExamTitleController::class)->group(function () {
+        Route::get('view_disqualification_exam_title', 'viewExamTitle');
+        Route::post('create_update_disqualification_exam_title', 'createUpdateExamTitle');
+        Route::get('get_disqualification_exam_title_by_id', 'getExamTitleById');
+        Route::post('change_disqualification_exam_title_status', 'changeExamTitleStatus');
     });
 
     // =======================================================================================================
@@ -379,6 +449,19 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/get_dropdown_from_systemone', 'getDropdownFromSystemone')->name('get_dropdown_from_systemone');
         Route::post('/update_disqualification_status', 'updateDisqualificationStatus')->name('update_disqualification_status');
         Route::post('/get_examination', 'getExamination')->name('get_examination');
+
+        // Parts 4 to 7
+        Route::get('/get_disquali_parts', 'getDisqualiParts')->name('get_disquali_parts');
+        Route::get('/get_disquali_exams', 'getDisqualiExams')->name('get_disquali_exams');
+        Route::get('/get_disquali_exam_data', 'getDisqualiExamData')->name('get_disquali_exam_data');
+        Route::post('/save_disquali_part4', 'saveDisqualiPart4')->name('save_disquali_part4');
+        Route::post('/save_disquali_part5', 'saveDisqualiPart5')->name('save_disquali_part5');
+        Route::post('/save_disquali_part6', 'saveDisqualiPart6')->name('save_disquali_part6');
+        Route::post('/set_disquali_part6_bypass', 'setDisqualiPart6Bypass')->name('set_disquali_part6_bypass');
+        Route::post('/submit_disquali_part6', 'submitDisqualiPart6')->name('submit_disquali_part6');
+        Route::post('/save_disquali_part7', 'saveDisqualiPart7')->name('save_disquali_part7');
+        Route::post('/approve_disquali', 'approveDisquali')->name('approve_disquali');
+        Route::post('/reject_disquali', 'rejectDisquali')->name('reject_disquali');
     });
 
     // =======================================================================================================
@@ -442,8 +525,36 @@ Route::middleware('checkSession')->group(function(){
 
     });
 
+    Route::controller(RecertificationSettingsController::class)->group(function () {
+        Route::get('/recertification_settings', 'index')->name('recertification_settings');
+        Route::get('/get_recertification_type_defaults', 'getTypeDefaults')->name('get_recertification_type_defaults');
+        Route::get('/view_recertification_type_settings', 'viewTypeSettings')->name('view_recertification_type_settings');
+        Route::post('/save_recertification_type_settings', 'saveTypeSettings')->name('save_recertification_type_settings');
+        Route::get('/get_recertification_type_settings_by_id', 'getTypeSettingsById')->name('get_recertification_type_settings_by_id');
+        Route::post('/update_recertification_type_settings_status', 'updateTypeSettingsStatus')->name('update_recertification_type_settings_status');
+        Route::get('/view_recertification_station_settings', 'viewStationSettings')->name('view_recertification_station_settings');
+        Route::post('/save_recertification_station_settings', 'saveStationSettings')->name('save_recertification_station_settings');
+        Route::get('/get_recertification_station_settings_by_id', 'getStationSettingsById')->name('get_recertification_station_settings_by_id');
+        Route::post('/update_recertification_station_settings_status', 'updateStationSettingsStatus')->name('update_recertification_station_settings_status');
+    });
+
+    Route::controller(TuCalendarSettingsController::class)->group(function () {
+        Route::get('/view_tu_calendar', 'viewTuCalendar')->name('view_tu_calendar');
+        Route::post('/save_tu_calendar', 'saveTuCalendar')->name('save_tu_calendar');
+        Route::get('/get_tu_calendar_by_id', 'getTuCalendarById')->name('get_tu_calendar_by_id');
+        Route::post('/update_tu_calendar_status', 'updateTuCalendarStatus')->name('update_tu_calendar_status');
+    });
+
+    Route::controller(GrrSeriesSettingsController::class)->group(function () {
+        Route::get('/view_grr_series', 'viewGrrSeries')->name('view_grr_series');
+        Route::post('/save_grr_series', 'saveGrrSeries')->name('save_grr_series');
+        Route::get('/get_grr_series_by_id', 'getGrrSeriesById')->name('get_grr_series_by_id');
+        Route::post('/update_grr_series_status', 'updateGrrSeriesStatus')->name('update_grr_series_status');
+    });
+
     Route::controller(GrrQuestionnaireSettingsController::class)->group(function () {
         Route::get('/view_grr_questionnaire', 'viewGrrQuestionnaire')->name('view_grr_questionnaire');
+        Route::get('/fetch_grr_series_by_sample', 'fetchSeriesBySample')->name('fetch_grr_series_by_sample');
         Route::get('/get_grr_sample_by_id', 'getGrrSampleById')->name('get_grr_sample_by_id');
         Route::post('/add_grr_questionnaire', 'addGrrQuestionnaire')->name('add_grr_questionnaire');
         Route::get('/get_grr_questionnaire_by_id', 'getGrrQuestionnaireById')->name('get_grr_questionnaire_by_id');
@@ -457,6 +568,13 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/fetch_employees_by_grr_no', 'fetchEmployeesByGrrNo')->name('fetch_employees_by_grr_no');
         Route::post('/add_exam_groupings', 'saveExamGroupings')->name('add_exam_groupings');
         Route::get('/get_grr_exam_groupings_by_id', 'getGrrExamGroupingsById')->name('get_grr_exam_groupings_by_id');
+        Route::post('/update_grr_exam_groupings_status', 'updateGrrExamGroupingsStatus')->name('update_grr_exam_groupings_status');
+        Route::get('/fetch_grr_exam_personnel', 'fetchExamPersonnel')->name('fetch_grr_exam_personnel');
+        Route::get('/fetch_grr_exam_venues', 'fetchExamVenues')->name('fetch_grr_exam_venues');
+        Route::get('/fetch_grr_exam_stations', 'fetchExamStations')->name('fetch_grr_exam_stations');
+        Route::get('/search_grr_superior', 'searchSuperior')->name('search_grr_superior');
+        Route::get('/fetch_grr_exam_ctrl_numbers', 'fetchExamCtrlNumbers')->name('fetch_grr_exam_ctrl_numbers');
+        Route::get('/export_grr_exam_result', 'exportGrrExamResult')->name('export_grr_exam_result');
 
     });
 
@@ -470,56 +588,55 @@ Route::middleware('checkSession')->group(function(){
     });
 
     Route::controller(WAExaminationController::class)->group(function () {
-        Route::get('exam', 'examDashboard')->name('examDashboard');
-        Route::get('exam/startExam/{id}/{revision}', 'startExam')->name('startExam');
+        Route::get('wa_exam', 'wa_examDashboard')->name('wa_examDashboard');
+        Route::get('wa_exam/startExam/{id}/{revision}', 'wa_startExam')->name('wa_startExam');
 
-        Route::get('get_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_exam_training_request_control_no');
-        Route::get('get_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_exam_training_request_employee_no');
-        Route::get('count_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_exam_training_request_examination_take');
+        Route::get('wa_get_exam_training_request_control_no', 'wa_getExamTrainingRequestControlNo')->name('wa_get_exam_training_request_control_no');
+        Route::get('wa_get_exam_training_request_employee_no', 'wa_getExamTrainingRequestEmployeeNo')->name('wa_get_exam_training_request_employee_no');
+        Route::get('wa_count_exam_training_request_examination_take', 'wa_countExamTrainingRequestExaminationTake')->name('wa_count_exam_training_request_examination_take');
 
-        Route::post('exam_submission', 'examSubmission');
-        Route::get('get_exam_training_request_details_by_revision_id', 'getExamTrainingRequestDetailsByRevisionId');
+        Route::post('wa_exam_submission', 'wa_examSubmission');
+        Route::get('wa_get_exam_training_request_details_by_revision_id', 'wa_getExamTrainingRequestDetailsByRevisionId');
     });
 
     Route::controller(WAExaminationResultController::class)->group(function () {
-        Route::get('wa_view_exam_result', 'viewExamResult');
-        Route::get('wa_view_exam_result_details', 'viewExamResultDetails');
-        Route::get('get_employee_exam_result_by_id', 'getEmployeeExamResultById');
-        Route::post('update_exam_score_for_employee', 'updateExamScoreForEmployee');
+        Route::get('wa_view_exam_result', 'wa_viewExamResult');
+        Route::get('wa_view_exam_result_details', 'wa_viewExamResultDetails');
+        Route::get('wa_get_employee_exam_result_by_id', 'wa_getEmployeeExamResultById');
+        Route::post('wa_update_wa_exam_score_for_employee', 'wa_updateExamScoreForEmployee');
 
-        Route::get('/view_pdf_examination_result/{id}', 'viewPdfExaminationResult');
-        Route::post('update_examination_date', 'updateExaminationDate');
-        Route::post('update_examination_date', 'updateExaminationDate');
-        Route::post('change_exam_result_status', 'changeExamResultStatus');
+        Route::get('/wa_view_pdf_examination_result/{id}', 'wa_viewPdfExaminationResult');
+        Route::post('wa_update_wa_examination_date', 'wa_updateExaminationDate');
+        Route::post('wa_change_exam_result_status', 'wa_changeExamResultStatus');
     });
 
     Route::controller(WAExamTitleController::class)->group(function () {
-        Route::get('wa_view_exam_title', 'viewExamTitle');
-        Route::post('create_update_exam_title', 'createUpdateExamTitle');
-        Route::get('get_exam_title_by_id', 'getExamTitleById');
-        Route::post('change_exam_title_status', 'changeExamTitleStatus');
+        Route::get('wa_view_exam_title', 'wa_viewExamTitle');
+        Route::post('wa_create_update_exam_title', 'wa_createUpdateExamTitle');
+        Route::get('wa_get_exam_title_by_id', 'wa_getExamTitleById');
+        Route::post('wa_change_exam_title_status', 'wa_changeExamTitleStatus');
     });
-    
+
     Route::controller(WAQuestionnairesController::class)->group(function () {
         // Questionnaires main routes
-        Route::get('wa_view_questionnaire', 'viewQuestionnaire');
-        Route::get('get_systemone_hris_department', 'getSystemoneHrisDepartment');
-        Route::get('get_systemone_hris_position', 'getSystemoneHrisPosition');
-        Route::get('get_systemone_hris_section', 'getSystemoneHrisSection');
-        Route::get('wa_get_exam_title', 'getExamTitle');
-        Route::post('create_update_questionnaire', 'createUpdateQuestionnaire');
-        Route::get('get_questionnaire_by_id', 'getQuestionnaireById');
-        Route::post('change_questionnaire_status', 'changeQuestionnaireStatus');
-        Route::get('/view_pdf_questionnaire/{id}', 'viewPdfQuestionnaire');
-        Route::get('copy_preview', 'copyPreview');
-        Route::post('copy_questionnaire', 'copyQuestionnaire');
-
-        // Questionnaires details routes
-        Route::get('wa_view_questionnaire_details', 'viewQuestionnaireDetails');
-        Route::post('create_update_questionnaire_details', 'createUpdateQuestionnaireDetails');
-        Route::get('get_questionnaire_details_by_id', 'getQuestionnaireDetailsById');
-        Route::post('change_questionnaire_details_status', 'changeQuestionnaireDetailsStatus');
-        Route::post('reorder','reorder')->name('reorder');
-    });
+        Route::get('wa_view_questionnaire', 'wa_viewQuestionnaire');
+        Route::get('wa_get_systemone_hris_department', 'wa_getSystemoneHrisDepartment');
+        Route::get('wa_get_systemone_hris_position', 'wa_getSystemoneHrisPosition');
+        Route::get('wa_get_systemone_hris_section', 'wa_getSystemoneHrisSection');
+        Route::get('wa_get_exam_title', 'wa_getExamTitle');
+        Route::post('wa_create_update_questionnaire', 'wa_createUpdateQuestionnaire');
+        Route::get('wa_get_questionnaire_by_id', 'wa_getQuestionnaireById');
+        Route::post('wa_change_questionnaire_status', 'wa_changeQuestionnaireStatus');
+        Route::get('/wa_view_pdf_questionnaire/{id}', 'wa_viewPdfQuestionnaire');
+        Route::get('wa_copy_preview', 'wa_copyPreview');
+        Route::post('wa_copy_questionnaire', 'wa_copyQuestionnaire');
     
+        // // Questionnaires details routes
+        Route::get('wa_view_questionnaire_details', 'wa_viewQuestionnaireDetails');
+        Route::post('wa_create_update_questionnaire_details', 'wa_createUpdateQuestionnaireDetails');
+        Route::get('wa_get_questionnaire_details_by_id', 'wa_getQuestionnaireDetailsById');
+        Route::post('wa_change_questionnaire_details_status', 'wa_changeQuestionnaireDetailsStatus');
+        Route::post('wa_reorder', 'wa_reorder')->name('wa_reorder');
+    });
+
 });

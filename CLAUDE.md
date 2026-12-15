@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-TRDS (Training Record / Qualification & Certification system) is a Laravel 8 app (PHP 7.4) that runs as a sub-module of the **RapidX** portal. It covers training requests/endorsements/attendance, examinations and HR memos, personnel skill matrices, inspector certification, personnel disqualification, and the QC qualification/certification workflow ("QC slips"). `readme.md` is the stock Laravel readme and has no project-specific content.
+TRDS (Training Record / Qualification & Certification system) is a Laravel 8 app (Composer platform pinned to PHP 7.4, but code must stay PHP 7.3-compatible — see Environment constraints) that runs as a sub-module of the **RapidX** portal. It covers training requests/endorsements/attendance, examinations and HR memos, personnel skill matrices, inspector certification, personnel disqualification, and the QC qualification/certification workflow ("QC slips"). `readme.md` is the stock Laravel readme and has no project-specific content.
 
 ## Commands
 
@@ -43,6 +43,7 @@ Cross-connection relationships (e.g. `QcSlipEmployee` → `SystemOneSubconEmpInf
 - Models live in `app/Model/` (not `app/Models`), with subfolders `Qc/`, `Hr/`, `Disqualification/`, `InspectorSkillChart/`.
 - Controllers are large and hold the business logic directly (no service layer). `CommonController` provides shared helpers (approval status mapping, email message building, `sendEmail`, RapidX user email lookup) and is constructor-injected into other controllers.
 - Routes: page routes are closures returning a Blade view; data endpoints are grouped with `Route::controller(X::class)->group(...)` using snake_case URIs mapped to camelCase methods. Endpoints return JSON for AJAX.
+- In `QualificationCertificationController`, read request input through its private helpers `$this->getSafe($request, $key, $default)` and `$this->joinSafe($request, $key, $separator, $default)` (array → joined string) instead of raw `$request->field`.
 - Writes typically use `DB::beginTransaction()` / `commit()` / `rollback()` inside `try/catch`, returning JSON errors.
 - Validation uses Form Requests in `app/Http/Requests/`, often resolved conditionally inside one controller action via `app(XRequest::class)->validateResolved()` depending on which form/stage is being saved (see `saveQualificationCertificationOper`).
 - Excel exports/imports via `maatwebsite/excel` (`app/Exports`, `app/Imports`); PDFs via `barryvdh/laravel-dompdf` (`resources/views/pdf`); DataTables via `yajra/laravel-datatables-oracle`.
@@ -69,6 +70,8 @@ Each stage has a matching Form Request with the same name + `Request`. Approvers
 - Select2: feed options as `{ id, text }` JSON arrays (never concatenate `<option>` strings in loops), normalize preselected values with `Array.isArray(v) ? v : [v]`, and call `.select2('destroy').empty()` before re-initializing.
 - Eager-load relations with `with()` to avoid N+1; wrap multi-table writes in transactions; return structured JSON (`['success' => ..., 'data' => ...]`) for AJAX; make sure CSRF tokens are sent with AJAX.
 - `.github/prompts/` contains task-specific prompt files for past QC/LQC training-item changes, useful as context for that feature.
+- Where `copilot-instructions.md` conflicts with this file (it suggests Service classes and allows `fn`/typed properties), this file wins.
+- Project skills in `.claude/skills/` (`laravel-crud-modal`, `datatable-bulk-save`, `laravel-endpoint-review`) encode the house patterns for edit modals, DataTable bulk-save and endpoint hardening. `.claude/settings.json` denies reading `.env`; don't try to work around it.
 
 ## Environment constraints
 - PHP 7.3, Laravel 8, maatwebsite/excel 3.1.31 (PhpSpreadsheet 1.x).
@@ -121,8 +124,3 @@ Each stage has a matching Form Request with the same name + `Request`. Approvers
 - Section names in `section_category` may be group-level (`TS`) or sheet-level (`TSF1`). Check `SELECT DISTINCT section_category FROM qc_slips WHERE position_category = 'Inspector'` before relying on exact matches.
 - `employee_info` can be null when the System One lookup finds nothing. Read it with `isset` or `optional`.
 - Present Allocation (column G) isn't in the query data. Don't invent it.
-   @.github/copilot-instructions.md
-<!-- 
-   ## Claude-specific
-   - Plan first for changes touching 3+ files.
-   - Skills live in .claude/skills/. -->
