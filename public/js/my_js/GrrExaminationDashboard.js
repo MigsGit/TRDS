@@ -141,7 +141,7 @@ $(document).ready(function () {
                         .append(
                             $('<div>').append($('<strong>', { text: 'Examinees: ' })).append(
                                 Number(item.employees_count) === 0
-                                    ? $('<span>', { class: 'badge badge-success', text: 'Done' })
+                                    ? $('<span>', { class: 'badge badge-info', text: 'For Checking' })
                                     : document.createTextNode(item.employees_count)
                             )
                         )
@@ -162,8 +162,17 @@ $(document).ready(function () {
         employeeItems.forEach(function (employee) {
             const isDone = employee.exam_status === 3;
             const trial = employee.trial || 1;
-            const badgeCss = isDone ? 'badge-success' : (TRIAL_BADGE[trial] || 'badge-secondary');
-            const statusText = isDone ? 'Done' : 'Trial ' + trial + (employee.exam_status > 0 ? ' - In Progress' : ' - Not Started');
+            let badgeCss = isDone ? 'badge-info' : (TRIAL_BADGE[trial] || 'badge-secondary');
+            let statusText = isDone ? 'For Checking' : 'Trial ' + trial + (employee.exam_status > 0 ? ' - In Progress' : ' - Not Started');
+
+            // Once checked, show the outcome instead of "For Checking"
+            if (isDone && employee.exam_result === 1) {
+                badgeCss = 'badge-success';
+                statusText = 'Passed - Take ' + employee.take;
+            } else if (isDone && employee.exam_result === 2) {
+                badgeCss = 'badge-danger';
+                statusText = 'Failed';
+            }
             const isSelected = selectedEmployee && selectedEmployee.id === employee.id;
 
             const $card = $('<div>', { class: 'exam-card is-clickable' + (isSelected ? ' is-selected' : ''), 'data-id': employee.id })
@@ -172,8 +181,148 @@ $(document).ready(function () {
                 .append(
                     $('<div>', { class: 'text-center' }).append($('<span>', { class: 'badge p-2 ' + badgeCss, text: statusText }))
                 );
+
+            // A retake: show the current take and keep the result of each previous take (click to view it)
+            if (employee.take > 1) {
+                $card.append($('<div>', { class: 'text-center text-muted mt-2', text: 'Take ' + employee.take + ' of 3' }));
+            }
+
+            if ((employee.history || []).length > 0) {
+                const $history = $('<div>', { class: 'text-center mt-2' });
+                employee.history.forEach(function (entry) {
+                    $history.append(
+                        $('<span>', {
+                            class: 'btnViewPastTake badge mr-1 ' + (entry.exam_result === 1 ? 'badge-success' : 'badge-danger'),
+                            style: 'cursor: pointer;',
+                            title: 'View the result of this take',
+                            'data-take': entry.take,
+                            text: 'Take ' + entry.take + ': ' + (entry.exam_result === 1 ? 'Passed' : 'Failed')
+                        })
+                    );
+                });
+                $card.append($history);
+            }
+
             $cards.append(cardColumn($card));
         });
+    }
+
+    // Passed / Failed buttons (1 - Passed, 2 - Failed, null - not set yet)
+    // isCurrent = false for the result of a previous take: only the badge is shown
+    function buildPassFailControls(currentResult, isCurrent, take) {
+        const $wrap = $('<div>', { class: 'd-flex align-items-center flex-wrap' });
+        const $label = $('<span>', { class: 'badge p-2 mr-3' });
+        const $btnPass = $('<button>', { type: 'button', class: 'btn btn-sm mr-2' }).html('<i class="fas fa-check"></i> Passed');
+        const $btnFail = $('<button>', { type: 'button', class: 'btn btn-sm' }).html('<i class="fas fa-times"></i> Failed');
+
+        function refresh(result) {
+            $label
+                .removeClass('badge-success badge-danger badge-secondary')
+                .addClass(result === 1 ? 'badge-success' : (result === 2 ? 'badge-danger' : 'badge-secondary'))
+                .text(result === 1 ? 'Passed - Take ' + take : (result === 2 ? 'Failed - Take ' + take : 'Result: Pending'));
+
+            // The chosen button is solid, the other is outlined
+            $btnPass.toggleClass('btn-success', result === 1).toggleClass('btn-outline-success', result !== 1);
+            $btnFail.toggleClass('btn-danger', result === 2).toggleClass('btn-outline-danger', result !== 2);
+
+            // Passed is final: no more buttons
+            if (result === 1) {
+                $btnPass.remove();
+                $btnFail.remove();
+            }
+        }
+
+        function save(result) {
+            const verb = result === 1 ? 'Passed' : 'Failed';
+            let message = 'Mark ' + (selectedEmployee ? selectedEmployee.name : 'this employee') + ' as ' + verb + '?';
+
+            if (result === 2) {
+                message += take < 3
+                    ? ' The examination will be reset for a retake (Take ' + (take + 1) + '). The result of this take is kept.'
+                    : ' This was the last take.';
+            }
+
+            Swal.fire({
+                text: message,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes'
+            }).then(function (answer) {
+                if (!answer.isConfirmed) return;
+
+                $btnPass.add($btnFail).prop('disabled', true);
+
+                $.ajax({
+                    type: 'POST',
+                    url: 'save_grr_exam_pass_fail',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    data: {
+                        exam_grouping_id: selectedExam.id,
+                        exam_employee_id: selectedEmployee.id,
+                        exam_result: result
+                    },
+                    dataType: 'json'
+                }).done(function (response) {
+                    // Keep the employee list in sync so the card shows the result when you go back
+                    employeeItems.forEach(function (item) {
+                        if (!selectedEmployee || item.id !== selectedEmployee.id) return;
+
+                        if (response.retake) {
+                            // Failed: the previous result goes to the history and the exam starts again at trial 1
+                            item.history = (item.history || []).concat([{ take: take, exam_result: 2 }]);
+                            item.take = response.take;
+                            item.exam_status = 0;
+                            item.exam_result = null;
+                            item.trial = 1;
+                        } else {
+                            item.exam_result = response.exam_result;
+                        }
+                    });
+
+                    Swal.fire({ icon: 'success', text: response.message, timer: 2000, showConfirmButton: false });
+
+                    if (response.retake) {
+                        // Back to the employee list, where the employee is ready for the retake
+                        $('#btnGrrDashboardBack').trigger('click');
+                        return;
+                    }
+
+                    refresh(response.exam_result);
+                }).fail(function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        text: (xhr.responseJSON && xhr.responseJSON.message) || 'Unable to save the result.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }).always(function () {
+                    $btnPass.add($btnFail).prop('disabled', false);
+                });
+            });
+        }
+
+        $btnPass.on('click', function () { save(1); });
+        $btnFail.on('click', function () { save(2); });
+
+        refresh(currentResult === 1 || currentResult === 2 ? currentResult : null);
+
+        $wrap.append($label);
+
+        // Buttons only while the result can still be set: never once Passed, never for a previous take
+        if (currentResult !== 1 && isCurrent !== false) {
+            $wrap.append($btnPass).append($btnFail);
+        }
+
+        // Already Failed but not retaken yet (e.g. marked before retakes existed): start the next take
+        if (isCurrent !== false && currentResult === 2 && take < 3) {
+            const $btnRetake = $('<button>', { type: 'button', class: 'btn btn-sm btn-primary ml-3' })
+                .html('<i class="fas fa-redo"></i> Start Retake (Take ' + (take + 1) + ')')
+                .on('click', function () { save(2); });
+
+            $wrap.append($btnRetake);
+        }
+
+        return $wrap;
     }
 
     function renderResult(data) {
@@ -184,11 +333,12 @@ $(document).ready(function () {
 
         const $header = $('<div>', { class: 'card' }).append(
             $('<div>', { class: 'card-body' })
-                .append($('<h4>', { class: 'mb-3', text: 'Examination ' + (exam.ctrl_number || '') + ' - Result' }))
-                .append($('<span>', { class: 'badge badge-success p-2 mb-3', text: 'Done - ' + (data.date_taken || '-') }))
+                .append($('<h4>', { class: 'mb-3', text: 'Examination ' + (exam.ctrl_number || '') + ' - Result' + (data.take > 1 || data.is_current === false ? ' (Take ' + data.take + ')' : '') }))
+                .append($('<span>', { class: 'badge badge-info p-2 mb-3', text: 'For Checking - ' + (data.date_taken || '-') }))
                 .append($('<div>', { class: 'mb-1' }).append($('<strong>', { text: 'Examinee: ' })).append(document.createTextNode((employee.name || '') + ' (' + (employee.emp_id || '') + ')')))
                 .append($('<div>', { class: 'mb-1' }).append($('<strong>', { text: 'Description: ' })).append(document.createTextNode(exam.description || '-')))
-                .append($('<div>', { class: 'mb-1' }).append($('<strong>', { text: 'Score: ' })).append(document.createTextNode(passed + ' / ' + rows.length)))
+                .append($('<div>', { class: 'mb-3' }).append($('<strong>', { text: 'Score: ' })).append(document.createTextNode(passed + ' / ' + rows.length)))
+                .append(buildPassFailControls(data.exam_result, data.is_current !== false, data.take || 1))
         );
 
         function answerCell(answer, reference) {
@@ -259,7 +409,7 @@ $(document).ready(function () {
                 .append($('<h4>', { class: 'mb-3', text: 'Examination ' + (exam.ctrl_number || '') }))
                 .append(
                     $('<div>', { class: 'mb-3' }).append(
-                        $('<span>', { class: 'badge p-2 ' + (TRIAL_BADGE[currentTrial] || 'badge-secondary'), text: 'Trial ' + currentTrial + ' of 3 - ' + (data.trial_label || '') })
+                        $('<span>', { class: 'badge p-2 ' + (TRIAL_BADGE[currentTrial] || 'badge-secondary'), text: (data.take > 1 ? 'Take ' + data.take + ' - ' : '') + 'Trial ' + currentTrial + ' of 3 - ' + (data.trial_label || '') })
                     )
                 )
                 .append(infoRow('Examinee', (employee.name || '') + ' (' + (employee.emp_id || '') + ')'))
@@ -414,7 +564,27 @@ $(document).ready(function () {
         });
     });
 
-    $cards.on('click', '.exam-card.is-clickable', function () {
+    // Result of a previous take (kept after a failed take was retaken)
+    $cards.on('click', '.btnViewPastTake', function () {
+        const id = $(this).closest('.exam-card').data('id');
+        const employee = employeeItems.find(function (item) { return item.id === id; });
+        if (!employee || selectedEmployee) return;
+
+        selectedEmployee = { id: employee.id, emp_id: employee.emp_id, name: employee.name };
+        updateTrail();
+        notifyFilterChanged();
+
+        load(
+            'fetch_grr_exam_result',
+            { exam_grouping_id: selectedExam.id, exam_employee_id: employee.id, take: $(this).data('take') },
+            function (data) { renderResult(Array.isArray(data) ? {} : data); }
+        );
+    });
+
+    $cards.on('click', '.exam-card.is-clickable', function (e) {
+        // A click on a past-take badge is handled above
+        if ($(e.target).closest('.btnViewPastTake').length) return;
+
         const id = $(this).data('id');
 
         // Step 1: GRR card -> grr_exam_settings

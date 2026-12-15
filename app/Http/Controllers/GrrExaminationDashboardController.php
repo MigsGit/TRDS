@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Model\GrrExamEmployees;
 use App\Model\GrrExamAnswers;
 use App\Model\GrrExamSettings;
+use App\Model\GrrExamTakeResults;
 use App\Model\GrrQuestionnaireSettings;
 use App\Model\GrrSettings;
+use App\Model\RapidXUser;
 use App\Model\SystemOneHrisEmpInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -24,11 +27,72 @@ class GrrExaminationDashboardController extends Controller
         3 => 'High & Low',
     ];
 
+    // An employee can take the exam up to 3 times; a failed take is archived and the exam is retaken
+    private const MAX_TAKE = 3;
+
+    private function currentTake(GrrExamEmployees $employee): int
+    {
+        return max(1, (int) $employee->take);
+    }
+
+    // Next trial of the employee's current take
     private function nextTrial(GrrExamEmployees $employee): int
     {
-        $last = (int) GrrExamAnswers::where('exam_employee_id', $employee->id)->max('trial');
+        $last = (int) GrrExamAnswers::where('exam_employee_id', $employee->id)
+            ->where('take', $this->currentTake($employee))
+            ->max('trial');
 
         return $last + 1;
+    }
+
+    /**
+     * When the 3rd take is about to start (take 3, trial 1), inform the exam's superior.
+     * Sent once per employee.
+     *
+     * @return string|null error message, or null when nothing needs to be sent / it was sent
+     */
+    private function notifySuperiorBeforeThirdTake(GrrExamEmployees $employee, GrrExamSettings $exam, int $trial): ?string
+    {
+        if ($this->currentTake($employee) !== self::MAX_TAKE || $trial !== 1 || $employee->superior_notified_at) {
+            return null;
+        }
+
+        // All concerned personnel of the exam that have an email
+        $recipients = RapidXUser::whereIn('employee_number', $exam->concernedPersonnelList())
+            ->get(['employee_number', 'name', 'email'])
+            ->filter(function ($user) { return !empty($user->email); })
+            ->values();
+
+        if ($recipients->isEmpty()) {
+            return 'The concerned personnel/s to notify before the 3rd take is not set or has no email. Please set it in the examination settings.';
+        }
+
+        try {
+            $grr = $exam->grrSetting;
+
+            Mail::send('mail.grr_exam_third_take_notification', [
+                'superiorName' => $recipients->pluck('name')->implode(', '),
+                'employeeName' => str_replace('Ã±', 'ñ', $employee->getEmployeeAttribute->empname ?? $employee->emp_id),
+                'previousTakes' => $employee->takeResults->map(function ($row) {
+                    return 'Take ' . $row->take . ': ' . ((int) $row->exam_result === 1 ? 'Passed' : 'Failed');
+                })->implode(', '),
+                'empNo'        => $employee->emp_id,
+                'ctrlNumber'   => $exam->ctrl_number,
+                'grrLabel'     => $grr ? $grr->grr_no . ' - ' . $grr->grr_sample : '-',
+                'dateSent'     => now()->timezone('Asia/Manila')->format('F d, Y'),
+            ], function ($message) use ($recipients, $exam) {
+                $message->to($recipients->pluck('email')->all())->subject('TRDSv2 GRR Exam: 3rd take notice - ' . $exam->ctrl_number);
+            });
+        } catch (\Throwable $e) {
+            Log::error('notifySuperiorBeforeThirdTake failed: ' . $e->getMessage());
+
+            return 'Unable to email the superior before the 3rd take. Please try again.';
+        }
+
+        $employee->superior_notified_at = now();
+        $employee->save();
+
+        return null;
     }
 
     private function orderQuestionsForTrial($questions, int $trial)
@@ -193,13 +257,14 @@ class GrrExaminationDashboardController extends Controller
                 ->orderBy('id')
                 ->get();
 
-            $lastTrials = GrrExamAnswers::whereIn('exam_employee_id', $employees->pluck('id'))
-                ->groupBy('exam_employee_id')
-                ->selectRaw('exam_employee_id, MAX(trial) as last_trial')
-                ->pluck('last_trial', 'exam_employee_id');
+            // Archived results of the finished takes (kept as history)
+            $history = GrrExamTakeResults::whereIn('exam_employee_id', $employees->pluck('id'))
+                ->orderBy('take')
+                ->get(['exam_employee_id', 'take', 'exam_result'])
+                ->groupBy('exam_employee_id');
 
             $employees = $employees
-                ->map(function ($employee) use ($lastTrials) {
+                ->map(function ($employee) use ($history) {
                     $name = $employee->getEmployeeAttribute->empname ?? '';
 
                     return [
@@ -207,7 +272,12 @@ class GrrExaminationDashboardController extends Controller
                         'emp_id'      => $employee->emp_id,
                         'name'        => str_replace('Ã±', 'ñ', $name),
                         'exam_status' => (int) $employee->exam_status,
-                        'trial'       => min(self::MAX_TRIAL, (int) ($lastTrials[$employee->id] ?? 0) + 1),
+                        'exam_result' => $employee->exam_result !== null ? (int) $employee->exam_result : null, // 1 - Passed, 2 - Failed
+                        'take'        => $this->currentTake($employee),
+                        'trial'       => min(self::MAX_TRIAL, (int) $employee->exam_status + 1),
+                        'history'     => $history->get($employee->id, collect())->map(function ($row) {
+                            return ['take' => (int) $row->take, 'exam_result' => (int) $row->exam_result];
+                        })->values(),
                     ];
                 })
                 ->values();
@@ -264,6 +334,12 @@ class GrrExaminationDashboardController extends Controller
                 ], 422);
             }
 
+            $notifyError = $this->notifySuperiorBeforeThirdTake($employee, $exam, $trial);
+
+            if ($notifyError) {
+                return response()->json(['result' => 0, 'message' => $notifyError], 422);
+            }
+
             $questions = $this->orderQuestionsForTrial(
                 GrrQuestionnaireSettings::with('series:id,series_name')
                     ->where('grr_setting_id', $exam->grr_setting_id)
@@ -295,6 +371,7 @@ class GrrExaminationDashboardController extends Controller
                         'emp_id' => $employee->emp_id,
                         'name'   => str_replace('Ã±', 'ñ', $employee->getEmployeeAttribute->empname ?? ''),
                     ],
+                    'take'        => $this->currentTake($employee),
                     'trial'       => $trial,
                     'trial_label' => self::TRIAL_LABELS[$trial],
                     'questions'   => $questions,
@@ -319,6 +396,7 @@ class GrrExaminationDashboardController extends Controller
                 Rule::exists('grr_exam_settings', 'id')->where('status', 0),
             ],
             'exam_employee_id' => ['required', 'integer'],
+            'take'             => ['nullable', 'integer', 'between:1,' . self::MAX_TAKE],
         ]);
 
         if ($validator->fails()) {
@@ -339,16 +417,34 @@ class GrrExaminationDashboardController extends Controller
                 ], 422);
             }
 
-            if ((int) $employee->exam_status !== 3) {
-                return response()->json([
-                    'result'  => 0,
-                    'message' => 'The results are available once all 3 trials are completed.',
-                ], 422);
+            $currentTake = $this->currentTake($employee);
+            $take = $request->filled('take') ? (int) $request->take : $currentTake;
+            $isCurrent = $take === $currentTake;
+
+            if ($isCurrent) {
+                if ((int) $employee->exam_status !== 3) {
+                    return response()->json([
+                        'result'  => 0,
+                        'message' => 'The results are available once all 3 trials are completed.',
+                    ], 422);
+                }
+
+                $takeResult = $employee->exam_result !== null ? (int) $employee->exam_result : null;
+            } else {
+                // A previous (archived) take
+                $archived = GrrExamTakeResults::where('exam_employee_id', $employee->id)->where('take', $take)->first();
+
+                if (!$archived) {
+                    return response()->json(['result' => 0, 'message' => 'No result found for that take.'], 422);
+                }
+
+                $takeResult = (int) $archived->exam_result;
             }
 
             $exam = GrrExamSettings::findOrFail($request->exam_grouping_id);
 
             $answers = GrrExamAnswers::where('exam_employee_id', $employee->id)
+                ->where('take', $take)
                 ->get(['trial', 'questionnaire_id', 'answer'])
                 ->groupBy('trial')
                 ->map(function ($rows) {
@@ -356,6 +452,7 @@ class GrrExaminationDashboardController extends Controller
                 });
 
             $completedAt = GrrExamAnswers::where('exam_employee_id', $employee->id)
+                ->where('take', $take)
                 ->where('trial', self::MAX_TRIAL)
                 ->max('updated_at');
 
@@ -407,6 +504,9 @@ class GrrExaminationDashboardController extends Controller
                         'name'   => str_replace('Ã±', 'ñ', $employee->getEmployeeAttribute->empname ?? ''),
                     ],
                     'date_taken' => $completedAt ? \Carbon\Carbon::parse($completedAt)->format('F d, Y') : null,
+                    'take'        => $take,
+                    'is_current'  => $isCurrent,
+                    'exam_result' => $takeResult, // 1 - Passed, 2 - Failed
                     'rows' => $rows,
                 ],
             ]);
@@ -417,6 +517,90 @@ class GrrExaminationDashboardController extends Controller
                 'result'  => 0,
                 'message' => 'Unable to load the examination result. Please try again.',
             ], 500);
+        }
+    }
+
+    // Mark an employee who finished all 3 trials as passed (1) or failed (2)
+    public function saveExamPassFail(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'exam_grouping_id' => ['required', 'integer', Rule::exists('grr_exam_settings', 'id')->where('status', 0)],
+            'exam_employee_id' => ['required', 'integer'],
+            'exam_result'      => ['required', 'integer', 'in:1,2'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['result' => 0, 'message' => $validator->errors()->first()], 422);
+        }
+
+        try {
+            $outcome = DB::transaction(function () use ($request) {
+                $employee = GrrExamEmployees::where('id', $request->exam_employee_id)
+                    ->where('exam_grouping_id', $request->exam_grouping_id)
+                    ->where('status', 0)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$employee) {
+                    return 'This employee is not assigned to the selected examination.';
+                }
+
+                if ((int) $employee->exam_status !== 3) {
+                    return 'The result can only be set once all 3 trials are completed.';
+                }
+
+                // Passed is final
+                if ((int) $employee->exam_result === 1) {
+                    return 'This employee is already marked as Passed.';
+                }
+
+                $take = $this->currentTake($employee);
+                $result = (int) $request->exam_result;
+
+                // Archive the result of this take (it is never removed, even when the exam is retaken)
+                $completedAt = GrrExamAnswers::where('exam_employee_id', $employee->id)
+                    ->where('take', $take)
+                    ->where('trial', self::MAX_TRIAL)
+                    ->max('updated_at');
+
+                GrrExamTakeResults::updateOrCreate(
+                    ['exam_employee_id' => $employee->id, 'take' => $take],
+                    ['exam_result' => $result, 'completed_at' => $completedAt]
+                );
+
+                $retake = false;
+
+                if ($result === 2 && $take < self::MAX_TAKE) {
+                    // Failed: start the next take from trial 1 (previous answers and results stay)
+                    $employee->take = $take + 1;
+                    $employee->exam_status = 0;
+                    $employee->exam_result = null;
+                    $retake = true;
+                } else {
+                    $employee->exam_result = $result;
+                }
+
+                $employee->save();
+
+                return [
+                    'exam_result' => $employee->exam_result !== null ? (int) $employee->exam_result : null,
+                    'take'        => (int) $employee->take,
+                    'retake'      => $retake,
+                    'message'     => $retake
+                        ? 'Marked as Failed. Take ' . $employee->take . ' of the examination is now available.'
+                        : 'Marked as ' . ($result === 1 ? 'Passed' : 'Failed') . '.',
+                ];
+            });
+
+            if (!is_array($outcome)) {
+                return response()->json(['result' => 0, 'message' => $outcome], 422);
+            }
+
+            return response()->json(['result' => 1] + $outcome);
+        } catch (\Throwable $e) {
+            Log::error('saveExamPassFail failed: ' . $e->getMessage());
+
+            return response()->json(['result' => 0, 'message' => 'Unable to save the result. Please try again.'], 500);
         }
     }
 
@@ -490,6 +674,7 @@ class GrrExaminationDashboardController extends Controller
                     GrrExamAnswers::updateOrCreate(
                         [
                             'exam_employee_id' => $employee->id,
+                            'take'             => $this->currentTake($employee),
                             'trial'            => $trial,
                             'questionnaire_id' => (int) $questionId,
                         ],
