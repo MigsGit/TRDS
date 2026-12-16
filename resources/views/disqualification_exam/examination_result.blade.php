@@ -185,6 +185,11 @@
                                                 </div>
 
                                                 <div class="form-group">
+                                                    <label class="font-weight-bold">Training Venue: </label>
+                                                    <input type="text" class="form-control" name="exam_training_request_training_venue" id="disqualificationTxtExamTrainingVenue" readonly>
+                                                </div>
+
+                                                <div class="form-group">
                                                     <label class="font-weight-bold">Date Examination: </label>
                                                     <div class="input-group">
                                                         <input type="text" class="form-control" name="exam_training_request_date_examination" id="disqualificationTxtExamTrainingRequestDateExamination" required readonly>

@@ -284,6 +284,7 @@ Route::middleware('checkSession')->group(function(){
         Route::get('disqualification_exam/startExam/{id}/{revision}', 'startExam')->name('disqualificationStartExam');
 
         Route::get('get_disqualification_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_disqualification_exam_training_request_control_no');
+        Route::get('get_disqualification_exam_training_venues', 'getExamTrainingVenues')->name('get_disqualification_exam_training_venues');
         Route::get('get_disqualification_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_disqualification_exam_training_request_employee_no');
         Route::get('count_disqualification_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_disqualification_exam_training_request_examination_take');
 

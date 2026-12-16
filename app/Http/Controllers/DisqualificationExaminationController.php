@@ -14,6 +14,7 @@ use App\Model\DisqualificationQuestionnaireDetails;
 
 use App\Model\DisqualificationExamResult;
 use App\Model\DisqualificationExamResultDetails;
+use App\Model\DropdownMasterDetail;
 
 
 class DisqualificationExaminationController extends Controller
@@ -82,6 +83,26 @@ class DisqualificationExaminationController extends Controller
             'name' => optional($employee_info)->EmpName,
             'date_hired' => optional($employee_info)->DateHired ? date('Y-m-d', strtotime($employee_info->DateHired)) : null,
         ]]);
+    }
+
+    // Active, not soft-deleted details of the master "Venue" (category "Training Record Update")
+    private function venueQuery(){
+        return DropdownMasterDetail::where('status', 1)
+            ->whereNull('deleted_at')
+            ->whereIn('dropdown_masters_id', function ($q) {
+                $q->select('id')
+                    ->from('dropdown_masters')
+                    ->where('dropdown_masters', 'Venue')
+                    ->where('category', 'Training Record Update')
+                    ->where('status', 1)
+                    ->whereNull('deleted_at');
+            });
+    }
+
+    public function getExamTrainingVenues(Request $request){
+        return response()->json(
+            $this->venueQuery()->orderBy('dropdown_masters_details')->get(['id', 'dropdown_masters_details'])
+        );
     }
 
     public function countExamTrainingRequestExaminationTake(Request $request){
@@ -172,6 +193,12 @@ class DisqualificationExaminationController extends Controller
         if($examResult){
             $ExamResultId = $examResult->id;
         }else{
+            // Required on a new exam result; a retake keeps the venue saved on the first attempt
+            $venueId = $request_examination_user_info->training_venue ?? null;
+            if(!$venueId || !$this->venueQuery()->where('id', $venueId)->exists()){
+                return response()->json(['hasError' => 1, 'message' => 'Please select a valid Training Venue.'], 422);
+            }
+            $examination_user_info['training_venue'] = $venueId;
             $examination_user_info['created_at'] = date('Y-m-d H:i:s');
             $ExamResultId = DisqualificationExamResult::insertGetId($examination_user_info);
         }
