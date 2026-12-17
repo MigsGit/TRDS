@@ -425,7 +425,7 @@ function loadGrrSeriesOptions(sampleId, selectedId) {
             $select.append($('<option>', { value: item.id, text: item.series_name }));
         });
         if (items.length === 0) {
-            showError('No active series name found for this section. Add one in the Series Name Settings tab first.');
+            showError('No active Attribute series name found for this section. Add one in Recertification Settings > Series Name Settings first.');
         }
     }).fail(function (xhr) {
         console.error('Series load failed:', xhr.responseText);

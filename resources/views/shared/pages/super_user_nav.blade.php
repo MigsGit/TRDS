@@ -255,7 +255,6 @@
                         <p>Training Record Update</p>
                     </a>
                 </li>
-<<<<<<< HEAD
                 {{-- <li class="nav-item has-treeview">
                     <a href="#" class="nav-link">
                         <i class="fas fa-book-open"></i>
@@ -315,67 +314,6 @@
                     </ul>
                 </li>
                 <li class="nav-item has-treeview">
-=======
-<li class="nav-item has-treeview">
-    <a href="#" class="nav-link">
-        <i class="fas fa-book-open"></i>
-        <p>
-            Recertification
-            <i class="fas fa-angle-left right"></i>
-        </p>
-    </a>
-    <ul class="nav nav-treeview">
-        <li class="nav-item">
-            <a href="{{ route('grr_attributes_settings') }}" class="nav-link">
-                <i class="fas fa-cogs nav-icon"></i>
-                <p>GRR Attributes Settings</p>
-            </a>
-        </li>
-        <li class="nav-item has-treeview">
-            <a href="#" class="nav-link">
-                <i class="fas fa-cogs nav-icon"></i>
-                <p>
-                    Work Assignment
-                    <i class="fas fa-angle-left right"></i>
-                </p>
-            </a>
-            <ul class="nav nav-treeview">
-                <li class="nav-item">
-                    <a href="{{ route('wa_questionnaire') }}" class="nav-link">
-                        <i class="far fa-circle nav-icon"></i>
-                        <p>Questionnaire</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('wa_examDashboard') }}" class="nav-link">
-                        <i class="far fa-circle nav-icon"></i>
-                        <p>Examination</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('wa_examination_result') }}" class="nav-link">
-                        <i class="far fa-circle nav-icon"></i>
-                        <p>Exam Result</p>
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="nav-item">
-            <a href="{{ route('grr_examination_dashboard') }}" class="nav-link">
-                <i class="far fa-circle nav-icon"></i>
-                <p>GRR Attributes Examination</p>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="{{ route('blank') }}" class="nav-link">
-                <i class="far fa-circle nav-icon"></i>
-                <p>GRR Variables</p>
-            </a>
-        </li>
-    </ul>
-</li>
-                {{-- <li class="nav-item has-treeview">
->>>>>>> d449759ef229475310d1036883eec6bf29293473
                     <a href="#" class="nav-link">
                         <i class="fas fa-cogs"></i>
                         <p>
@@ -464,22 +402,29 @@
                             <a href="#" class="nav-link">
                                 <i class="fas fa-cogs nav-icon"></i>
                                 <p>
-<<<<<<< HEAD
-                                    MSA Variable Settings
-=======
-                                    GRR Variable Settings
->>>>>>> d449759ef229475310d1036883eec6bf29293473
+                                    MSA Variable
                                     <i class="fas fa-angle-left right"></i>
                                 </p>
                             </a>
 
-<<<<<<< HEAD
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('msa_variable_settings') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>MSA Variable Settings</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{ route('msa_examination_dashboard') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>MSA Examination</p>
+                                    </a>
+                                </li>
+                            </ul>
+
                             {{-- <ul class="nav nav-treeview">
                                 <li class="nav-item">
-=======
-                            <ul class="nav nav-treeview">
-                                {{-- <li class="nav-item">
->>>>>>> d449759ef229475310d1036883eec6bf29293473
                                     <a href="{{ route('grr_variable_settings') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>Variable Settings</p>
@@ -491,13 +436,8 @@
                                         <i class="far fa-circle nav-icon"></i>
                                         <p>Variable Exam</p>
                                     </a>
-<<<<<<< HEAD
                                 </li>
                             </ul> --}}
-=======
-                                </li> --}}
-                            </ul>
->>>>>>> d449759ef229475310d1036883eec6bf29293473
                         </li>
 
                         <!-- GRR Variables -->
@@ -509,7 +449,7 @@
                         </li> --}}
 
                     </ul>
-                </li> --}}
+                </li>
                 {{-- @if($globalUser->rapidx_emp_id == 216) --}}
                     {{-- <li class="nav-header font-weight-bold">Export</li>
                     <li class="nav-item has-treeview">

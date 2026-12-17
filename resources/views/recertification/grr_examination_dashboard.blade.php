@@ -115,6 +115,10 @@
                         </select>
                     </div>
 
+                    <div class="col-md-4 mb-3" id="grrDashboardSearchWrap" style="display: none;">
+                        <input type="search" class="form-control" id="grrDashboardSearch" placeholder="Search">
+                    </div>
+
                     <div class="col-md-4 mb-3">
                         <span id="grrDashboardLoading" class="text-muted" style="display: none; line-height: 38px;">
                             <i class="fas fa-spinner fa-spin"></i> Loading...
@@ -144,5 +148,28 @@
 
         </div>
     </section>
+</div>
+
+<div class="modal fade" id="modalEditExamDate" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark">
+                <h5 class="modal-title">Edit Examination Date</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form id="formEditExamDate" autocomplete="off" onsubmit="return false;">
+                <div class="modal-body">
+                    <input type="hidden" id="editExamDateId">
+                    <div class="mb-2"><strong id="editExamDateName"></strong></div>
+                    <label for="editExamDateValue">Examination Date</label>
+                    <input type="date" class="form-control" id="editExamDateValue" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="btnSaveExamDate">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 @endsection

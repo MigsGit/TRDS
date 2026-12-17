@@ -104,11 +104,6 @@ function bindGrrExamGroupingsEvents($GrrExamTable, $form, $modal, dtExamTable){
         $modal.modal('show');
     });
 
-    // Recertification type -> Description, Purpose and Instruction from the Attributes / Variable Settings
-    $form.find('#examRecertType').on('change', function () {
-        fillExamTextFromRecertType($(this).val());
-    });
-
     $form.find('#section').on('change', function() {
         const section = $(this).val();
 
@@ -602,7 +597,7 @@ function fetchGrrExamGroupingsById(id, $modal) {
             setExamPersonnel(response.conducted_by, response.checked_by);
             setExamSuperior(response.superior);
             // Editing keeps the saved Description / Purpose / Instruction (the lookup only runs when the type is changed)
-            $form.find('#examRecertType').val('Attributes').trigger('change.select2');
+            $form.find('#examRecertType').val('Attributes');
 
             fetchGrrNoList(response.section, response.grr_setting_id).always(function () {
                 fetchEmployeesByGrrNo(response.grr_setting_id, response.id, response.employees).always(function () {
@@ -715,7 +710,7 @@ function resetGRRExamGroupingsForm(formSelector) {
     setExamStation('', '');
     setExamPersonnel('', []);
     setExamSuperior([]);
-    $form.find('#examRecertType').val('Attributes').trigger('change.select2');
+    $form.find('#examRecertType').val('Attributes'); // restore after the hidden inputs were cleared
     fetchGrrNoList('');
     fetchEmployeesByGrrNo('');
 }
