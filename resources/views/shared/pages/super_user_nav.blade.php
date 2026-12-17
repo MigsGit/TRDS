@@ -402,10 +402,26 @@
                             <a href="#" class="nav-link">
                                 <i class="fas fa-cogs nav-icon"></i>
                                 <p>
-                                    MSA Variable Settings
+                                    MSA Variable
                                     <i class="fas fa-angle-left right"></i>
                                 </p>
                             </a>
+
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{ route('msa_variable_settings') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>MSA Variable Settings</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{ route('msa_examination_dashboard') }}" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>MSA Examination</p>
+                                    </a>
+                                </li>
+                            </ul>
 
                             {{-- <ul class="nav nav-treeview">
                                 <li class="nav-item">

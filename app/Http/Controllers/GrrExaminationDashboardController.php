@@ -181,6 +181,50 @@ class GrrExaminationDashboardController extends Controller
         }
     }
 
+
+    // The examination date: the edited date when there is one, otherwise the date the examination was created
+    private function examDateOf($employee)
+    {
+        $date = $employee->exam_date ?: $employee->created_at;
+
+        return $date ? \Carbon\Carbon::parse($date) : null;
+    }
+
+    public function updateExamDate(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'exam_employee_id' => ['required', 'integer', Rule::exists('grr_exam_employees', 'id')],
+            'exam_date'        => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ], [
+            'exam_date.required'        => 'Please select the examination date.',
+            'exam_date.date_format'     => 'Invalid examination date.',
+            'exam_date.before_or_equal' => 'The examination date cannot be in the future.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['result' => 0, 'message' => $validator->errors()->first()], 422);
+        }
+
+        try {
+            $employee = GrrExamEmployees::findOrFail($request->exam_employee_id);
+            $employee->exam_date = $request->exam_date;
+            $employee->save();
+
+            $date = $this->examDateOf($employee);
+
+            return response()->json([
+                'result'          => 1,
+                'message'         => 'Examination date updated.',
+                'exam_date'       => $date->format('Y-m-d'),
+                'exam_date_label' => $date->format('F d, Y'),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('updateExamDate failed: ' . $e->getMessage());
+
+            return response()->json(['result' => 0, 'message' => 'Unable to update the examination date.'], 500);
+        }
+    }
+
     public function fetchExamSettingsByGrr(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -199,6 +243,7 @@ class GrrExaminationDashboardController extends Controller
             $examSettings = GrrExamSettings::where('grr_setting_id', $request->grr_setting_id)
                 ->where('status', 0)
                 ->withCount('examEmployees')
+                ->with(['allExamEmployees' => function ($query) { $query->where('status', 0)->with('getEmployeeAttribute'); }])
                 ->orderBy('ctrl_number')
                 ->get();
 
@@ -219,6 +264,10 @@ class GrrExaminationDashboardController extends Controller
                         'purpose'         => $exam->purpose,
                         'instructions'    => $exam->instructions,
                         'employees_count' => $exam->exam_employees_count,
+                        // names and numbers of every examinee, used by the dashboard search
+                        'employee_search' => $exam->allExamEmployees->map(function ($employee) {
+                            return str_replace('Ã±', 'ñ', trim(($employee->getEmployeeAttribute->empname ?? '') . ' ' . $employee->emp_id));
+                        })->implode(' | '),
                         'conducted_by'    => $personnelNames[$exam->conducted_by] ?? '',
                         'checked_by'      => collect($exam->checkedByList())->map(function ($empNo) use ($personnelNames) { return $personnelNames[$empNo] ?? ''; })->filter()->implode(', '),
                     ];
@@ -272,6 +321,8 @@ class GrrExaminationDashboardController extends Controller
                         'emp_id'      => $employee->emp_id,
                         'name'        => str_replace('Ã±', 'ñ', $name),
                         'exam_status' => (int) $employee->exam_status,
+                        'exam_date'       => optional($this->examDateOf($employee))->format('Y-m-d'),
+                        'exam_date_label' => optional($this->examDateOf($employee))->format('F d, Y'),
                         'exam_result' => $employee->exam_result !== null ? (int) $employee->exam_result : null, // 1 - Passed, 2 - Failed
                         'take'        => $this->currentTake($employee),
                         'trial'       => min(self::MAX_TRIAL, (int) $employee->exam_status + 1),
@@ -503,7 +554,7 @@ class GrrExaminationDashboardController extends Controller
                         'emp_id' => $employee->emp_id,
                         'name'   => str_replace('Ã±', 'ñ', $employee->getEmployeeAttribute->empname ?? ''),
                     ],
-                    'date_taken' => $completedAt ? \Carbon\Carbon::parse($completedAt)->format('F d, Y') : null,
+                    'date_taken' => $employee->exam_date ? \Carbon\Carbon::parse($employee->exam_date)->format('F d, Y') : ($completedAt ? \Carbon\Carbon::parse($completedAt)->format('F d, Y') : null),
                     'take'        => $take,
                     'is_current'  => $isCurrent,
                     'exam_result' => $takeResult, // 1 - Passed, 2 - Failed

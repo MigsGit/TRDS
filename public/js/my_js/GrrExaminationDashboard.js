@@ -39,6 +39,8 @@ $(document).ready(function () {
     }
 
     function renderAlert(text, type) {
+        $('#grrDashboardSearchWrap').hide();
+        $searchWrap.hide();
         $cards.empty().append(
             $('<div>', { class: 'col-12 text-center' }).append(
                 $('<div>', { class: 'alert alert-' + type, text: text })
@@ -99,8 +101,89 @@ $(document).ready(function () {
         });
     }
 
+    const $searchWrap = $('#grrDashboardSearchWrap');
+    const $search = $('#grrDashboardSearch');
+    let searchSubtitle = false; // employee cards also match the employee number
+
+    function applySearch() {
+        const term = $.trim($search.val()).toLowerCase();
+        let shown = 0;
+        $cards.children('.col-lg-3').each(function () {
+            const $c = $(this);
+            const text = ($c.find('.exam-title').text() + (searchSubtitle ? ' ' + $c.find('.exam-subtitle').text() : '') + ' ' + ($c.find('.exam-card').attr('data-search') || '')).toLowerCase();
+            const match = term === '' || text.indexOf(term) !== -1;
+            $c.toggle(match);
+            if (match) shown++;
+        });
+        $cards.children('.grr-no-match').remove();
+        if (term !== '' && shown === 0) {
+            $cards.append($('<div>', { class: 'col-12 text-center mt-4 grr-no-match' }).append($('<div>', { class: 'alert alert-info', text: 'No results found.' })));
+        }
+    }
+
+    function showSearch(visible, placeholder, withSubtitle) {
+        searchSubtitle = !!withSubtitle;
+        $search.val('').attr('placeholder', placeholder || 'Search');
+        $searchWrap.toggle(visible);
+    }
+
+    $search.on('input', applySearch);
+
     function cardColumn($card) {
         return $('<div>', { class: 'col-lg-3 col-md-4 col-sm-6 mt-4' }).append($card);
+    }
+
+
+    // ------------------------------------------------------- edit examination date
+    // registered before the card click handler so the button does not also open the card
+    $cards.on('click', '.btnEditExamDate', function (e) {
+        e.stopImmediatePropagation();
+        const item = employeeItems.find(function (x) { return x.id === Number($(this).data('id')); }.bind(this));
+        if (!item) return;
+
+        $('#editExamDateId').val(item.id);
+        $('#editExamDateName').text(item.name || item.emp_id);
+        $('#editExamDateValue').val(item.exam_date || '').attr('max', new Date().toISOString().slice(0, 10));
+        $('#modalEditExamDate').modal('show');
+    });
+
+    $('#formEditExamDate').on('submit', function () {
+        const id = Number($('#editExamDateId').val());
+        const date = $('#editExamDateValue').val();
+        if (!date) {
+            showError('Please select the examination date.');
+            return;
+        }
+
+        const $btn = $('#btnSaveExamDate').prop('disabled', true);
+        $.ajax({
+            url: 'update_grr_exam_date',
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            data: { exam_employee_id: id, exam_date: date },
+            success: function (res) {
+                const item = employeeItems.find(function (x) { return x.id === id; });
+                if (item) {
+                    item.exam_date = res.exam_date;
+                    item.exam_date_label = res.exam_date_label;
+                }
+                $('#modalEditExamDate').modal('hide');
+                showSuccess(res.message || 'Examination date updated.');
+                renderEmployeeCards();
+            },
+            error: function (xhr) {
+                showError((xhr.responseJSON && xhr.responseJSON.message) || 'Unable to update the examination date.');
+            },
+            complete: function () {
+                $btn.prop('disabled', false);
+            }
+        });
+    });
+
+    function examDateRow(item) {
+        return $('<div>', { class: 'text-center mt-2' })
+            .append($('<span>', { text: 'Exam Date: ' + (item.exam_date_label || '-') + ' ' }))
+            .append($('<button>', { type: 'button', class: 'btn btn-xs btn-outline-secondary btnEditExamDate', 'data-id': item.id, title: 'Edit examination date', html: '<i class="fas fa-edit"></i>' }));
     }
 
     function renderGrrCards() {
@@ -110,6 +193,7 @@ $(document).ready(function () {
         }
 
         $cards.empty();
+        showSearch(false);
         grrItems.forEach(function (item) {
             const $card = $('<div>', { class: 'exam-card is-clickable', 'data-id': item.id })
                 .append($('<div>', { class: 'exam-title', text: item.grr_sample }))
@@ -130,8 +214,9 @@ $(document).ready(function () {
         }
 
         $cards.empty();
+        showSearch(true, 'Search control number or employee...', false);
         examItems.forEach(function (item) {
-            const $card = $('<div>', { class: 'exam-card is-clickable', 'data-id': item.id })
+            const $card = $('<div>', { class: 'exam-card is-clickable', 'data-id': item.id, 'data-search': item.employee_search || '' })
                 .append($('<div>', { class: 'exam-title', text: item.ctrl_number || '-' }))
                 .append($('<div>', { class: 'exam-subtitle', text: item.description || '' }))
                 .append($('<div>', { class: 'exam-purpose', text: item.purpose || '' }))
@@ -159,6 +244,7 @@ $(document).ready(function () {
         }
 
         $cards.empty();
+        showSearch(true, 'Search employee name or number...', true);
         employeeItems.forEach(function (employee) {
             const isDone = employee.exam_status === 3;
             const trial = employee.trial || 1;
@@ -181,6 +267,8 @@ $(document).ready(function () {
                 .append(
                     $('<div>', { class: 'text-center' }).append($('<span>', { class: 'badge p-2 ' + badgeCss, text: statusText }))
                 );
+
+            $card.append(examDateRow(employee));
 
             // A retake: show the current take and keep the result of each previous take (click to view it)
             if (employee.take > 1) {
@@ -385,6 +473,7 @@ $(document).ready(function () {
             .append($('<thead>', { class: 'thead-light' }).append($head))
             .append($body);
 
+        $searchWrap.hide();
         $cards.empty().append(
             $('<div>', { class: 'col-12 mt-3' })
                 .append($header)
@@ -464,6 +553,7 @@ $(document).ready(function () {
             );
         }
 
+        $searchWrap.hide();
         $cards.empty().append($('<div>', { class: 'col-12 mt-3' }).append($header).append($form));
     }
 

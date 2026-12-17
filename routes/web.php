@@ -22,6 +22,14 @@ use App\Http\Controllers\TrainingRecordUpdateController;
 use App\Http\Controllers\TrainingRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\GrrSeriesSettingsController;
+use App\Http\Controllers\MsaVariableSettingsController;
+use App\Http\Controllers\MsaSampleSettingsController;
+use App\Http\Controllers\MsaExamSettingsController;
+use App\Http\Controllers\MsaExaminationDashboardController;
+use App\Http\Controllers\MsaAccuracyLevelSettingsController;
+use App\Http\Controllers\MsaQuestionnaireSettingsController;
+use App\Http\Controllers\MsaPositionSettingsController;
+use App\Http\Controllers\MsaParameterSettingsController;
 use App\Http\Controllers\TuCalendarSettingsController;
 use App\Http\Controllers\RecertificationSettingsController;
 use App\Http\Controllers\GrrQuestionnaireSettingsController;
@@ -145,6 +153,7 @@ Route::middleware('checkSession')->group(function(){
         Route::get('/fetch_grr_exam_result', 'fetchExamResultForEmployee')->name('fetch_grr_exam_result');
         Route::post('/save_grr_exam_answers', 'saveExamAnswers')->name('save_grr_exam_answers');
         Route::post('/save_grr_exam_pass_fail', 'saveExamPassFail')->name('save_grr_exam_pass_fail');
+        Route::post('/update_grr_exam_date', 'updateExamDate')->name('update_grr_exam_date');
     });
     Route::get('/dropdown_maintenance', function () {
         return view('dropdown_maintenance');
@@ -543,6 +552,68 @@ Route::middleware('checkSession')->group(function(){
         Route::post('/save_tu_calendar', 'saveTuCalendar')->name('save_tu_calendar');
         Route::get('/get_tu_calendar_by_id', 'getTuCalendarById')->name('get_tu_calendar_by_id');
         Route::post('/update_tu_calendar_status', 'updateTuCalendarStatus')->name('update_tu_calendar_status');
+    });
+
+    Route::get('/msa_variable_settings', [MsaVariableSettingsController::class, 'index'])->name('msa_variable_settings');
+
+    Route::controller(MsaPositionSettingsController::class)->group(function () {
+        Route::get('/view_msa_positions', 'viewMsaPositions')->name('view_msa_positions');
+        Route::get('/fetch_msa_positions', 'fetchMsaPositions')->name('fetch_msa_positions');
+        Route::post('/save_msa_position', 'saveMsaPosition')->name('save_msa_position');
+        Route::get('/get_msa_position_by_id', 'getMsaPositionById')->name('get_msa_position_by_id');
+        Route::post('/update_msa_position_status', 'updateMsaPositionStatus')->name('update_msa_position_status');
+    });
+
+    Route::controller(MsaParameterSettingsController::class)->group(function () {
+        Route::get('/view_msa_parameters', 'viewMsaParameters')->name('view_msa_parameters');
+        Route::get('/fetch_msa_parameters', 'fetchMsaParameters')->name('fetch_msa_parameters');
+        Route::post('/save_msa_parameter', 'saveMsaParameter')->name('save_msa_parameter');
+        Route::get('/get_msa_parameter_by_id', 'getMsaParameterById')->name('get_msa_parameter_by_id');
+        Route::post('/update_msa_parameter_status', 'updateMsaParameterStatus')->name('update_msa_parameter_status');
+    });
+
+    Route::controller(MsaQuestionnaireSettingsController::class)->group(function () {
+        Route::get('/view_msa_questionnaire', 'viewMsaQuestionnaire')->name('view_msa_questionnaire');
+        Route::post('/upload_msa_sample_image', 'uploadMsaSampleImage')->name('upload_msa_sample_image');
+        Route::post('/save_msa_questionnaire', 'saveMsaQuestionnaire')->name('save_msa_questionnaire');
+        Route::get('/get_msa_questionnaire_by_id', 'getMsaQuestionnaireById')->name('get_msa_questionnaire_by_id');
+        Route::post('/update_msa_questionnaire_status', 'updateMsaQuestionnaireStatus')->name('update_msa_questionnaire_status');
+        Route::post('/update_msa_questionnaire_order', 'updateMsaQuestionnaireOrder')->name('update_msa_questionnaire_order');
+    });
+
+    Route::controller(MsaAccuracyLevelSettingsController::class)->group(function () {
+        Route::get('/view_msa_accuracy_levels', 'viewMsaAccuracyLevels')->name('view_msa_accuracy_levels');
+        Route::post('/save_msa_accuracy_level', 'saveMsaAccuracyLevel')->name('save_msa_accuracy_level');
+        Route::get('/get_msa_accuracy_level_by_id', 'getMsaAccuracyLevelById')->name('get_msa_accuracy_level_by_id');
+        Route::post('/update_msa_accuracy_level_status', 'updateMsaAccuracyLevelStatus')->name('update_msa_accuracy_level_status');
+    });
+
+    Route::controller(MsaExaminationDashboardController::class)->group(function () {
+        Route::get('/msa_examination_dashboard', 'index')->name('msa_examination_dashboard');
+        Route::get('/fetch_msa_positions_by_section', 'fetchPositionsBySection')->name('fetch_msa_positions_by_section');
+        Route::get('/fetch_msa_exams_by_position', 'fetchExamsByPosition')->name('fetch_msa_exams_by_position');
+        Route::get('/fetch_msa_examination_for_employee', 'fetchExaminationForEmployee')->name('fetch_msa_examination_for_employee');
+        Route::post('/save_msa_exam_answers', 'saveMsaExamAnswers')->name('save_msa_exam_answers');
+        Route::post('/update_msa_exam_date', 'updateExamDate')->name('update_msa_exam_date');
+        Route::post('/save_msa_exam_pass_fail', 'saveMsaExamPassFail')->name('save_msa_exam_pass_fail');
+    });
+
+    Route::controller(MsaExamSettingsController::class)->group(function () {
+        Route::get('/view_msa_exams', 'viewMsaExams')->name('view_msa_exams');
+        Route::get('/fetch_msa_exam_options', 'fetchExamOptions')->name('fetch_msa_exam_options');
+        Route::get('/fetch_msa_exam_personnel', 'fetchExamPersonnel')->name('fetch_msa_exam_personnel');
+        Route::get('/fetch_msa_exam_employees', 'fetchExamEmployees')->name('fetch_msa_exam_employees');
+        Route::post('/save_msa_exam', 'saveMsaExam')->name('save_msa_exam');
+        Route::get('/get_msa_exam_by_id', 'getMsaExamById')->name('get_msa_exam_by_id');
+        Route::post('/update_msa_exam_status', 'updateMsaExamStatus')->name('update_msa_exam_status');
+    });
+
+    Route::controller(MsaSampleSettingsController::class)->group(function () {
+        Route::get('/view_msa_samples', 'viewMsaSamples')->name('view_msa_samples');
+        Route::get('/fetch_msa_variable_series', 'fetchVariableSeries')->name('fetch_msa_variable_series');
+        Route::post('/save_msa_sample', 'saveMsaSample')->name('save_msa_sample');
+        Route::get('/get_msa_sample_by_id', 'getMsaSampleById')->name('get_msa_sample_by_id');
+        Route::post('/update_msa_sample_status', 'updateMsaSampleStatus')->name('update_msa_sample_status');
     });
 
     Route::controller(GrrSeriesSettingsController::class)->group(function () {
