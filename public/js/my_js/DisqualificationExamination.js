@@ -21,7 +21,7 @@ const DisqualificationGetExamTrainingRequestControlNo = (element) => {
                 if(data.length){
                     html += '<option value="" disabled selected>Select Control No</option>';
                     html += data.map(item => {
-                        const controlNo = item?.ctrl_number ?? 'No Control No';
+                        const controlNo = item?.control_no ?? 'No Control No';
                         return `<option value="${controlNo}">${controlNo}</option>`;
                     }).join('');
                 }else{
@@ -65,14 +65,14 @@ const DisqualificationGetExamTrainingRequestEmployeeNo = (element, selectedContr
             dataType: 'json',
 
             successCallback: function (response) {
-                const examTrainingRequestEmployeeNo = response[0]?.training_request_details || [];
+                const examTrainingRequestEmployeeNo = response || [];
                 let result = '';
 
                 if(examTrainingRequestEmployeeNo.length > 0){
                     result += '<option value="" disabled selected>Select Employee No</option>';
 
                     examTrainingRequestEmployeeNo.forEach(item => {
-                        const employeeNo = item?.emp_no ?? 'No Employee No';
+                        const employeeNo = item?.employee_no ?? 'No Employee No';
                         const employeeName = item?.name ?? 'No Employee Name';
                         const dateHired = item?.date_hired ?? 'No Date Hired';
 
@@ -100,6 +100,37 @@ const DisqualificationGetExamTrainingRequestEmployeeNo = (element, selectedContr
     }
 };
 
+const DisqualificationGetExamTrainingVenues = (element) => {
+    const folderPath = window.location.pathname.split('/').filter(Boolean);
+    const systemName = folderPath.length > 1 ? folderPath[0] : '';
+    const baseUrl = systemName
+        ? `${window.location.origin}/${systemName}`
+        : window.location.origin;
+
+    ajaxRequest({
+        url: `${baseUrl}/get_disqualification_exam_training_venues`,
+        method: 'GET',
+        dataType: 'json',
+
+        successCallback: function (response) {
+            const data = Array.isArray(response) ? response : [];
+            let html = '<option value="" disabled selected>Select venue</option>';
+            html += data.map(item => `<option value="${item.id}">${$('<div>').text(item.dropdown_masters_details).html()}</option>`).join('');
+            element.html(html);
+        },
+
+        errorCallback: function (xhr, status, error) {
+            console.error('RESPONSE:', xhr.responseText);
+            element.html('<option value="" disabled selected>Error loading data</option>');
+        }
+    });
+};
+
+// Back to the placeholder and editable (used when another employee is picked)
+const DisqualificationResetExamTrainingVenue = () => {
+    $('#disqualificationSlctExamTrainingVenue').prop('disabled', false).val('').trigger('change');
+};
+
 const DisqualificationGetExamTrainingRequestEmployeeInfo = (employeeNo, controlNo) => {
     const folderPath = window.location.pathname.split('/').filter(Boolean);
         const systemName = folderPath.length > 1 ? folderPath[0] : '';
@@ -124,16 +155,10 @@ const DisqualificationGetExamTrainingRequestEmployeeInfo = (employeeNo, controlN
 
         successCallback: function(response){
             if(response.length > 0){
-                if(response[0].training_request_details.length > 0){
-                    for(let index = 0; index < response[0].training_request_details.length; index++){
-                        if(response[0].training_request_details[index].emp_no === employeeNo){
-                            const employeeInfo = response[0].training_request_details[index];
-                            $('#disqualificationTxtExamTrainingRequestName').val(employeeInfo.name)
-                            $('#disqualificationTxtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
-                        }
-                    }
-                }else{
-                    console.log('No data found for employeeNo:', employeeNo, 'and controlNo:', controlNo);
+                const employeeInfo = response[0];
+                if(employeeInfo.employee_no === employeeNo){
+                    $('#disqualificationTxtExamTrainingRequestName').val(employeeInfo.name)
+                    $('#disqualificationTxtExamTrainingRequestDateHired').val(employeeInfo.date_hired)
                 }
             }else{
                 console.log('No data found for employeeNo:', employeeNo, 'and controlNo:', controlNo);
@@ -174,6 +199,12 @@ const DisqualificationCountExamTrainingRequestExaminationTake = (employeeNo, con
         successCallback: function(response){
             let examResult = response;
             console.log('Exam Result:', examResult);
+
+            // A retake keeps the venue saved on the first attempt: show it and lock the dropdown
+            const savedVenue = examResult.examResults?.[0]?.training_venue;
+            if(savedVenue){
+                $('#disqualificationSlctExamTrainingVenue').val(savedVenue).prop('disabled', true).trigger('change');
+            }
 
             let alertConfig = null;
             if(examResult.status === false){
@@ -565,6 +596,9 @@ const DisqualificationExamSubmission = () => {
 
             errorCallback: function(xhr, status, error){
                 console.log('Ajax Error:', xhr.responseText);
+                if(xhr.responseJSON && xhr.responseJSON.message){
+                    alert(xhr.responseJSON.message);
+                }
                 $('#disqualificationBtnSubmitExam').prop('disabled', true).text('Failed');
             }
         };

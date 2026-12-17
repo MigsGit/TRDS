@@ -8,12 +8,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
-use App\Model\TrainingRequest;
+use App\Model\Disqualification\P1PersonnelDisqualification;
 use App\Model\DisqualificationQuestionnaires;
 use App\Model\DisqualificationQuestionnaireDetails;
 
 use App\Model\DisqualificationExamResult;
 use App\Model\DisqualificationExamResultDetails;
+use App\Model\DropdownMasterDetail;
 
 
 class DisqualificationExaminationController extends Controller
@@ -52,23 +53,56 @@ class DisqualificationExaminationController extends Controller
         return view('disqualification_exam.examination', compact('exam', 'questions'));
     }
 
+    // Disqualification records that can be examined: status 4 (Examination Result)
     public function getExamTrainingRequestControlNo(Request $request){
-        date_default_timezone_set('Asia/Manila');
-        $get_tr_control_no = TrainingRequest::where('status', '3')
-            ->select('ctrl_number','status')
-            ->distinct()
-            ->orderBy('ctrl_number', 'ASC')
-            ->get();
+        $control_nos = P1PersonnelDisqualification::where('status', 4)
+            ->whereNotNull('control_no')
+            ->orderBy('control_no', 'ASC')
+            ->pluck('control_no');
 
-        return response()->json($get_tr_control_no);
+        return response()->json($control_nos->map(function ($control_no) {
+            return ['control_no' => $control_no];
+        })->values());
     }
 
+    // The employee of the chosen disqualification record (employee no., name, date hired)
     public function getExamTrainingRequestEmployeeNo(Request $request){
-        date_default_timezone_set('Asia/Manila');
+        $disqualification = P1PersonnelDisqualification::with(['disqualified_personnel_info'])
+            ->where('control_no', $request->controlNo)
+            ->where('status', 4)
+            ->first();
 
-        $get_tr_employee_no = TrainingRequest::with(['training_request_details'])->where('ctrl_number', $request->controlNo)->where('status', '3')->get();
+        if($disqualification == null){
+            return response()->json([]);
+        }
 
-        return response()->json($get_tr_employee_no);
+        $employee_info = optional($disqualification->disqualified_personnel_info)->employee_info;
+
+        return response()->json([[
+            'employee_no' => $disqualification->disqualified_personnel,
+            'name' => optional($employee_info)->EmpName,
+            'date_hired' => optional($employee_info)->DateHired ? date('Y-m-d', strtotime($employee_info->DateHired)) : null,
+        ]]);
+    }
+
+    // Active, not soft-deleted details of the master "Venue" (category "Training Record Update")
+    private function venueQuery(){
+        return DropdownMasterDetail::where('status', 1)
+            ->whereNull('deleted_at')
+            ->whereIn('dropdown_masters_id', function ($q) {
+                $q->select('id')
+                    ->from('dropdown_masters')
+                    ->where('dropdown_masters', 'Venue')
+                    ->where('category', 'Training Record Update')
+                    ->where('status', 1)
+                    ->whereNull('deleted_at');
+            });
+    }
+
+    public function getExamTrainingVenues(Request $request){
+        return response()->json(
+            $this->venueQuery()->orderBy('dropdown_masters_details')->get(['id', 'dropdown_masters_details'])
+        );
     }
 
     public function countExamTrainingRequestExaminationTake(Request $request){
@@ -81,7 +115,7 @@ class DisqualificationExaminationController extends Controller
         $examResults = DisqualificationExamResult::with([
                 'exam_result_details_info' => $detailFilter
             ])
-            ->where('training_request_ctrl_no', $request->controlNo)
+            ->where('disqualification_control_no', $request->controlNo)
             ->where('employee_no', $request->employeeNo)
             ->where('status', 0)
             ->where('logdel', 0)
@@ -142,14 +176,14 @@ class DisqualificationExaminationController extends Controller
         $request_employee_examination_result = json_decode($request->employee_examination_result);
         $summary = $request_employee_examination_result->summary;
 
-        $examResult = DisqualificationExamResult::where('training_request_ctrl_no', $request_examination_user_info->training_request_ctrl_no)
+        $examResult = DisqualificationExamResult::where('disqualification_control_no', $request_examination_user_info->disqualification_control_no)
             ->where('employee_no', $request_examination_user_info->employee_no)
             ->where('status', '0')
             ->where('logdel', 0)
             ->first();
 
             $examination_user_info = [
-            'training_request_ctrl_no'  => $request_examination_user_info->training_request_ctrl_no,
+            'disqualification_control_no'  => $request_examination_user_info->disqualification_control_no,
             'employee_no'               => $request_examination_user_info->employee_no,
             'employee_name'             => $request_examination_user_info->employee_name,
             'date_hired'                => $request_examination_user_info->date_hired,
@@ -159,6 +193,12 @@ class DisqualificationExaminationController extends Controller
         if($examResult){
             $ExamResultId = $examResult->id;
         }else{
+            // Required on a new exam result; a retake keeps the venue saved on the first attempt
+            $venueId = $request_examination_user_info->training_venue ?? null;
+            if(!$venueId || !$this->venueQuery()->where('id', $venueId)->exists()){
+                return response()->json(['hasError' => 1, 'message' => 'Please select a valid Training Venue.'], 422);
+            }
+            $examination_user_info['training_venue'] = $venueId;
             $examination_user_info['created_at'] = date('Y-m-d H:i:s');
             $ExamResultId = DisqualificationExamResult::insertGetId($examination_user_info);
         }

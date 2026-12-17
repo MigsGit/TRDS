@@ -13,10 +13,11 @@ const DisqualificationGetEmployeeExamResultById = (examResultDetailsId) => {
             console.log('object: ', employeeInfo);
             let examResult = response.exam_result;
 
-            $('#disqualificationTxtExamTrainingRequestCtrlNo').val(employeeInfo.training_request_ctrl_no);
+            $('#disqualificationTxtExamTrainingRequestCtrlNo').val(employeeInfo.disqualification_control_no);
             $('#disqualificationTxtExamTrainingRequestEmployeeNo').val(employeeInfo.employee_no);
             $('#disqualificationTxtExamTrainingRequestName').val(employeeInfo.employee_name);
             $('#disqualificationTxtExamTrainingRequestDateHired').val(employeeInfo.date_hired);
+            $('#disqualificationTxtExamTrainingVenue').val(employeeInfo.training_venue_info?.dropdown_masters_details ?? '');
             $('#disqualificationTxtExamTrainingRequestDateExamination').val(response.date_examination);
             if(typeof examResult === 'string'){
                 try{

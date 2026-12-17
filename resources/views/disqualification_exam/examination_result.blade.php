@@ -160,7 +160,7 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label class="font-weight-bold">Training Request Ctrl No.: </label>
+                                                    <label class="font-weight-bold">Disqualification Control No.: </label>
                                                     <input type="text" class="form-control" name="exam_training_request_ctrl_no" id="disqualificationTxtExamTrainingRequestCtrlNo" required>
                                                 </div>
 
@@ -182,6 +182,11 @@
                                                 <div class="form-group">
                                                     <label class="font-weight-bold">Date Hired: </label>
                                                     <input type="text" class="form-control" name="exam_training_request_date_hired" id="disqualificationTxtExamTrainingRequestDateHired" required readonly>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="font-weight-bold">Training Venue: </label>
+                                                    <input type="text" class="form-control" name="exam_training_request_training_venue" id="disqualificationTxtExamTrainingVenue" readonly>
                                                 </div>
 
                                                 <div class="form-group">
@@ -349,11 +354,7 @@
 
                             switch (row.category) {
                                 case 0:
-                                    return "Newly Hired";
-                                case 1:
-                                    return "Certification";
-                                case 2:
-                                    return "Re-Certification";
+                                    return "Disqualification";
                                 default:
                                     return "Unknown";
                             }

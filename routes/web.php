@@ -39,7 +39,6 @@ use App\Http\Controllers\GrrSettingsController;
 use App\Http\Controllers\TargetRatingSettingController;
 use App\Http\Controllers\RatingDescriptionSettingController;
 use App\Http\Controllers\PersonnelDisqualification\DisqualificationController;
-use App\Http\Controllers\PersonnelDisqualification\DisqualificationRecordController;
 
 use App\Http\Controllers\WAExaminationController;
 use App\Http\Controllers\WAExaminationResultController;
@@ -297,6 +296,7 @@ Route::middleware('checkSession')->group(function(){
         Route::get('disqualification_exam/startExam/{id}/{revision}', 'startExam')->name('disqualificationStartExam');
 
         Route::get('get_disqualification_exam_training_request_control_no', 'getExamTrainingRequestControlNo')->name('get_disqualification_exam_training_request_control_no');
+        Route::get('get_disqualification_exam_training_venues', 'getExamTrainingVenues')->name('get_disqualification_exam_training_venues');
         Route::get('get_disqualification_exam_training_request_employee_no', 'getExamTrainingRequestEmployeeNo')->name('get_disqualification_exam_training_request_employee_no');
         Route::get('count_disqualification_exam_training_request_examination_take', 'countExamTrainingRequestExaminationTake')->name('count_disqualification_exam_training_request_examination_take');
 
@@ -531,7 +531,6 @@ Route::middleware('checkSession')->group(function(){
         Route::post('/add_grr_sample', 'addGrrSample')->name('add_grr_sample');
         Route::get('/get_grr_attributes_by_id', 'getGrrAttributesById')->name('get_grr_attributes_by_id');
         Route::post('/update_grr_status', 'updateGrrStatus')->name('update_grr_status');
-
     });
 
     Route::controller(RecertificationSettingsController::class)->group(function () {

@@ -13,10 +13,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 // use DataTables;
 // use PDF;
 
-use App\Model\TrainingRequest;
 use App\Model\DisqualificationQuestionnaires;
 use App\Model\DisqualificationQuestionnaireDetails;
-use App\Model\TrainingRequestDetails;
 
 use App\Model\DisqualificationExamResult;
 use App\Model\DisqualificationExamResultDetails;
@@ -163,7 +161,7 @@ class DisqualificationExaminationResultController extends Controller
 
     public function getEmployeeExamResultById(Request $request){
         date_default_timezone_set('Asia/Manila');
-        $exam_result_details = DisqualificationExamResultDetails::with(['exam_result_info'])
+        $exam_result_details = DisqualificationExamResultDetails::with(['exam_result_info.training_venue_info'])
             ->where('id', $request->examResultDetailsId)
             ->first();
 
@@ -188,7 +186,7 @@ class DisqualificationExaminationResultController extends Controller
 
     public function viewPdfExaminationResult($id){
         $exam_result_detail =
-            DisqualificationExamResultDetails::with(['exam_result_info'])
+            DisqualificationExamResultDetails::with(['exam_result_info.training_venue_info'])
                 ->where('id', $id)
                 ->where('exam_result_status', 1)
                 ->where('status', 0)
