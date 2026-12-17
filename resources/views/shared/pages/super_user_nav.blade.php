@@ -255,7 +255,7 @@
                         <p>Training Record Update</p>
                     </a>
                 </li>
-                {{-- <li class="nav-item has-treeview">
+                <li class="nav-item has-treeview">
                     <a href="#" class="nav-link">
                         <i class="fas fa-book-open"></i>
                         <p>
@@ -341,28 +341,23 @@
                             </a>
                         </li>
                     </ul>
-                </li> --}}
+                </li>
 
                 <li class="nav-item has-treeview">
                     <a href="#" class="nav-link">
-                        <i class="fas fa-book-open nav-icon"></i>
+                        <i class="fas fa-book-open"></i>
                         <p>
                             Recertification
                             <i class="fas fa-angle-left right"></i>
                         </p>
                     </a>
-
                     <ul class="nav nav-treeview">
-
-                        <!-- Recertification Settings (TU Calendar, Attributes/Variable, ...) -->
                         <li class="nav-item">
-                            <a href="{{ route('recertification_settings') }}" class="nav-link">
-                                <i class="fas fa-cog nav-icon"></i>
-                                <p>Recertification Settings</p>
+                            <a href="{{ route('grr_attributes_settings') }}" class="nav-link">
+                                <i class="fas fa-cogs nav-icon"></i>
+                                <p>GRR Attributes Settings</p>
                             </a>
                         </li>
-
-                         <!-- Work Assignment -->
                         <li class="nav-item">
                             <a href="{{ route('blank') }}" class="nav-link">
                                 <i class="far fa-circle nav-icon"></i>
@@ -402,12 +397,12 @@
                             <a href="#" class="nav-link">
                                 <i class="fas fa-cogs nav-icon"></i>
                                 <p>
-                                    MSA Variable Settings
+                                    GRR Variable Settings
                                     <i class="fas fa-angle-left right"></i>
                                 </p>
                             </a>
 
-                            {{-- <ul class="nav nav-treeview">
+                            <ul class="nav nav-treeview">
                                 <li class="nav-item">
                                     <a href="{{ route('grr_variable_settings') }}" class="nav-link">
                                         <i class="far fa-circle nav-icon"></i>
@@ -421,17 +416,14 @@
                                         <p>Variable Exam</p>
                                     </a>
                                 </li>
-                            </ul> --}}
+                            </ul>
                         </li>
-
-                        <!-- GRR Variables -->
-                        {{-- <li class="nav-item">
+                        <li class="nav-item">
                             <a href="{{ route('blank') }}" class="nav-link">
                                 <i class="far fa-circle nav-icon"></i>
                                 <p>MSA Variables</p>
                             </a>
-                        </li> --}}
-
+                        </li>
                     </ul>
                 </li>
                 {{-- @if($globalUser->rapidx_emp_id == 216) --}}
