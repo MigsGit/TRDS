@@ -47,7 +47,7 @@ class GrrQuestionnaireSettingsController extends Controller
         // Active series of the sample's section; keep the currently saved one so editing never drops it
         $series = GrrSeriesSettings::where(function ($query) use ($section, $request) {
                 $query->where(function ($q) use ($section) {
-                    $q->where('section', $section)->where('status', 0);
+                    $q->where('section', $section)->where('status', 0)->where('type', 'Attribute');
                 });
                 if ($request->filled('selected_id')) {
                     $query->orWhere('id', $request->selected_id);
@@ -130,6 +130,7 @@ class GrrQuestionnaireSettingsController extends Controller
                     $valid = GrrSeriesSettings::where('id', $value)
                         ->where('section', $section)
                         ->where('status', 0)
+                        ->where('type', 'Attribute')
                         ->exists();
 
                     // An item may keep the series it already has, even if that series was disabled later

@@ -265,27 +265,28 @@ class CommonController extends Controller
                     $newStatus = 'CLQCOQC';
                     $statusName = 'C VALIDATION PROCESS: QUALITY CONTROL SECTION <> OQC only';
                     break;
-                case $approvalStatus === 'LQCSUPVAPP':
-                    $approvalStatus = 'LQCSUPVAPP'; //QC Supervisor Appoval
-                    $statusName = 'QC Supervisor Approval';
-                    break;
-                case $approvalStatus === 'ENGGHEADAPP':
-                    $approvalStatus = 'ENGGHEADAPP'; //QC Supervisor Appoval
-                    $statusName = 'For Engineering Head Approval';
-                    break;
-                case $approvalStatus === 'LQCHEADAPP' &&$positionCategory != 'Inspector' ||$positionCategory != 'Supervisor':
-                    $approvalStatus = 'LQCHEADAPP'; //QC Supervisor Appoval
-                    $statusName = 'QC Supervisor Approval';
-                    break;
-                case $approvalStatus === 'LQCHEADAPP' &&$positionCategory === 'Inspector' ||$positionCategory === 'Supervisor' :
-                    $approvalStatus = 'LQCHEADAPP'; //QC Supervisor Appoval
-                    $statusName = 'LQC Head Approval';
-                    break;
                 case $approvalStatus === 'OK':
                     $approvalStatus = 'CLOSED';
                     $statusName = 'CLOSED';
                     $spanColor = 'bg-success';
                     break;
+                case $approvalStatus === 'LQCSUPVAPP':
+                    $approvalStatus = 'LQCSUPVAPP';
+                    $statusName = 'QC Supervisor Approval';
+                    break;
+                case $approvalStatus === 'ENGGHEADAPP':
+                    $approvalStatus = 'ENGGHEADAPP';
+                    $statusName = 'For Engineering Head Approval';
+                    break;
+                case $approvalStatus === 'LQCHEADAPP' &&$positionCategory != 'Inspector' ||$positionCategory != 'Supervisor':
+                    $approvalStatus = 'LQCHEADAPP';
+                    $statusName = 'QC Supervisor Approval';
+                    break;
+                case $approvalStatus === 'LQCHEADAPP' &&$positionCategory === 'Inspector' ||$positionCategory === 'Supervisor' :
+                    $approvalStatus = 'LQCHEADAPP';
+                    $statusName = 'LQC Head Approval';
+                    break;
+
                  default:
                     $approvalStatus = '---';
                     $statusName = '---';

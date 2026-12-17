@@ -162,8 +162,8 @@
 
                         <div class="col-md-4 ms-3">
                             <div class="form-check ms-5">
-                                <input class="form-check-input" type="checkbox" id="text_es_tech_training_orientation_25" name="text_es_tech_training_orientation" value="CN (PP-CN-010)" style="width: 1.2rem; height: 1.2rem; border: 2px solid black; accent-color: #007bff;">
-                                <label class="fs-5  " for="text_es_tech_training_orientation_25" style="font-weight: normal;">CN (PP-CN-010)</label>
+                                <input class="form-check-input" type="checkbox" id="text_es_tech_training_orientation_25" name="text_es_tech_training_orientation" value="CN (WI-CN-704)" style="width: 1.2rem; height: 1.2rem; border: 2px solid black; accent-color: #007bff;">
+                                <label class="fs-5  " for="text_es_tech_training_orientation_25" style="font-weight: normal;">CN (WI-CN-704)</label>
                             </div>
                         </div>
 
