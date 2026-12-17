@@ -38,14 +38,9 @@
 
                            <ul class="nav nav-tabs" id="employeeTab" role="tablist">
 
-                                <li class="nav-item">
-                                    <a class="nav-link active" id="grrSeries-tab" data-toggle="tab" href="#grrSeries" role="tab" aria-controls="grrSeries" aria-selected="true">
-                                        Series Name Settings
-                                    </a>
-                                </li>
 
                                 <li class="nav-item">
-                                    <a class="nav-link" id="grrSample-tab" data-toggle="tab" href="#grrSample" role="tab" aria-controls="grrSample" aria-selected="false">
+                                    <a class="nav-link active" id="grrSample-tab" data-toggle="tab" href="#grrSample" role="tab" aria-controls="grrSample" aria-selected="true">
                                         GRR Sample Settings
                                     </a>
                                 </li>
@@ -63,7 +58,7 @@
                             <div class="tab-content mt-3">
 
                                 <!-- GRR Sample Settings -->
-                                <div class="tab-pane fade" id="grrSample" role="tabpanel" aria-labelledby="grrSample-tab">
+                                <div class="tab-pane fade show active" id="grrSample" role="tabpanel" aria-labelledby="grrSample-tab">
 
                                     <div class="mr-2" style="float: right;">
                                         <button type="button" class="btn btn-dark" id="btnShowAddGRRSamplesModal">
@@ -130,31 +125,6 @@
 
                                 </div>
 
-                                <!-- Series Name Settings -->
-                                <div class="tab-pane fade show active" id="grrSeries" role="tabpanel" aria-labelledby="grrSeries-tab">
-
-                                    <div class="mr-2" style="float: right;">
-                                        <button type="button" class="btn btn-dark" id="btnShowAddGRRSeriesModal">
-                                            <i class="fa fa-plus"></i> Add Series Name
-                                        </button>
-                                    </div>
-
-                                    <br><br>
-
-                                    <div class="table-responsive">
-                                        <table id="tblGRRSeries" class="table table-bordered table-striped table-hover" style="width:100%;">
-                                            <thead>
-                                                <tr>
-                                                    <th class="text-center">Action</th>
-                                                    <th class="text-center">Section</th>
-                                                    <th class="text-center">Series Name</th>
-                                                    <th class="text-center">Status</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-
-                                </div>
 
                             </div>
                             <!-- !-- End Page Content -->
@@ -227,43 +197,6 @@
     </div>
 
 
-    <div class="modal fade" id="modalAddGRRSeries">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title"><i class="fa fa-plus"></i> Add/Edit Series Name</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form method="post" id="formGRRSeries" autocomplete="off">
-                    @csrf
-                    <div class="modal-body">
-                        <input type="hidden" name="id" id="txtGRRSeriesId">
-
-                        <div class="form-group">
-                            <label>Section</label>
-                            <select class="form-control select2bs5" name="section" id="seriesSection" style="width: 100%;" required>
-                                <option value="" disabled selected>Select One</option>
-                                @foreach (\App\Model\GrrSettings::SECTIONS as $sectionOption)
-                                    <option value="{{ $sectionOption }}">{{ $sectionOption }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Series Name</label>
-                            <input type="text" class="form-control" name="series_name" id="seriesName" maxlength="255" placeholder="Enter Series Name" required>
-                        </div>
-                    </div>
-                    <div class="modal-footer justify-content-between">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                        <button type="submit" id="btnSaveGRRSeries" class="btn btn-dark"><i class="fa fa-check"></i> Save</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 
     <div class="modal fade" id="modalAddGRRExamGroupings" data-backdrop="static" data-keyboard="false">
         <div class="modal-dialog  modal-lg">
@@ -288,16 +221,8 @@
 
                             </div>
 
-                            <div class="col-sm-6">
-                                <div class="form-group">
-                                    <label>Recertification Type <small class="text-muted">(fills Description, Purpose and Instruction)</small></label>
-                                    {{-- No name: only used to look up the Attributes / Variable Settings --}}
-                                    <select class="form-control select2bs5" id="examRecertType" style="width: 100%;">
-                                        <option value="Attributes" selected>Attributes</option>
-                                        <option value="Variable">Variable</option>
-                                    </select>
-                                </div>
-                            </div>
+                            {{-- GRR exams are always Attributes; no name, only used to look up the Attributes Settings --}}
+                            <input type="hidden" id="examRecertType" value="Attributes">
                         </div>
 
                         <div class="row">
