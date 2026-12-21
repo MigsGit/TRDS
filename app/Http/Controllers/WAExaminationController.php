@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
+use App\Model\RapidXUser;
 use App\Model\TrainingRequest;
 use App\Model\SystemOneHrisEmpInfo;
 use App\Model\SystemOneSubconEmpInfo;
@@ -115,7 +116,7 @@ class WAExaminationController extends Controller
 
         $attemptNumber = $count + 1;
 
-        if ($attemptNumber > 3) {
+        if ($attemptNumber > 2) {
             return response()->json([
                 'status' => false,
                 'message' => 'Maximum attempt reached.'
@@ -201,5 +202,29 @@ class WAExaminationController extends Controller
             $examination_user_details
         ]);
         return response()->json($request);
+    }
+
+    public function wa_searchSuperior(Request $request)
+    {
+        $term = trim((string) $request->input('q'));
+
+        $users = RapidXUser::where('user_stat', 1)
+            ->where(function ($query) use ($term) {
+                $query->where('name', 'like', '%' . $term . '%')
+                    ->orWhere('employee_number', 'like', '%' . $term . '%')
+                    ->orWhere('email', 'like', '%' . $term . '%');
+            })
+            ->orderBy('name')
+            ->limit(20)
+            ->get(['id', 'employee_number', 'name', 'email'])
+            ->map(function ($user) {
+                return [
+                    'id'   => $user->employee_number ?: $user->id,
+                    'text' => str_replace('Ã±', 'ñ', $user->name) . ($user->email ? ' (' . $user->email . ')' : ''),
+                ];
+            })
+            ->values();
+
+        return response()->json(['results' => $users]);
     }
 }

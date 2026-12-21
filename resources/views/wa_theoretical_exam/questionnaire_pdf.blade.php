@@ -131,7 +131,7 @@
                 {{-- IMAGE --}}
                 @if (!empty($question->image))
                     <div style="text-align:center;margin:10px;">
-                        <img src="{{ storage_path('app/public/questionnaire_attachment/' . $question->image) }}"
+                        <img src="{{ storage_path('app/public/wa_questionnaire_attachment/' . $question->image) }}"
                             style="max-width:100%;">
                     </div>
                 @endif

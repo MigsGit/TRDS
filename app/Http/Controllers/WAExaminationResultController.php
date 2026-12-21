@@ -133,7 +133,7 @@ class WAExaminationResultController extends Controller
                 $attempts[$employeeNo]++;
             }
 
-            $badge = $exam_result_details->rating == 100 ? 'success' : 'danger';
+            $badge = $this->wa_computeRating($exam_result_details) == 100 ? 'success' : 'danger';
 
             $result = '
                 <center>
@@ -143,6 +143,14 @@ class WAExaminationResultController extends Controller
                 </center>
             ';
             return $result;
+        })
+
+        // Same computation as the PDF so the table and PDF always match
+        ->editColumn('rating', function($exam_result_detail){
+            return $this->wa_computeRating($exam_result_detail);
+        })
+        ->editColumn('remark', function($exam_result_detail){
+            return $this->wa_computeRating($exam_result_detail) == 100 ? 'Passed' : 'Failed';
         })
 
         ->addColumn('employee_no', function($exam_result_detail){
@@ -159,6 +167,14 @@ class WAExaminationResultController extends Controller
 
         ->rawColumns(['action', 'exam_taken', 'employee_no', 'employee_name'])
         ->make(true);
+    }
+
+    // Percentage computed from actual scores / total points (mirrors examination_result_pdf)
+    private function wa_computeRating($detail){
+        $questions = json_decode($detail->exam_result, true);
+        $totalPoints = (float) ($questions['summary']['total_points'] ?? 0);
+        $totalScore = (float) $detail->identification_essay_score + (float) $detail->score;
+        return $totalPoints > 0 ? round(($totalScore / $totalPoints) * 100, 2) : 0;
     }
 
     public function wa_getEmployeeExamResultById(Request $request){

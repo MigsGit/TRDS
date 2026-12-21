@@ -102,7 +102,7 @@
         <div class="container-fluid px-2">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Work Assignment Theoretical Examination</h1>
+                    <h1>Work Assignment Examination</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">

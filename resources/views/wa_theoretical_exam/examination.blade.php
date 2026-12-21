@@ -66,6 +66,11 @@
                                             <input type="text" class="form-control" name="wa_exam_training_request_name" id="wa_txtExamTrainingRequestName" required readonly>
                                         </div>
                                     </div>
+
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">Immediate Superior: </label>
+                                        <select class="form-control select2bs5 wa_concerned_personnel" name="wa_concerned_personnel" id="wa_slctConcernedPersonnel" required></select>
+                                    </div>
                                 </div>
 
                                 <!-- Right Column -->
@@ -132,7 +137,7 @@
                                     @if($question->image)
                                         <div class="text-center mb-2">
                                             <img
-                                                src="{{ asset('storage/app/public/questionnaire_attachment/' . $question->image) }}"
+                                                src="{{ asset('storage/app/public/wa_questionnaire_attachment/' . $question->image) }}"
                                                 style="max-width:200px; cursor:pointer;"
                                                 data-toggle="modal"
                                                 data-target="#wa_imageModal"
@@ -259,7 +264,21 @@
         $(document).ready(function () {
             console.log('linkIdRevision', linkIdRevision);
             $('#wa_getQuestionnaireId').val(linkIdRevision[0]);
-            $('.select2bs5').select2({ theme: 'bootstrap-5' });
+            $('.select2bs5').not('.wa_concerned_personnel').select2({ theme: 'bootstrap-5' });
+
+            $('#wa_slctConcernedPersonnel').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Type the name of the immediate superior',
+                minimumInputLength: 2,
+                ajax: {
+                    url: "{{ route('search_wa_superior') }}",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { q: params.term };
+                    }
+                }
+            });
 
             WAGetExamTrainingRequestEmployeeNo($('.wa_get-training_request-employee_no'));
 

@@ -37,7 +37,7 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>Work Assignment Theoretical Exam</h1>
+                        <h1>Work Assignment Exam</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
@@ -120,12 +120,12 @@
                                 <thead>
                                     <tr>
                                         <th>Action</th>
-                                        <th>Exam Take #wa_</th>
+                                        <th>Exam Take</th>
                                         <th>Date of Exam Take</th>
                                         <th>Employee Number</th>
                                         <th>Name</th>
                                         <th>Score</th>
-                                        <th>Total Points</th>
+                                        <th>Result</th>
                                         <th>Percentage</th>
                                     </tr>
                                 </thead>
@@ -220,7 +220,6 @@
             </div>
         </div>
     </div><!-- Exam Result Modal End -->
-
 
     <!-- Modal -->
     <div class="modal fade" id="wa_imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">

@@ -264,7 +264,7 @@
 
             @if (!empty($question->image))
                 <div class="image-container">
-                    <img src="{{ storage_path('app/public/questionnaire_attachment/' . $question->image) }}">
+                    <img src="{{ storage_path('app/public/wa_questionnaire_attachment/' . $question->image) }}">
                 </div>
             @endif
 

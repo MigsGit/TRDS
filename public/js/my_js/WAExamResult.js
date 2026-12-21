@@ -65,7 +65,7 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
                 const firstSegment = pathname.split('/').filter(Boolean)[0];
                 if(q.image && q.image.trim() !== ''){
                     html += `<div class="text-center mb-2">
-                                <img src="${protocol}//${hostname}/${firstSegment}/storage/app/public/questionnaire_attachment/${q.image}"
+                                <img src="${protocol}//${hostname}/${firstSegment}/storage/app/public/wa_questionnaire_attachment/${q.image}"
                                     style="max-width:555px; cursor:pointer;"
                                     data-toggle="modal" data-target="#wa_imageModal" class="wa_previewImage">
                             </div>`;
@@ -273,13 +273,13 @@ const WAGetEmployeeExamResultById = (examResultDetailsId) => {
                         <input type="hidden" name="wa_exam_result_details_id" id="wa_getExamResultDetailsId" value="${response.id}">
                         <div class="card mt-3">
                             <div class="card-body text-center">
-                                <h4 name="remarkDisplay" class="badge ${badge} p-2">${s.result}</h4>
+                                <h4 name="wa_remarkDisplay" class="badge ${badge} p-2">${s.result}</h4>
                                 <input type="hidden" name="wa_remark" id="wa_remarkInput" value="${s.result}">
 
-                                <p name="scoreDisplay"><strong>Score:</strong> ${s.total_score} / ${s.total_points}</p>
+                                <p name="wa_scoreDisplay"><strong>Score:</strong> ${s.total_score} / ${s.total_points}</p>
                                 <input type="hidden" name="wa_score" id="wa_scoreInput" value="${s.total_score}">
 
-                                <p name="ratingDisplay"><strong>Percentage:</strong> ${s.percentage}%</p>
+                                <p name="wa_ratingDisplay"><strong>Percentage:</strong> ${s.percentage}%</p>
                                 <input type="hidden" name="wa_rating" id="wa_ratingInput" value="${s.percentage}">
 
                                 <p><strong>Passing Score:</strong> <span id="wa_passingScore">${s.passing_score}</span></p>

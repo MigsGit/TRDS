@@ -78,7 +78,7 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, getexamTitleId) =
             let alertConfig = null;
             if(examResult.status === false){
                 alertConfig = {
-                    title: 'You have already taken the exam 3 times.',
+                    title: 'You have already taken the exam 2 times.',
                     text: 'You cannot take the exam anymore.',
                     icon: 'warning'
                 };
@@ -87,7 +87,7 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, getexamTitleId) =
                 console.log('checkForExam:', checkForExam);
 
                 for (const exam of checkForExam) {
-                    if(exam.rating === 100){
+                    if(Number(exam.rating) === 100){
                         alertConfig = {
                             title: 'Exam Completed Successfully',
                             text: 'You have already passed this exam. Retaking the exam is not permitted.',
@@ -96,28 +96,10 @@ const WACountExamTrainingRequestExaminationTake = (employeeNo, getexamTitleId) =
                         break;
                     }
 
-                    if(exam.exam_result_status === 0){
+                    if(Number(exam.exam_result_status) === 0){
                         alertConfig = {
                             title: 'Previous Exam Not Completed',
                             text: 'You must complete your previous exam before taking a new exam.',
-                            icon: 'warning'
-                        };
-                        break;
-                    }
-
-                    if(exam.attempt === 1 && exam.rating < 70){
-                        alertConfig = {
-                            title: 'Exam Failed',
-                            text: 'Your score did not meet the required passing score. You are disqualified and cannot take the exam again.',
-                            icon: 'warning'
-                        };
-                        break;
-                    }
-
-                    if(exam.attempt === 2 && exam.rating < 90){
-                        alertConfig = {
-                            title: 'Exam Failed',
-                            text: 'Your score did not meet the required passing score after your second attempt. You are disqualified and cannot take the exam again.',
                             icon: 'warning'
                         };
                         break;

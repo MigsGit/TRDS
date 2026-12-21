@@ -236,8 +236,8 @@ class WAQuestionnairesController extends Controller
             ->where('logdel', 0)
             ->firstOrFail();
 
-        // $pdf = Pdf::loadView('theoretical_exam.questionnaire_pdf_1x', [
-        $pdf = Pdf::loadView('theoretical_exam.questionnaire_pdf', [
+        // $pdf = Pdf::loadView('wa_theoretical_exam.questionnaire_pdf_1x', [
+        $pdf = Pdf::loadView('wa_theoretical_exam.questionnaire_pdf', [
             'questionnaire' => $questionnaire_detail
         ]);
 
@@ -372,8 +372,8 @@ class WAQuestionnairesController extends Controller
         ->addColumn('image', function($questionnaire_detail){
             $result =   '<center>';
             if($questionnaire_detail->image != '' || $questionnaire_detail->image != NULL){
-                $result .=  '<a style="" class="image" href="storage/app/public/questionnaire_attachment/'. $questionnaire_detail->image .'" target="_blank">
-                            <img src="storage/app/public/questionnaire_attachment/' . $questionnaire_detail->image . '" style="max-width: 140px; max-height: 115px; width: 130px; height: auto; border: 1px solid #000;"></a>';
+                $result .=  '<a style="" class="image" href="storage/app/public/wa_questionnaire_attachment/'. $questionnaire_detail->image .'" target="_blank">
+                            <img src="storage/app/public/wa_questionnaire_attachment/' . $questionnaire_detail->image . '" style="max-width: 140px; max-height: 115px; width: 130px; height: auto; border: 1px solid #000;"></a>';
             }
             $result .=  '</center>';
 
@@ -523,7 +523,7 @@ class WAQuestionnairesController extends Controller
             $filename = preg_replace('/[^A-Za-z0-9\.\-]/', '_', $original_filename);
 
             Storage::putFileAs(
-                'public/questionnaire_attachment',
+                'public/wa_questionnaire_attachment',
                 $request->file('wa_upload_image'),
                 $filename
             );
