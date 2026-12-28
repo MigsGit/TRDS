@@ -40,6 +40,7 @@
 {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script> --}}
 <script src="{{ asset('public/template/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
 
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
 
 {{--
 <script src="{{ asset('public/template/plugins/daterangepicker/moment.min.js') }}"></script>

@@ -1,3 +1,12 @@
+const safeDecode  = (value) => {
+    try {
+        return decodeURIComponent(
+            escape(value)
+        );
+    } catch (e) {
+        return value;
+    }
+};
 const GetEmployeeDetails = (element, searchTerm, successCallback, errorCallback) => {
 
     ajaxRequest({
@@ -21,7 +30,8 @@ const GetEmployeeDetails = (element, searchTerm, successCallback, errorCallback)
                     employmentStatus    : item.EmpStatus,
                     hiringStatus        : item.HiringStatus,
                     dateHired           : item.DateHired,
-                    text                : `${item.EmpNo} - ${decodeURIComponent(escape(item.EmpName))}`,
+                    text: `${item.EmpNo} - ${safeDecode (item.EmpName)}`,
+                    // text                : `${item.EmpNo} - ${decodeURIComponent(escape(item.EmpName))}`,
                     userType            : item.userType,
                 }))
             );

@@ -63,6 +63,6 @@
     </html>
 @else
     <script type="text/javascript">
-        window.location = "../RapidX/";
+        window.location = "..//";
     </script>
 @endif

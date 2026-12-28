@@ -272,10 +272,10 @@
         </div>
         <div class="modal-body">
             <center>
-              <img src="data:image/png;base64, {!! base64_encode(QrCode::format('png')
+              {{-- <img src="data:image/png;base64, {!! base64_encode(QrCode::format('png')
                         ->size(150)->errorCorrection('H')
                         ->generate('0')) !!}" id="imgGenUserBarcode" style="max-width: 200px;">
-              <br>
+              <br> --}}
               <label id="lblGenUserBarcodeVal">...</label>
             </center>
         </div>
