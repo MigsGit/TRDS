@@ -125,7 +125,7 @@ class UserController extends Controller
         } else {
             $userAccessModule = [];
         }
-        
+
         return DataTables::of($userModule)
             ->addColumn('rawBulkCheckBox', function($row) use($userAccessModule,$usersId){
                 $isChecked = "";
@@ -479,11 +479,11 @@ class UserController extends Controller
             if(isset($request->qrcode)){
                 $user = User::where('employee_id', $request->qrcode)->get();
 
-                $qrcode = QrCode::format('png')
-                        ->size(200)->errorCorrection('H')
-                        ->generate($request->qrcode);
+                // $qrcode = QrCode::format('png')
+                //         ->size(200)->errorCorrection('H')
+                //         ->generate($request->qrcode);
 
-                return response()->json(['result' => "1", 'qrcode' => "data:image/png;base64," . base64_encode($qrcode), 'user' => $user]);
+                // return response()->json(['result' => "1", 'qrcode' => "data:image/png;base64," . base64_encode($qrcode), 'user' => $user]);
             }
             else{
                 return response()->json(['result' => "0"]);

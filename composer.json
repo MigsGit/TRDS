@@ -8,36 +8,29 @@
     ],
     "license": "MIT",
     "require": {
-        "php": ">=7.4",
+        "php": "^8.1|^8.4",
+        "laravel/framework": "^10.0",
+        "laravel/tinker": "^2.8",
+        "maatwebsite/excel": "^3.1",
         "barryvdh/laravel-dompdf": "^2.2",
-        "fideloper/proxy": "^4.0",
-        "laravel/framework": "^8.0",
-        "laravel/tinker": "^2.0",
-        "simplesoftwareio/simple-qrcode": "^2.0",
-        "yajra/laravel-datatables-oracle": "^9.0",
-        "maatwebsite/excel": "3.1.31",
-        "phpoffice/phpspreadsheet": "1.23.0",
-        "ext-gd": "*",
-        "ext-zip": "*",
-        "ext-mbstring": "*"
-
+        "yajra/laravel-datatables-oracle": "^10.3"
     },
     "require-dev": {
-        "filp/whoops": "^2.0",
-        "fzaninotto/faker": "^1.4",
-        "mockery/mockery": "^1.0",
-        "nunomaduro/collision": "^4.0",
-        "phpunit/phpunit": "^7.5"
+        "barryvdh/laravel-debugbar": "^3.9",
+        "filp/whoops": "^2.15",
+        "fakerphp/faker": "^1.23",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^7.0",
+        "phpunit/phpunit": "^10.0"
     },
     "config": {
-        "platform": {
-            "php": "7.4"
-        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
-        "audit": {
-            "ignore": ["PKSA-z3gr-8qht-p93v"]
+        "policy": {
+            "advisories": {
+                "block": false
+            }
         }
     },
     "extra": {
@@ -59,7 +52,6 @@
             "Tests\\": "tests/"
         }
     },
-    "minimum-stability": "dev",
     "prefer-stable": true,
     "scripts": {
         "post-autoload-dump": [

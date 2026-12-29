@@ -173,11 +173,14 @@ class WAExaminationController extends Controller
                         'employee_no'               => $request_examination_user_info->employee_no,
             'employee_name'             => $request_examination_user_info->employee_name,
             'date_hired'                => $request_examination_user_info->date_hired,
+            'immediate_superior'        => json_encode($request_examination_user_info->immediate_superior ?? []),
             'created_at'                => date('Y-m-d H:i:s')
         ];
 
         if($examResult){
             $ExamResultId = $examResult->id;
+            $examResult->immediate_superior = $examination_user_info['immediate_superior'];
+            $examResult->save();
         }else{
             $examination_user_info['created_at'] = date('Y-m-d H:i:s');
             $ExamResultId = WAExamResult::insertGetId($examination_user_info);
@@ -201,6 +204,7 @@ class WAExaminationController extends Controller
         WAExamResultDetails::insert([
             $examination_user_details
         ]);
+
         return response()->json($request);
     }
 
@@ -226,5 +230,31 @@ class WAExaminationController extends Controller
             ->values();
 
         return response()->json(['results' => $users]);
+    }
+
+    // Immediate superior(s) already saved for an employee in w_a_exam_results (for auto-fill)
+    public function wa_getSavedSuperior(Request $request)
+    {
+        $examResult = WAExamResult::where('employee_no', $request->input('employee_no'))
+            ->where('status', 0)
+            ->where('logdel', 0)
+            ->first();
+
+        $ids = $examResult ? json_decode((string) $examResult->immediate_superior, true) : [];
+        if (!is_array($ids) || count($ids) === 0) {
+            return response()->json([]);
+        }
+
+        $users = RapidXUser::whereIn('employee_number', $ids)
+            ->get(['id', 'employee_number', 'name', 'email'])
+            ->map(function ($user) {
+                return [
+                    'id'   => $user->employee_number ?: $user->id,
+                    'text' => str_replace('Ã±', 'ñ', $user->name) . ($user->email ? ' (' . $user->email . ')' : ''),
+                ];
+            })
+            ->values();
+
+        return response()->json($users);
     }
 }
