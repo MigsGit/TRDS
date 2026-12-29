@@ -40,6 +40,7 @@
 {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script> --}}
 <script src="{{ asset('public/template/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
 
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
 
 {{--
 <script src="{{ asset('public/template/plugins/daterangepicker/moment.min.js') }}"></script>
@@ -95,6 +96,16 @@
 <script src="{{ asset('public/js/my_js/GrrAttributesSettings.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/GrrExamSettings.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/GrrSeriesSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaPositionSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaParameterSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaAccuracyLevelSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaSampleSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaExamSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaExaminationDashboard.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/MsaQuestionnaireSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/TuCalendarSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/RecertificationTypeSettings.js') }}?<?=time()?>"></script>
+<script src="{{ asset('public/js/my_js/RecertificationStationSettings.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/GrrExaminationDashboard.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/WAQuestionnaires.js') }}?<?=time()?>"></script>
 <script src="{{ asset('public/js/my_js/WAExamination.js') }}?<?=time()?>"></script>

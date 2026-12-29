@@ -60,6 +60,10 @@
         <td style="padding: 5px; text-align: left; border: none;">: {{ $examResultDetails[0]['exam_result_info']['date_hired'] }}</td>
     </tr>
     <tr style="border: none;">
+        <td style="padding: 5px; font-weight: bold; text-align: left; border: none;">Training Venue</td>
+        <td style="padding: 5px; text-align: left; border: none;">: {{ $examResultDetails[0]['exam_result_info']['training_venue_info']['dropdown_masters_details'] ?? '' }}</td>
+    </tr>
+    <tr style="border: none;">
         <td style="padding: 5px; font-weight: bold; text-align: left; border: none;">Position</td>
         <td style="padding: 5px; text-align: left; border: none;">: {{ $questionnaireInfo['position'] }}</td>
     </tr>

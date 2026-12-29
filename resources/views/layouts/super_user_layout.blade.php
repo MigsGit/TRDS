@@ -54,12 +54,12 @@
 
             @if(!$isAuthorized)
                 <script type="text/javascript">
-                    window.location = '../RapidX/';
+                    window.location = '..//';
                 </script>
             @endif
         @else
             <script type="text/javascript">
-                window.location = '../RapidX/';
+                window.location = '..//';
             </script>
         @endif
     @endif
@@ -122,6 +122,6 @@
     </html>
 @else
     <script type="text/javascript">
-        window.location = "../RapidX/";
+        window.location = "..//";
     </script>
 @endif

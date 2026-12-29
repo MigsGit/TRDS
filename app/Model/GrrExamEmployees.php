@@ -13,4 +13,10 @@ class GrrExamEmployees extends Model
     {
         return $this->hasOne(SystemOneHrisSubcon::class, 'EmpNo', 'emp_id');
     }
+
+    // Archived result of each finished take (Passed / Failed)
+    public function takeResults()
+    {
+        return $this->hasMany(GrrExamTakeResults::class, 'exam_employee_id')->orderBy('take');
+    }
 }

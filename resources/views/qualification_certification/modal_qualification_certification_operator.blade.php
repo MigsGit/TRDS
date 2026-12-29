@@ -59,8 +59,8 @@
                                             <td><span class="badge bg-secondary text-uppercase px-2 py-1.5">CN</span></td>
                                             <td>
                                                 <div class="form-check m-0">
-                                                    <input class="form-check-input" type="checkbox" name="engg_tq_orientation_docs[]" value="PP-CN-010" id="chk_pp_cn_010">
-                                                    <label class="form-check-label fw-medium ms-1" for="chk_pp_cn_010">PP-CN-010</label>
+                                                    <input class="form-check-input" type="checkbox" name="engg_tq_orientation_docs[]" value="WI-CN-704" id="chk_pp_cn_010">
+                                                    <label class="form-check-label fw-medium ms-1" for="chk_pp_cn_010">WI-CN-704</label>
                                                 </div>
                                             </td>
                                         </tr>

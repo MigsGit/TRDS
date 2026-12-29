@@ -16,7 +16,7 @@ class CreateDisqualificationQuestionnairesTable extends Migration
         Schema::create('disqualification_questionnaires', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedTinyInteger('revision')->default(0);
-            $table->unsignedTinyInteger('category')->comment = '0-Newly Hired, 1-Certification, 2-Re-Certification';
+            $table->unsignedTinyInteger('category')->comment = '0-Disqualification';
             $table->string('exam_title')->nullable();
             $table->string('description')->nullable();
             $table->longText('exam_instruction')->nullable();

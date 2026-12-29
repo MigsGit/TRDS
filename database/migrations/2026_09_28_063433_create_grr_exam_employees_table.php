@@ -17,17 +17,17 @@ class CreateGrrExamEmployeesTable extends Migration
             $table->id();
             $table->unsignedBigInteger('exam_grouping_id');
             $table->string('emp_id');
-            
+
             $table->foreign('exam_grouping_id')
                 ->references('id')
                 ->on('grr_exam_settings');
             $table->string('status')
                 ->default(0)
                 ->comment('0 - Active, 1 - Inactive');
-            
+
             $table->string('exam_status')
                 ->default(0)
-                ->comment('0 - Not Started, 1 - In Progress, 2 - Completed');
+                ->comment('0 - Not Started, 1 - Trial 2, 2 - Trial 3, 3 - Done');
 
             $table->timestamps();
         });

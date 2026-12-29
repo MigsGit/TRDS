@@ -5,7 +5,10 @@ $(document).ready(function () {
     const $form = $('#formGRRSeries');
     const $modal = $('#modalAddGRRSeries');
     const $section = $('#seriesSection');
+    const $type = $('#seriesType');
     const $btnSave = $('#btnSaveGRRSeries');
+
+    $section.add($type).select2({ theme: 'bootstrap-5', dropdownParent: $modal });
 
     const dtSeries = $table.DataTable({
         processing: true,
@@ -16,6 +19,7 @@ $(document).ready(function () {
             { data: 'action', orderable: false, searchable: false },
             { data: 'section' },
             { data: 'series_name' },
+            { data: 'type', defaultContent: '' },
             { data: 'status_label', orderable: false, searchable: false }
         ]
     });
@@ -28,6 +32,7 @@ $(document).ready(function () {
         $form[0].reset();
         $('#txtGRRSeriesId').val('');
         $section.val('').trigger('change');
+        $type.val('').trigger('change');
     }
 
     function errorMessage(xhr, fallback) {
@@ -43,8 +48,8 @@ $(document).ready(function () {
     $form.on('submit', function (e) {
         e.preventDefault();
 
-        if (!$section.val() || $.trim($('#seriesName').val()) === '') {
-            showError('Please select a section and enter a series name.');
+        if (!$section.val() || !$type.val() || $.trim($('#seriesName').val()) === '') {
+            showError('Please select a section, choose Variable or Attribute, and enter a series name.');
             return;
         }
 
@@ -78,6 +83,7 @@ $(document).ready(function () {
             $('#txtGRRSeriesId').val(response.id);
             $section.val(response.section).trigger('change');
             $('#seriesName').val(response.series_name);
+            $type.val(response.type || '').trigger('change');
             $modal.modal('show');
         }).fail(function (xhr) {
             showError(errorMessage(xhr, 'Failed to fetch data.'));

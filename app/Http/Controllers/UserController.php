@@ -386,11 +386,11 @@ class UserController extends Controller
         $qrcode = [];
 
         if($users->count() > 0){
-            for($index = 0; $index < $users->count(); $index++){
-                $qrcode[] = "data:image/png;base64," . base64_encode(QrCode::format('png')
-                                    ->size(200)->errorCorrection('H')
-                                    ->generate($users[$index]->employee_id));
-            }
+            // for($index = 0; $index < $users->count(); $index++){
+            //     $qrcode[] = "data:image/png;base64," . base64_encode(QrCode::format('png')
+            //                         ->size(200)->errorCorrection('H')
+            //                         ->generate($users[$index]->employee_id));
+            // }
         }
 
         return response()->json(['users' => $users, 'qrcode' => $qrcode]);

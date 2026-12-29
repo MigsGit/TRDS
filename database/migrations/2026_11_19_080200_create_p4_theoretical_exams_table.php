@@ -12,7 +12,7 @@ class CreateP4TheoreticalExamsTable extends Migration
             $table->bigIncrements('id');
             $table->unsignedBigInteger('p1_id')->unique()->comment('p1_personnel_disqualifications.id');
             $table->unsignedBigInteger('exam_result_id')->index()->comment('exam_results.id');
-            $table->string('exam_no')->nullable()->comment('exam_results.training_request_ctrl_no');
+            $table->string('exam_no')->nullable()->comment('disqualification_exam_results.disqualification_control_no');
 
             // Snapshot of the exam module data (attempt 1 = first take, attempt 2 = second take)
             $table->unsignedBigInteger('first_details_id')->nullable()->comment('exam_result_details.id');

@@ -188,8 +188,8 @@
 
                                             <div class="col-md-4 ms-3">
                                                 <div class="form-check ms-5">
-                                                    <input class="form-check-input" type="checkbox" id="text_training_orientation_ins_19" name="text_training_orientation_inspector" value="CN (PP-CN-010)" style="width: 1.2rem; height: 1.2rem; border: 2px solid black; accent-color: #007bff;">
-                                                    <label class="fs-5  " for="text_training_orientation_ins_19" style="font-weight: normal;">CN (PP-CN-010)</label>
+                                                    <input class="form-check-input" type="checkbox" id="text_training_orientation_ins_19" name="text_training_orientation_inspector" value="CN (WI-CN-704)" style="width: 1.2rem; height: 1.2rem; border: 2px solid black; accent-color: #007bff;">
+                                                    <label class="fs-5  " for="text_training_orientation_ins_19" style="font-weight: normal;">CN (WI-CN-704)</label>
                                                 </div>
                                             </div>
 
@@ -756,8 +756,8 @@
 
                     <div class="col-md-4 ms-3">
                         <div class="form-check ms-5">
-                            <input class="form-check-input" type="checkbox" id="chk_cn_pp_cn_010" name="text_training_orientation_inspector" value="CN (PP-CN-010)" style="width: 1.2rem; height: 1.2rem; border: 2px solid black; accent-color: #007bff;">
-                            <label class="fs-5  " for="chk_cn_pp_cn_010" style="font-weight: normal;">CN (PP-CN-010)</label>
+                            <input class="form-check-input" type="checkbox" id="chk_cn_pp_cn_010" name="text_training_orientation_inspector" value="CN (WI-CN-704)" style="width: 1.2rem; height: 1.2rem; border: 2px solid black; accent-color: #007bff;">
+                            <label class="fs-5  " for="chk_cn_pp_cn_010" style="font-weight: normal;">CN (WI-CN-704)</label>
                         </div>
                     </div>
 

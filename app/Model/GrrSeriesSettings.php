@@ -8,5 +8,5 @@ class GrrSeriesSettings extends Model
 {
     protected $table = 'grr_series_settings';
 
-    protected $fillable = ['section', 'series_name', 'status'];
+    protected $fillable = ['section', 'series_name', 'type', 'status'];
 }

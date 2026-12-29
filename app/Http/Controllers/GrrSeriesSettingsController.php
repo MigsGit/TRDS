@@ -42,6 +42,7 @@ class GrrSeriesSettingsController extends Controller
         $validator = Validator::make($request->all(), [
             'id'          => ['nullable', 'integer', 'exists:grr_series_settings,id'],
             'section'     => ['required', 'string', Rule::in(GrrSettings::SECTIONS)],
+            'type'        => ['required', 'string', Rule::in(['Variable', 'Attribute'])],
             'series_name' => [
                 'required',
                 'string',
@@ -53,6 +54,8 @@ class GrrSeriesSettingsController extends Controller
         ], [
             'section.required'     => 'Please select a section.',
             'section.in'           => 'The selected section is invalid.',
+            'type.required'        => 'Please select Variable or Attribute.',
+            'type.in'              => 'The selected type is invalid.',
             'series_name.required' => 'Please enter a series name.',
             'series_name.unique'   => 'This series name already exists in the selected section.',
         ]);
@@ -65,6 +68,7 @@ class GrrSeriesSettingsController extends Controller
             $data = [
                 'section'     => $request->section,
                 'series_name' => trim($request->series_name),
+                'type'        => $request->type,
             ];
 
             if ($request->filled('id')) {

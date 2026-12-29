@@ -48,18 +48,56 @@
                 <div class="container-fluid">
                     <div class="card">
                         <div class="card-body">
+                            <!-- Row 1: Control No. | Date Hired + Training Venue -->
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="font-weight-bold">Training Request Ctrl No.: </label>
-                                        <select class="form-control select2bs5 disqualification-get-training_request-ctrl_no" name="exam_training_request_ctrl_no" id="disqualificationSlctExamTrainingRequestCtrlNo" required></select>
+                                        <label class="font-weight-bold">Disqualification Control No.: </label>
+                                        <select class="form-control select2bs5 disqualification-get-training_request-ctrl_no" name="exam_disqualification_control_no" id="disqualificationSlctExamTrainingRequestCtrlNo" required></select>
                                     </div>
+                                </div>
 
+                                <div class="col-md-6">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Date Hired: </label>
+                                                    <input type="date" class="form-control" name="exam_training_request_date_hired" id="disqualificationTxtExamTrainingRequestDateHired" required readonly>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Training Venue: </label>
+                                                <select class="form-control select2bs5" name="exam_training_venue" id="disqualificationSlctExamTrainingVenue" required></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Employee No. | Date Examination -->
+                            <div class="row">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="font-weight-bold">Employee No.: </label>
                                         <select class="form-control select2bs5 disqualification-get-training_request-employee_no" name="exam_training_request_employee_no" id="disqualificationSlctExamTrainingRequestEmployeeNo" required></select>
                                     </div>
+                                </div>
 
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">Date Examination: </label>
+                                        <div class="input-group">
+                                            <input type="date" class="form-control" name="exam_training_request_date_examination" id="disqualificationExamTrainingRequestDateExamination" value="{{ date('Y-m-d') }}"  required readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Name | Examination Take -->
+                            <div class="row">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="font-weight-bold">Name: </label>
                                         <div class="input-group">
@@ -68,20 +106,7 @@
                                     </div>
                                 </div>
 
-                                <!-- Right Column -->
                                 <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="font-weight-bold">Date Hired: </label>
-                                            <input type="date" class="form-control" name="exam_training_request_date_hired" id="disqualificationTxtExamTrainingRequestDateHired" required readonly>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="font-weight-bold">Date Examination: </label>
-                                        <div class="input-group">
-                                            <input type="date" class="form-control" name="exam_training_request_date_examination" id="disqualificationExamTrainingRequestDateExamination" value="{{ date('Y-m-d') }}"  required readonly>
-                                        </div>
-                                    </div>
-
                                     <div class="form-group">
                                         <label class="font-weight-bold">Examination Take: </label>
                                             <input type="number" class="form-control" name="exam_training_request_examination_take" id="disqualificationTxtExamTrainingRequestExaminationTake" required readonly>
@@ -262,6 +287,7 @@
             $('.select2bs5').select2({ theme: 'bootstrap-5' });
 
             DisqualificationGetExamTrainingRequestControlNo($('.disqualification-get-training_request-ctrl_no'));
+            DisqualificationGetExamTrainingVenues($('#disqualificationSlctExamTrainingVenue'));
 
             $('#disqualificationSlctExamTrainingRequestCtrlNo').change(function (e) {
                 e.preventDefault();
@@ -277,6 +303,7 @@
                 let getData = $(this).val()
                 let getControlNo = $('#disqualificationSlctExamTrainingRequestCtrlNo').val()
 
+                DisqualificationResetExamTrainingVenue();
                 DisqualificationGetExamTrainingRequestEmployeeInfo(getData, getControlNo);
                 DisqualificationCountExamTrainingRequestExaminationTake(getData, getControlNo, getexamTitleId);
             });
@@ -298,14 +325,17 @@
                     alert('Please enter a Name.');
                 }else if($('#disqualificationTxtExamTrainingRequestDateHired').val() == ''){
                     alert('Please enter a Date Hired.');
+                }else if(!$('#disqualificationSlctExamTrainingVenue').val()){
+                    alert('Please select a Training Venue.');
                 }else if($('#disqualificationExamTrainingRequestDateExamination').val() == ''){
                     alert('Please enter a Date Examination.');
                 }else{
                     let $examinationEmployeeInfo = {
-                        training_request_ctrl_no: $('#disqualificationSlctExamTrainingRequestCtrlNo').val(),
+                        disqualification_control_no: $('#disqualificationSlctExamTrainingRequestCtrlNo').val(),
                         employee_no: $('#disqualificationSlctExamTrainingRequestEmployeeNo').val(),
                         employee_name: $('#disqualificationTxtExamTrainingRequestName').val(),
                         date_hired: $('#disqualificationTxtExamTrainingRequestDateHired').val(),
+                        training_venue: $('#disqualificationSlctExamTrainingVenue').val(),
                         date_examination: $('#disqualificationExamTrainingRequestDateExamination').val(),
                     };
 

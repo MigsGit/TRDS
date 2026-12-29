@@ -65,30 +65,46 @@ class GrrAttributeExport
         $employees = GrrExamEmployees::with('getEmployeeAttribute')
             ->where('exam_grouping_id', $this->exam->id)
             ->where('status', 0)
-            ->where('exam_status', '>=', 1) // finished at least trial 1; unanswered trials stay blank
+            ->where(function ($query) {
+                // finished at least trial 1 (a retake resets the status, but the earlier take still has answers)
+                $query->where('exam_status', '>=', 1)->orWhere('take', '>', 1);
+            })
             ->orderBy('id')
             ->limit(self::MAX_APPRAISERS)
             ->get();
 
         $answers = GrrExamAnswers::whereIn('exam_employee_id', $employees->pluck('id'))
-            ->get(['exam_employee_id', 'questionnaire_id', 'trial', 'answer'])
+            ->get(['exam_employee_id', 'take', 'questionnaire_id', 'trial', 'answer'])
             ->groupBy('exam_employee_id');
+
+        $completedAt = null;
 
         foreach ($employees as $employee) {
             $byTrial = [];
-            foreach ($answers->get($employee->id, collect()) as $row) {
+            $employeeAnswers = $answers->get($employee->id, collect());
+            // A failed employee is exported with the latest take that has answers; earlier takes are ignored
+            // and unanswered trials stay blank
+            $latestTake = $employeeAnswers->max('take');
+            $latestAnswers = $employeeAnswers->where('take', $latestTake);
+
+            foreach ($latestAnswers as $row) {
                 $byTrial[(int) $row->trial][$row->questionnaire_id] = trim((string) $row->answer);
             }
 
+            $finished = $latestAnswers->where('trial', self::TRIALS)->max('updated_at');
+            if ($finished && (!$completedAt || $finished > $completedAt)) {
+                $completedAt = $finished;
+            }
+
             $this->appraisers[] = [
-                'name'    => str_replace('Ã±', 'ñ', $employee->getEmployeeAttribute->empname ?? $employee->emp_id),
-                'answers' => $byTrial,
+                'name'             => str_replace('Ã±', 'ñ', $employee->getEmployeeAttribute->empname ?? $employee->emp_id),
+                'station'          => trim((string) $employee->station),
+                'detailed_station' => trim((string) $employee->detailed_station),
+                'take'             => (int) ($latestTake ?: 1),
+                'answers'          => $byTrial,
             ];
         }
 
-        $completedAt = GrrExamAnswers::whereIn('exam_employee_id', $employees->pluck('id'))
-            ->where('trial', self::TRIALS)
-            ->max('updated_at');
         $this->dateTaken = $completedAt ? Carbon::parse($completedAt)->format('F d, Y') : '';
 
         $this->samples = GrrQuestionnaireSettings::where('grr_setting_id', $this->exam->grr_setting_id)
@@ -138,7 +154,14 @@ class GrrAttributeExport
             $ws->mergeCells("{$c['trials'][0]}3:{$c['trials'][2]}3")->setCellValue("{$c['trials'][0]}3", 'Appraiser ' . ($i + 1));
             $ws->mergeCells("{$c['trials'][0]}4:{$c['trials'][2]}4");
             if (isset($this->appraisers[$i])) {
-                $ws->setCellValue("{$c['trials'][0]}4", $this->appraisers[$i]['name']);
+                $appraiser = $this->appraisers[$i];
+                $station = implode(' - ', array_filter([$appraiser['station'], $appraiser['detailed_station']]));
+                $lines = array_filter([
+                    $appraiser['name'],
+                    $station,
+                    $appraiser['take'] > 1 ? 'Take ' . $appraiser['take'] : '',
+                ]);
+                $ws->setCellValue("{$c['trials'][0]}4", implode("\n", $lines));
             }
             foreach ($c['trials'] as $t => $col) {
                 $ws->setCellValue($col . '5', 'T' . ($t + 1));
@@ -216,7 +239,7 @@ class GrrAttributeExport
         }
         $ws->getColumnDimension('Z')->setWidth(18);
         $ws->getColumnDimension('AA')->setWidth(18);
-        $ws->getRowDimension(4)->setRowHeight(30);
+        $ws->getRowDimension(4)->setRowHeight(58);
         $ws->getStyle('E4:U4')->getAlignment()->setWrapText(true);
         $ws->freezePane('E6');
     }
@@ -252,6 +275,10 @@ class GrrAttributeExport
         $ws->mergeCells('F8:L8')->setCellValue('F8', $this->exam->ctrl_number);
         $ws->mergeCells('A9:E9')->setCellValue('A9', 'Calibration Date:');
         $ws->mergeCells('F9:L9');
+        $ws->mergeCells('A10:E10')->setCellValue('A10', 'Venue:');
+        $ws->mergeCells('F10:L10')->setCellValue('F10', (string) $this->exam->venue);
+        $this->styleRange($ws, 'A10:L10', false);
+        $ws->getStyle('A10:E10')->getFont()->setBold(true);
 
         $ws->mergeCells('S4:V4')->setCellValue('S4', 'Date of MSA Study:');
         $ws->mergeCells('W4:Z4')->setCellValue('W4', $this->dateTaken)->getStyle('W4')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
