@@ -51,7 +51,7 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>Work Assignment Theoretical Exam</h1>
+                        <h1>Work Assignment Exam</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
@@ -1198,7 +1198,7 @@
                 if(!checkFile || !checkFile.files){
                     let fileName = $('#wa_txteUploadImage').val()
                     console.log('fileName: ', fileName);
-                    let url = `storage/app/public/questionnaire_attachment/${fileName}`;
+                    let url = `storage/app/public/wa_questionnaire_attachment/${fileName}`;
                     window.open(url, '_blank');
                 }else{
                     if(checkFile.files.length === 0){

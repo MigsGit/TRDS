@@ -15,11 +15,12 @@ class CreateWAExamResultsTable extends Migration
     {
         Schema::create('w_a_exam_results', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('training_request_ctrl_no')->nullable();
+            // $table->string('training_request_ctrl_no')->nullable();
             $table->string('employee_no')->nullable();
             $table->string('employee_name')->nullable();
             $table->date('date_hired')->nullable();
             $table->unsignedTinyInteger('status')->default(0)->comment = '0-active, 1-deactivate';
+            $table->string('immediate_superior')->nullable();
             $table->unsignedTinyInteger('logdel')->default(0)->comment = '0-Show, 1-Hide';
             $table->timestamps();
         });

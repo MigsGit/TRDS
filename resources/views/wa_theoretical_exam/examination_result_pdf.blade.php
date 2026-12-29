@@ -22,14 +22,21 @@
 
 <h2 style="text-align:center; margin-bottom:20px;">Theoretical Exam Result</h2>
 <hr>
+@php
+    // Compute from the actual scores so it is correct even if the saved rating/remark is wrong
+    $pdfTotalScore  = (float) $examResultDetails[0]->identification_essay_score + (float) $examResultDetails[0]->score;
+    $pdfTotalPoints = (float) ($questions['summary']['total_points'] ?? 0);
+    $pdfPercentage  = $pdfTotalPoints > 0 ? round(($pdfTotalScore / $pdfTotalPoints) * 100, 2) : 0;
+    $pdfRemark      = $pdfPercentage == 100 ? 'Passed' : 'Failed';
+@endphp
 <div style="text-align:center;">
-    <span style="margin-right: 25px;"><strong>Score:</strong> {{ $examResultDetails[0]->identification_essay_score + $examResultDetails[0]->score }} / {{ $questions['summary']['total_points'] }}</span>
+    <span style="margin-right: 25px;"><strong>Score:</strong> {{ $pdfTotalScore }} / {{ $pdfTotalPoints }}</span>
     <span style="margin-right: 25px;"><strong>Passing Score:</strong> {{ $questionnaireInfo['passing_score'] }}</span>
-    <span style="margin-right: 25px;"><strong>Percentage:</strong> {{ $examResultDetails[0]['rating'] }}%</span>
+    <span style="margin-right: 25px;"><strong>Percentage:</strong> {{ $pdfPercentage }}%</span>
     <span style="margin-right: 25px;">
         <strong>Rating:</strong>
-        <span style="padding: 2px 10px; border-radius: 12px; color: #fff; font-weight: bold; background-color: {{ str_contains(strtolower($examResultDetails[0]['remark']), 'passed') ? '#28a745' : '#dc3545' }};">
-            {{ $examResultDetails[0]['remark'] }}
+        <span style="padding: 2px 10px; border-radius: 12px; color: #fff; font-weight: bold; background-color: {{ $pdfRemark === 'Passed' ? '#28a745' : '#dc3545' }};">
+            {{ $pdfRemark }}
         </span>
     </span>
 </div>
@@ -113,7 +120,7 @@
         @if(!empty($question['image']))
             <div style="text-align:center; margin:10px 0;">
                 <img
-                    src="{{ storage_path('app/public/questionnaire_attachment/' . $question['image']) }}"
+                    src="{{ storage_path('app/public/wa_questionnaire_attachment/' . $question['image']) }}"
                     style="display:block; max-width:100%; height:auto; margin:0 auto;"
                 >
             </div>

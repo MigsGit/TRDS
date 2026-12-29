@@ -66,6 +66,11 @@
                                             <input type="text" class="form-control" name="wa_exam_training_request_name" id="wa_txtExamTrainingRequestName" required readonly>
                                         </div>
                                     </div>
+
+                                    <div class="form-group">
+                                        <label class="font-weight-bold">Immediate Superior: </label>
+                                        <select class="form-control select2bs5 wa_concerned_personnel" name="wa_concerned_personnel[]" id="wa_slctConcernedPersonnel" multiple="multiple" required></select>
+                                    </div>
                                 </div>
 
                                 <!-- Right Column -->
@@ -132,7 +137,7 @@
                                     @if($question->image)
                                         <div class="text-center mb-2">
                                             <img
-                                                src="{{ asset('storage/app/public/questionnaire_attachment/' . $question->image) }}"
+                                                src="{{ asset('storage/app/public/wa_questionnaire_attachment/' . $question->image) }}"
                                                 style="max-width:200px; cursor:pointer;"
                                                 data-toggle="modal"
                                                 data-target="#wa_imageModal"
@@ -259,7 +264,24 @@
         $(document).ready(function () {
             console.log('linkIdRevision', linkIdRevision);
             $('#wa_getQuestionnaireId').val(linkIdRevision[0]);
-            $('.select2bs5').select2({ theme: 'bootstrap-5' });
+            $('.select2bs5').not('.wa_concerned_personnel').select2({ theme: 'bootstrap-5' });
+
+            $('#wa_slctConcernedPersonnel').select2({
+                theme: 'bootstrap-5',
+                placeholder: 'Type the name of the immediate superior',
+                multiple: true,
+                closeOnSelect: false,
+                width: '100%',
+                minimumInputLength: 2,
+                ajax: {
+                    url: "{{ route('search_wa_superior') }}",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { q: params.term };
+                    }
+                }
+            });
 
             WAGetExamTrainingRequestEmployeeNo($('.wa_get-training_request-employee_no'));
 
@@ -273,6 +295,16 @@
                 // input type="date" only accepts YYYY-MM-DD
                 $('#wa_txtExamTrainingRequestDateHired').val(String(selected.attr('data-date-hired') || '').substring(0, 10));
                 WACountExamTrainingRequestExaminationTake(getData, getexamTitleId);
+
+                // Auto-fill Immediate Superior if the employee already has a w_a_exam_results record
+                const $superior = $('#wa_slctConcernedPersonnel');
+                $superior.empty().trigger('change');
+                $.getJSON("{{ route('get_wa_saved_superior') }}", { employee_no: getData }, function (saved) {
+                    saved.forEach(function (s) {
+                        $superior.append(new Option(s.text, s.id, true, true));
+                    });
+                    $superior.trigger('change');
+                });
             });
 
             $('#wa_btnNext').click(function (e) {
@@ -296,6 +328,8 @@
                     alert('Please enter a Date Hired.');
                 }else if($('#wa_examTrainingRequestDateExamination').val() == ''){
                     alert('Please enter a Date Examination.');
+                }else if(!($('#wa_slctConcernedPersonnel').val() || []).length){
+                    alert('Please select at least one Immediate Superior.');
                 }else{
                     let $examinationEmployeeInfo = {
                         // training_request_ctrl_no: $('#wa_slctExamTrainingRequestCtrlNo').val(),
@@ -303,6 +337,7 @@
                         employee_name: $('#wa_txtExamTrainingRequestName').val(),
                         date_hired: $('#wa_txtExamTrainingRequestDateHired').val(),
                         date_examination: $('#wa_examTrainingRequestDateExamination').val(),
+                        immediate_superior: $('#wa_slctConcernedPersonnel').val() || [],
                     };
 
                     console.log($examinationEmployeeInfo);

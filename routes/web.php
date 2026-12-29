@@ -667,6 +667,9 @@ Route::middleware('checkSession')->group(function(){
 
         Route::post('wa_exam_submission', 'wa_examSubmission');
         Route::get('wa_get_exam_training_request_details_by_revision_id', 'wa_getExamTrainingRequestDetailsByRevisionId');
+        Route::get('/search_wa_superior', 'wa_searchSuperior')->name('search_wa_superior');
+        Route::get('/get_wa_saved_superior', 'wa_getSavedSuperior')->name('get_wa_saved_superior');
+        
     });
 
     Route::controller(WAExaminationResultController::class)->group(function () {

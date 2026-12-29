@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -13,6 +14,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 // use DataTables;
 // use PDF;
 
+use App\Model\RapidXUser;
 use App\Model\TrainingRequest;
 use App\Model\WAQuestionnaires;
 use App\Model\WAQuestionnaireDetails;
@@ -133,7 +135,7 @@ class WAExaminationResultController extends Controller
                 $attempts[$employeeNo]++;
             }
 
-            $badge = $exam_result_details->rating == 100 ? 'success' : 'danger';
+            $badge = $this->wa_computeRating($exam_result_details) == 100 ? 'success' : 'danger';
 
             $result = '
                 <center>
@@ -143,6 +145,14 @@ class WAExaminationResultController extends Controller
                 </center>
             ';
             return $result;
+        })
+
+        // Same computation as the PDF so the table and PDF always match
+        ->editColumn('rating', function($exam_result_detail){
+            return $this->wa_computeRating($exam_result_detail);
+        })
+        ->editColumn('remark', function($exam_result_detail){
+            return $this->wa_computeRating($exam_result_detail) == 100 ? 'Passed' : 'Failed';
         })
 
         ->addColumn('employee_no', function($exam_result_detail){
@@ -159,6 +169,14 @@ class WAExaminationResultController extends Controller
 
         ->rawColumns(['action', 'exam_taken', 'employee_no', 'employee_name'])
         ->make(true);
+    }
+
+    // Percentage computed from actual scores / total points (mirrors examination_result_pdf)
+    private function wa_computeRating($detail){
+        $questions = json_decode($detail->exam_result, true);
+        $totalPoints = (float) ($questions['summary']['total_points'] ?? 0);
+        $totalScore = (float) $detail->identification_essay_score + (float) $detail->score;
+        return $totalPoints > 0 ? round(($totalScore / $totalPoints) * 100, 2) : 0;
     }
 
     public function wa_getEmployeeExamResultById(Request $request){
@@ -183,7 +201,73 @@ class WAExaminationResultController extends Controller
                 'updated_at' => now(),
             ]);
 
+        // Email the immediate superior(s) once the result is submitted, only for a failed 1st/2nd take
+        if ($request->wa_remark === 'Failed') {
+            try {
+                $this->wa_sendTakeNotice($request->wa_exam_result_details_id);
+            } catch (\Throwable $e) {
+                \Log::error('WA take notice email failed: ' . $e->getMessage());
+            }
+        }
+
         return response()->json($exam_result_details);
+    }
+
+    private function wa_sendTakeNotice($detailsId)
+    {
+        $detail = WAExamResultDetails::with(['exam_result_info'])->where('id', $detailsId)->first();
+        $attempt = (int) ($detail->attempt ?? 0);
+        $ordinals = [1 => '1st', 2 => '2nd'];
+        if (!$detail || !$detail->exam_result_info || !isset($ordinals[$attempt])) {
+            return;
+        }
+
+        $examResult = $detail->exam_result_info;
+        $superiorIds = json_decode((string) $examResult->immediate_superior, true);
+        if (!is_array($superiorIds) || count($superiorIds) === 0) {
+            return;
+        }
+
+        $recipients = RapidXUser::whereIn('employee_number', $superiorIds)
+            ->whereNotNull('email')
+            ->get(['name', 'email']);
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        $questionnaire = WAQuestionnaires::find($detail->questionnaire_id);
+        $examTitle = $questionnaire->exam_title ?? '';
+
+        $takesSummary = WAExamResultDetails::where('exam_result_id', $detail->exam_result_id)
+            ->where('questionnaire_id', $detail->questionnaire_id)
+            ->where('logdel', 0)
+            ->where('exam_result_status', 1)
+            ->orderBy('attempt')
+            ->get(['attempt', 'remark'])
+            ->map(function ($t) {
+                return 'Take ' . $t->attempt . ': ' . $t->remark;
+            })->implode(', ');
+
+        $data = [
+            'takeLabel'      => $ordinals[$attempt],
+            'recipientNames' => $recipients->pluck('name')->implode(', '),
+            'employeeName'   => $examResult->employee_name,
+            'employeeNo'     => $examResult->employee_no,
+            'examTitle'      => $examTitle,
+            'position'       => $questionnaire->position ?? '',
+            'takesSummary'   => $takesSummary,
+            'result'         => 'Failed',
+            'date'           => date('F d, Y', strtotime($detail->date_examination)),
+        ];
+
+        $to = $recipients->pluck('email')->unique()->values()->all();
+        $subject = 'TRDSv2 Work Assignment Exam: ' . $ordinals[$attempt] . ' take notice (' . $examTitle . ') - ' . $examResult->employee_name;
+
+        Mail::send('mail.wa_exam_take_notice', $data, function ($message) use ($to, $subject) {
+            $message->to($to);
+            $message->cc(['kcalcantara@pricon.ph']);
+            $message->subject($subject);
+        });
     }
 
     public function wa_viewPdfExaminationResult($id){

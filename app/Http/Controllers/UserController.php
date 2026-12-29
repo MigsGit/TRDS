@@ -483,7 +483,7 @@ class UserController extends Controller
                 //         ->size(200)->errorCorrection('H')
                 //         ->generate($request->qrcode);
 
-                return response()->json(['result' => "1", 'qrcode' => "data:image/png;base64," . base64_encode($qrcode), 'user' => $user]);
+                // return response()->json(['result' => "1", 'qrcode' => "data:image/png;base64," . base64_encode($qrcode), 'user' => $user]);
             }
             else{
                 return response()->json(['result' => "0"]);
